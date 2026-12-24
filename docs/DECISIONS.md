@@ -1,0 +1,117 @@
+# Decisions
+
+These are resolutions of gaps and contradictions in the design docs (PRD, SYSTEM_DESIGN, DATABASE_DESIGN, API_DESIGN). Where a decision here conflicts with a design doc, the decision wins. Add new entries when a step resolves another gap; never silently invent a convention.
+
+## Recorded at step 1 (scaffold)
+
+### 1. Gallery token is a stable raw token
+
+The gallery token is a stable, high-entropy raw token, the same as guest invitation tokens (32 random bytes, base64url).
+
+- It has a unique index and is never logged or returned by unrelated APIs.
+- API_DESIGN §108 overrides DATABASE_DESIGN §19–§20, §98 and Decision 9 (`gallery.tokenHash`).
+- The `tokenHash` field name no longer fits. Step 10 chooses the new name (for example `gallery.token`) and records it here.
+- **Why:** printed QR codes and repeated sharing need the same URL to be reconstructable.
+
+### 2. Collection names and route paths
+
+Use DATABASE_DESIGN's 13 collection names (§112) and API_DESIGN's route paths wherever SYSTEM_DESIGN differs. For example:
+
+- `wedding_member_invitations`, not `member_invitations`
+- no `guest_invitations` collection
+- `POST /api/public/invitations/:token/rsvp`, not `/api/public/invite/:token/rsvp`
+- `POST /api/public/galleries/:token/upload-url`, not `/api/public/gallery/:token/upload-request`
+
+### 3. MongoDB rate limiting
+
+Add a `rate_limits` collection, the 14th collection, for MongoDB-based rate limiting.
+
+- Each document is a fixed-window counter keyed by an HMAC of the limited subject.
+- A TTL index on its expiry removes old windows.
+- Raw tokens, emails and IPs are never stored as keys.
+- This is the "lightweight mechanism" from SYSTEM_DESIGN §67. There is no Redis.
+
+### 4. Token lifetimes
+
+- Sessions: 30 days (`SESSION_TTL_DAYS`)
+- Password reset tokens: 60 minutes (`PASSWORD_RESET_TTL_MINUTES`)
+- Member invitations: 7 days (`MEMBER_INVITE_TTL_DAYS`)
+
+### 5. Password hashing
+
+Passwords are hashed with **argon2id** (`argon2` package).
+
+### 6. Vercel Cron frequency
+
+Vercel Hobby cron runs at most once a day. Check the Vercel plan before building bulk email (step 7). If it's still Hobby, choose between a paid plan and an alternative trigger before writing the worker.
+
+## Additional choices made in step 1
+
+### 7. Token hashing
+
+Session, password-reset and member-invitation tokens are stored as **HMAC-SHA-256(token, `AUTH_TOKEN_PEPPER`)**. This refines DATABASE_DESIGN §10's "SHA-256 / secure hash" and matches the later SYSTEM_DESIGN §22 and API §44 wording ("HMAC-hashed").
+
+### 8. Error-code statuses
+
+The error-code → HTTP status mapping (`src/server/http/status.ts`):
+
+| Code                   | Status |
+| ---------------------- | ------ |
+| VALIDATION_ERROR       | 400    |
+| INVALID_TOKEN          | 400    |
+| TOKEN_EXPIRED          | 400    |
+| UPLOAD_ERROR           | 400    |
+| UNAUTHENTICATED        | 401    |
+| FORBIDDEN              | 403    |
+| NOT_FOUND              | 404    |
+| CONFLICT               | 409    |
+| RATE_LIMITED           | 429    |
+| EXTERNAL_SERVICE_ERROR | 503    |
+| INTERNAL_ERROR         | 500    |
+
+- API_DESIGN §9 doesn't say where the token codes go, so they use 400; 410 isn't in the documented status set.
+- Business codes such as `EMAIL_ALREADY_EXISTS` and `LAST_ADMIN` must pass an explicit status.
+- 5xx responses always use a generic message.
+
+### 9. Environment variables
+
+- Only `NEXT_PUBLIC_APP_URL` is required in step 1.
+- Every other variable is optional in `src/config/env.ts` until the step that uses it, which must then make it required.
+- The environment is validated at server start in `src/instrumentation.ts`.
+
+### 10. Next.js 16.5 defaults kept
+
+`cacheComponents` and `partialPrefetching` are the create-next-app defaults in 16.5, and the docs say they become mandatory in the next major. We keep them.
+
+- Code must follow the Cache Components model: dynamic by default, `use cache` to opt in.
+- Read `node_modules/next/dist/docs/` before using any Next API.
+
+### 11. Node version
+
+Node ≥ 20.9 is required, and we use Node 22 (`.nvmrc`). `@types/node` is ^22 because Vitest 5 requires it.
+
+### 12. Palette contrast rules
+
+These rules keep the "Mauve & cocoa" palette at WCAG AA.
+
+- Muted `#998C8F` is 3.0:1 on the background. It's only for large text, disabled states and form-control borders, which need 3:1 under 1.4.11. Hints and body copy use secondary `#6B5E61` (5.8:1).
+- Border `#E8DEDA` (1.2:1) is for decorative dividers only. Inputs use `--control-border` (the muted colour).
+- Dark mode wasn't specified. Dark tokens are derived in the same hue family, with no reds, yellows, oranges or golds. They're defined in `src/app/globals.css` and enforced by `tests/design/contrast.test.ts`.
+- Tokens are plain values in light and dark blocks, not CSS `light-dark()`. The build's Lightning CSS polyfill resolves `light-dark()` at `:root`, which breaks per-subtree `data-theme` overrides.
+
+### 13. INR formatting
+
+`formatInrFromPaise` uses integer and BigInt arithmetic with Indian grouping, and shows paise only when they aren't zero:
+
+- `123450 → ₹1,234.50`
+- `124500000 → ₹12,45,000`
+
+## Open gaps (to resolve in the step named)
+
+| Gap                                                                                                                                                           | Step |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| DELETE response shape is inconsistent: §9 says 204, §33 says `{ success: true }`, photos say `{ data: { success: true } }`. Decide per feature and record it. | 3    |
+| Task default sort: §92 says `dueDate ASC`, but the §34 implementation note says newest-created first.                                                         | 5    |
+| Expense category: PRD "Miscellaneous" vs DB `OTHER`. Proposal: store `OTHER` and label it "Miscellaneous" in the UI.                                          | 8    |
+| Page-size defaults: §89 example uses 50, implementation notes use 20 (max 100). Use the implementation notes.                                                 | 5    |
+| Bulk email depends on decision 6 (cron frequency on the Vercel plan).                                                                                         | 7    |

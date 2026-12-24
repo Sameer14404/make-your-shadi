@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+/*
+ * "Mauve & cocoa" design tokens. Light is the default; dark applies when the OS
+ * prefers it, and `data-theme="light|dark"` forces either one on any subtree
+ * (used by /dev/ui). Tokens are plain values rather than `light-dark()`, because
+ * the build's light-dark() polyfill resolves at :root and ignores per-element
+ * overrides. The two dark blocks must stay identical. tests/design/contrast.test.ts
+ * enforces that and WCAG AA for the documented pairings.
+ *
+ * Usage rules (see docs/DECISIONS.md):
+ * - --fg-muted (3:1) is ONLY for large text, disabled states and form-control
+ *   borders. Use --fg-secondary for hints and body copy.
+ * - --border is for decorative dividers only. Inputs use --control-border.
+ * - No bright red, yellow, orange or gold anywhere.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #fbf7f5;
+  --surface: #ffffff;
+  --subtle: #f4edea;
+  --border: #e8deda;
+  --control-border: #998c8f;
+  --fg: #2b2224;
+  --fg-secondary: #6b5e61;
+  --fg-muted: #998c8f;
+  --primary: #7d5a68;
+  --primary-hover: #8e6677;
+  --primary-pressed: #664955;
+  --primary-tint: #efe3e7;
+  --on-primary: #ffffff;
+  --blush: #d9c2c6;
+  --on-blush: #2b2224;
+  --cocoa: #6f4e43;
+  --status-done-bg: #e6efe8;
+  --status-done-fg: #3d6b4c;
+  --status-progress-bg: #f3eae0;
+  --status-progress-fg: #7a5a3e;
+  --status-pending-bg: #e6ebf2;
+  --status-pending-fg: #4a5f7e;
+  --status-declined-bg: #efebea;
+  --status-declined-fg: #6b5e61;
+  --status-error-bg: #f8e9ec;
+  --status-error-fg: #9b2f45;
+  --on-danger: #ffffff;
+}
+
+/* tokens:dark-media */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #1a1416;
+    --surface: #231b1e;
+    --subtle: #2d2427;
+    --border: #3e3337;
+    --control-border: #8f8185;
+    --fg: #f4edea;
+    --fg-secondary: #cbbdc0;
+    --fg-muted: #9c8e92;
+    --primary: #d4b3c1;
+    --primary-hover: #dec2ce;
+    --primary-pressed: #c3a0af;
+    --primary-tint: #3a2b32;
+    --on-primary: #2b2224;
+    --blush: #5c4449;
+    --on-blush: #f4edea;
+    --cocoa: #d2ad9f;
+    --status-done-bg: #1f3326;
+    --status-done-fg: #a7d3b4;
+    --status-progress-bg: #362b22;
+    --status-progress-fg: #dcc3a8;
+    --status-pending-bg: #222c3b;
+    --status-pending-fg: #afc2de;
+    --status-declined-bg: #2e2729;
+    --status-declined-fg: #c9bbbe;
+    --status-error-bg: #3d1d25;
+    --status-error-fg: #f0b3c0;
+    --on-danger: #2b2224;
+  }
+}
+
+/* tokens:dark */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1a1416;
+  --surface: #231b1e;
+  --subtle: #2d2427;
+  --border: #3e3337;
+  --control-border: #8f8185;
+  --fg: #f4edea;
+  --fg-secondary: #cbbdc0;
+  --fg-muted: #9c8e92;
+  --primary: #d4b3c1;
+  --primary-hover: #dec2ce;
+  --primary-pressed: #c3a0af;
+  --primary-tint: #3a2b32;
+  --on-primary: #2b2224;
+  --blush: #5c4449;
+  --on-blush: #f4edea;
+  --cocoa: #d2ad9f;
+  --status-done-bg: #1f3326;
+  --status-done-fg: #a7d3b4;
+  --status-progress-bg: #362b22;
+  --status-progress-fg: #dcc3a8;
+  --status-pending-bg: #222c3b;
+  --status-pending-fg: #afc2de;
+  --status-declined-bg: #2e2729;
+  --status-declined-fg: #c9bbbe;
+  --status-error-bg: #3d1d25;
+  --status-error-fg: #f0b3c0;
+  --on-danger: #2b2224;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-tint: var(--primary-tint);
+  --color-on-primary: var(--on-primary);
+
+  --color-blush: var(--blush);
+  --color-on-blush: var(--on-blush);
+  --color-cocoa: var(--cocoa);
+
+  --color-done-bg: var(--status-done-bg);
+  --color-done-fg: var(--status-done-fg);
+  --color-progress-bg: var(--status-progress-bg);
+  --color-progress-fg: var(--status-progress-fg);
+  --color-pending-bg: var(--status-pending-bg);
+  --color-pending-fg: var(--status-pending-fg);
+  --color-declined-bg: var(--status-declined-bg);
+  --color-declined-fg: var(--status-declined-fg);
+  --color-error-bg: var(--status-error-bg);
+  --color-error-fg: var(--status-error-fg);
+  --color-on-danger: var(--on-danger);
+
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Minimum touch target (48px) */
+  --spacing-tap: 3rem;
+}
+
+@layer base {
+  html {
+    font-size: 100%; /* 16px base */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    color: var(--fg);
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
