@@ -1,6 +1,30 @@
 # Project status
 
-The design docs in this folder are the source of truth. Build one feature per step, and update this file at the end of every step.
+This file is the running record of how Make My Marriage is being built: what is done, how it was done, where things live, and what comes next. Read it first when picking up the project in a new session.
+
+The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.md`, `API_DESIGN.md`) are the source of truth, and `DECISIONS.md` resolves the gaps between them. Build one feature per step, and update this file at the end of every step.
+
+## Current state
+
+- **Last completed step:** 1a, landing page (2026-12-25)
+- **Next step:** 2, accounts
+- **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
+- **Checks:** lint, typecheck, 186 tests and the production build all pass.
+
+## How we work
+
+1. Each step starts from the roadmap below and the matching sections of the design docs. Doc sections marked "Implemented 2026-09-…" are requirements for that step, not existing code.
+2. When the docs contradict each other or are silent, we stop, ask, and record the answer in `DECISIONS.md`.
+3. Every feature ships with tests for its business rules, authorisation (Admin vs Manager) and tenant isolation.
+4. Before a step is called done: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass, and the pages are checked in a browser at 1280 px and 390 px.
+5. One commit per step on `dev`, then push. Rules for code live in `/CLAUDE.md`.
+
+### Local setup notes
+
+- Use Node 22 (`nvm use`); the machine's default Node 18 cannot run Next.js 16 or the Stitch CLI.
+- Dotfiles (`.gitignore`, `.env.example`, `.nvmrc`, `.prettierrc.json`, `.prettierignore`) are kept locally but deliberately not tracked in git; they are listed in `.git/info/exclude`.
+- Port 3000 may be in use by another app; `npx next dev -p 3005` works.
+- Designs come from Google Stitch (project `10227418139040257118`). Downloaded screens are kept under `docs/design/`.
 
 ## Roadmap
 
@@ -58,12 +82,33 @@ Built `/` from the Google Stitch screen "Make My Marriage — Landing (Desktop)"
 
 Delivered:
 
-- `src/components/landing/`: the page sections (always light theme, Material Symbols icons as in the design), a sticky header with a mobile menu, product previews drawn in markup, a `<details>` FAQ, inline SVG icons, and all copy in `content.ts`.
-- Responsive from 390 px up, light and dark themes from the existing tokens, 48 px tap targets.
+- `src/components/landing/`: the page sections, a sticky header with a mobile menu, product previews drawn in markup, a `<details>` FAQ, Material Symbols icons (`icons.tsx`) and all copy in `content.ts`.
+- The page is always light, because the design is light-only (DECISIONS #16). Responsive from 390 px up, 48 px tap targets.
 - The UI-kit link moved to the footer and still shows only outside production.
 - Copy changes where the design contradicted the PRD: see DECISIONS #14.
 - Tests: headings, CTA links, in-page anchors, INR formatting, FAQ disclosures, the mobile menu (Escape and focus return), and two more contrast pairs.
 
-Verified: lint, typecheck, 186 tests and build pass; `/` is static; checked at 1280 px (light and dark) and 390 px with no console errors or horizontal overflow.
+Verified: lint, typecheck, 186 tests and build pass; `/` is static; compared side by side with the Stitch HTML at 1280 px, and checked at 390 px, with no console errors or horizontal overflow.
 
 Not done: the "Plan your wedding" and "Log in" links go to `/signup` and `/login`, which 404 until step 2.
+
+How it was built: the first version used our own SVG icons and the system theme, and looked too different from the design (the user's Mac was in dark mode). It was rebuilt to follow the Stitch HTML closely: light-only theme, the same Material Symbols icons, the same corner radii and the Stitch wording wherever it does not contradict the PRD.
+
+## Build log
+
+| Date       | Commit    | What happened                                                                                                     |
+| ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | `6d82800` | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
+| 2026-12-25 | `597cb55` | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
+| 2026-12-25 | (this)    | This file expanded into the project's context tracker.                                                            |
+
+## Open questions
+
+- **"Free to start"** on the landing page: the PRD says nothing about pricing. Confirm before launch (DECISIONS #14).
+- **Self-hosting the icon font:** the landing page loads Material Symbols from Google Fonts. Revisit in step 11.
+- **README and CLAUDE.md** still say `.env.example` is committed; it is now untracked. Update them or re-track the file.
+- Gaps already listed under "Open gaps" in `DECISIONS.md`, each to be settled in the step named there.
+
+## Next step: 2, accounts
+
+Signup, login, logout, `me`, forgot and reset password, MongoDB sessions and rate limits. It also gives the landing page's `/signup` and `/login` links somewhere to go. Before starting, re-read the auth sections of the API and database docs and DECISIONS #3, #4, #5 and #7.
