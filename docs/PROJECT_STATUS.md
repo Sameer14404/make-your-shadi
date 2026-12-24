@@ -7,6 +7,7 @@ The design docs in this folder are the source of truth. Build one feature per st
 | #   | Step                                                                              | Status               |
 | --- | --------------------------------------------------------------------------------- | -------------------- |
 | 1   | Scaffold                                                                          | ✅ Done (2026-12-24) |
+| 1a  | Landing page at `/` (from the Stitch design)                                      | ✅ Done (2026-12-25) |
 | 2   | Accounts: signup, login, logout, me, forgot/reset password, sessions, rate limits | ⏳ Next              |
 | 3   | Wedding creation and dashboard shell                                              | Not started          |
 | 4   | Wedding members: invitations, roles, removal, last-admin rule                     | Not started          |
@@ -50,3 +51,19 @@ Verified:
 - An invalid environment stops the server at startup.
 
 Not done in step 1 (by design): every product feature. The Resend, R2 and Places adapters are stubs.
+
+## Step 1a: Landing page (done)
+
+Built `/` from the Google Stitch screen "Make My Marriage — Landing (Desktop)". The downloaded HTML is kept for reference in `docs/design/landing/MakeMyMarriageDesktop.html` (Stitch had no screenshot for this screen).
+
+Delivered:
+
+- `src/components/landing/`: the page sections (always light theme, Material Symbols icons as in the design), a sticky header with a mobile menu, product previews drawn in markup, a `<details>` FAQ, inline SVG icons, and all copy in `content.ts`.
+- Responsive from 390 px up, light and dark themes from the existing tokens, 48 px tap targets.
+- The UI-kit link moved to the footer and still shows only outside production.
+- Copy changes where the design contradicted the PRD: see DECISIONS #14.
+- Tests: headings, CTA links, in-page anchors, INR formatting, FAQ disclosures, the mobile menu (Escape and focus return), and two more contrast pairs.
+
+Verified: lint, typecheck, 186 tests and build pass; `/` is static; checked at 1280 px (light and dark) and 390 px with no console errors or horizontal overflow.
+
+Not done: the "Plan your wedding" and "Log in" links go to `/signup` and `/login`, which 404 until step 2.

@@ -106,6 +106,29 @@ These rules keep the "Mauve & cocoa" palette at WCAG AA.
 - `123450 → ₹1,234.50`
 - `124500000 → ₹12,45,000`
 
+## Recorded at step 1a (landing page)
+
+### 14. Landing page copy follows the PRD, not the Stitch draft
+
+The Stitch design promised things the docs don't include. The copy was changed:
+
+- **"Sign in with Google" / "your own Google account"** became email sign-up and "their own account". Auth is custom email and password (System Design).
+- **"Explore Ashu & Priya's demo wedding"** became "See how it works", and the demo band became a "Ready to start planning?" sign-up band. There is no demo workspace in the PRD.
+- **"aligned in real time"** was removed. Real-time updates are out of scope (PRD).
+- **"unlisted website"** was rewritten. The wedding website is public at its URL; only the gallery is private and unindexed (PRD 9.18, 9.20).
+- **"Shortlists & contracts"** became "Search & shortlists". The app doesn't handle contracts or bookings.
+- The **"Demo"** header link and the **"Privacy"** footer link were dropped; the privacy link returns once a privacy page exists.
+- Everything else keeps the Stitch wording, including **"free to start"**. The PRD is silent on pricing; confirm before launch.
+
+### 15. Account page paths
+
+The landing page links to `/signup` and `/login`. The docs define only the API routes (`/api/auth/*`), so step 2 should build the pages at these paths or update `SIGN_UP_HREF` and `LOG_IN_HREF` in `src/components/landing/content.ts`.
+
+### 16. Icons and theme on the landing page
+
+- **Icons:** the page uses Material Symbols Outlined, the icon font in the Stitch design. `next/font` doesn't offer it, so the landing page loads Google's stylesheet with only the glyphs it uses (`icon_names`). That is a request to Google Fonts from the visitor's browser, but no npm dependency. Self-hosting the font file is an option for step 11 (production readiness).
+- **Theme:** the Stitch design is light only, so the landing page always renders in the light theme (`data-theme="light"`). The signed-in app still follows the OS setting.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

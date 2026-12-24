@@ -189,3 +189,21 @@
     }
   }
 }
+
+/*
+ * Material Symbols icon box (the Google stylesheet sets the font itself).
+ * Fixed 1em box so the ligature text never shifts layout while the font loads.
+ */
+@layer components {
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+}

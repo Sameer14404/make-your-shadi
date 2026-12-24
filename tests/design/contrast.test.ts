@@ -78,6 +78,8 @@ const PAIRS: [fg: string, bg: string, min: number][] = [
   ["status-error-fg", "surface", TEXT],
   ["on-danger", "status-error-fg", TEXT],
   ["fg-secondary", "primary-tint", TEXT],
+  ["fg", "primary-tint", TEXT],
+  ["cocoa", "surface", TEXT],
   ["control-border", "surface", UI],
   ["control-border", "background", UI],
   ["fg-muted", "background", UI],

@@ -1,0 +1,76 @@
+import type { CSSProperties } from "react";
+
+import { cn } from "@/lib/cn";
+
+/*
+ * Material Symbols Outlined, the icon font the Stitch design uses. Our keys map
+ * to Material ligature names. The stylesheet requests only these glyphs
+ * (`icon_names`), so the font stays small. See docs/DECISIONS.md #16.
+ */
+const MATERIAL = {
+  sparkles: "auto_awesome",
+  flower: "spa",
+  leaf: "eco",
+  music: "music_note",
+  heart: "favorite",
+  party: "celebration",
+  play: "play_circle",
+  home: "home",
+  calendar: "calendar_today",
+  calendarPlus: "edit_calendar",
+  users: "group",
+  family: "diversity_3",
+  wallet: "account_balance_wallet",
+  store: "storefront",
+  qr: "qr_code_2",
+  scan: "qr_code_scanner",
+  check: "check_circle",
+  chat: "forum",
+  calculator: "calculate",
+  mail: "mail",
+  globe: "language",
+  image: "photo_library",
+  hub: "hub",
+  rupee: "payments",
+  login: "login",
+  send: "send",
+  arrowRight: "arrow_forward",
+  plus: "add",
+  minus: "remove",
+  menu: "menu",
+  close: "close",
+} as const;
+
+export type IconName = keyof typeof MATERIAL;
+
+const ICON_NAMES = [...new Set(Object.values(MATERIAL))].sort().join(",");
+
+/** Google Fonts stylesheet with just the glyphs above (names must be sorted). */
+export const MATERIAL_SYMBOLS_HREF = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&icon_names=${ICON_NAMES}&display=block`;
+
+export type IconProps = {
+  name: IconName;
+  /** Rendered size in pixels. */
+  size?: number;
+  className?: string;
+  style?: CSSProperties;
+};
+
+/** Decorative: hidden from assistive technology. */
+export function Icon({ name, size = 20, className, style }: IconProps) {
+  return (
+    <span
+      aria-hidden="true"
+      translate="no"
+      className={cn("material-symbols-outlined", className)}
+      style={{ fontSize: size, ...style }}
+    >
+      {MATERIAL[name]}
+    </span>
+  );
+}
+
+/** Loads the icon font. React 19 hoists this <link> into <head>. */
+export function IconFont() {
+  return <link rel="stylesheet" href={MATERIAL_SYMBOLS_HREF} precedence="default" />;
+}
