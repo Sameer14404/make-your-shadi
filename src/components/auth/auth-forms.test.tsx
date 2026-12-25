@@ -85,6 +85,36 @@ describe("LoginForm", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/login", expect.anything());
   });
 
+  it("returns to the invitation after signing in from one", async () => {
+    window.history.replaceState(null, "", "/login?next=%2Fjoin%2Fabc");
+    mockFetch(200, { data: { user: { id: "1", name: "A", email: "a@b.co" }, hasWedding: false } });
+    render(<LoginForm />);
+    expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
+      "href",
+      "/signup?next=%2Fjoin%2Fabc",
+    );
+    fill("Email ID", "a@b.co");
+    fill("Password", "secret-password");
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => undefined);
+    submit(/^Sign in$/);
+    // A full page load, so the invitation page sees the new session.
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/join/abc"));
+    expect(replace).not.toHaveBeenCalled();
+    assign.mockRestore();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("ignores a next value that isn't an invitation link", async () => {
+    window.history.replaceState(null, "", "/login?next=https%3A%2F%2Fevil.example");
+    mockFetch(200, { data: { user: { id: "1", name: "A", email: "a@b.co" }, hasWedding: true } });
+    render(<LoginForm />);
+    fill("Email ID", "a@b.co");
+    fill("Password", "secret-password");
+    submit(/^Sign in$/);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+    window.history.replaceState(null, "", "/");
+  });
+
   it("signs in and goes to the dashboard when the user has a wedding", async () => {
     mockFetch(200, { data: { user: { id: "1", name: "A", email: "a@b.co" }, hasWedding: true } });
     render(<LoginForm />);

@@ -54,6 +54,8 @@ const MATERIAL = {
   schedule: "schedule",
   // Wedding details
   editNote: "edit_note",
+  // Join wedding
+  linkOff: "link_off",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

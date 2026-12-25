@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 3b, wedding details editing (2026-12-25)
-- **Next step:** 3c, the wedding dashboard (needs a Stitch design); 2b forgot/reset password still waits for Resend
+- **Last completed step:** 4b, change member roles (2026-12-25); 4a member invitations and removal before it
+- **Next step:** to be chosen: 3c dashboard, 2b forgot password (Resend is now set up) or 5 events
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 332 tests and the production build all pass.
+- **Checks:** lint, typecheck, 417 tests and the production build all pass.
 
 ## How we work
 
@@ -28,23 +28,24 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Roadmap
 
-| #   | Step                                                            | Status               |
-| --- | --------------------------------------------------------------- | -------------------- |
-| 1   | Scaffold                                                        | ✅ Done (2026-12-24) |
-| 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25) |
-| 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25) |
-| 2b  | Forgot and reset password (Resend email)                        | Waiting for Resend   |
-| 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25) |
-| 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25) |
-| 3c  | Wedding dashboard (from a Stitch design)                        | ⏳ Next              |
-| 4   | Wedding members: invitations, roles, removal, last-admin rule   | Not started          |
-| 5   | Events and tasks                                                | Not started          |
-| 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started          |
-| 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started          |
-| 8   | Expenses, vendors and vendor discovery                          | Not started          |
-| 9   | Wedding website, livestream and cover images                    | Not started          |
-| 10  | Gallery, guest uploads and QR code                              | Not started          |
-| 11  | Production readiness                                            | Not started          |
+| #   | Step                                                            | Status                     |
+| --- | --------------------------------------------------------------- | -------------------------- |
+| 1   | Scaffold                                                        | ✅ Done (2026-12-24)       |
+| 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25)       |
+| 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25)       |
+| 2b  | Forgot and reset password (Resend email)                        | Not started (Resend ready) |
+| 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25)       |
+| 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25)       |
+| 3c  | Wedding dashboard (from a Stitch design)                        | Not started                |
+| 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)       |
+| 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
+| 5   | Events and tasks                                                | Not started                |
+| 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started                |
+| 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started                |
+| 8   | Expenses, vendors and vendor discovery                          | Not started                |
+| 9   | Wedding website, livestream and cover images                    | Not started                |
+| 10  | Gallery, guest uploads and QR code                              | Not started                |
+| 11  | Production readiness                                            | Not started                |
 
 ## Step 1: Scaffold (done)
 
@@ -152,16 +153,43 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 4b: Change member roles (done)
+
+- `PATCH /api/members/:membershipId` (API_DESIGN §27): Admin only, other members only, never zero Admins (transaction shared with removal), cross-wedding 404. DECISIONS #29.
+- Members page: "Change role" on each other member's row; dialog with the role picker; "{name} is now an Admin/a Manager"; last-Admin and retry messages. The confirm dialog now takes extra content and a disabled state; the role picker takes an id prefix so two can share a page.
+- Verified: lint, typecheck, all tests and the build pass. Tests cover promoting and demoting (and the new permissions taking effect), no-op, own role refused, last Admin, two Admins demoting each other at once, Manager refused, other wedding 404, and invalid body/id/session/origin. Checked in Chrome against Atlas: promoted the test Manager to Admin and back, at desktop and phone width. Fixed during testing: the disabled "Save role" button didn't look disabled.
+
+## Step 4a: Member invitations (done)
+
+Built from the Stitch "Wedding Members — Default" screens (in `docs/design/members/`); the other states, the join page and the email follow the existing designs, as agreed.
+
+Delivered:
+
+- **APIs:** `GET /api/members`, `POST`/`GET /api/members/invitations`, `DELETE /api/members/invitations/:id`, `GET /api/public/member-invitations/:token`, `POST /api/member-invitations/:token/accept` (API_DESIGN §21–§26).
+- **Collection:** `wedding_member_invitations` (unique token hash; one PENDING invitation per wedding + email).
+- **Email:** the Resend adapter now sends for real; invitation email in HTML and text.
+- **Pages:** `/settings/members`: invite with role picker, members, pending invitations with expiry, revoke dialog, sent / already a member / already invited / email failed / server / offline states, Manager read-only view, skeleton. `/join/<token>`: signed out, join, joining, joined, email mismatch (sign out and switch), expired, invalid, already used, already in a wedding. Sign-in and sign-up return to the invitation and prefill its email. Onboarding mentions a pending invitation. Dashboard links to the members page.
+- **Review findings fixed:** #3 (no framing: `X-Frame-Options` and `frame-ancestors`), #4 (orphan account removed if the session fails), #8 (old session ended on re-login).
+- **Remove a member** (asked for after 4a): Remove on each other member's row (Admins only), confirmation dialog, `DELETE /api/members/:membershipId`; never yourself, never the last Admin (safe against two Admins removing each other at once). Checked in Chrome against Atlas: the removed account landed on onboarding and lost API access.
+- **Decisions:** DECISIONS #27 and #28.
+
+Verified:
+
+- 405 tests pass, including: Admin only for invite/list/revoke, Managers can view members, each wedding sees only its own members and invitations, token stored as HMAC only, names escaped in the email, invitation removed when the email fails, expired invitations replaceable, rate limit, accept by the invited email only, one wedding per account, double-click accepts once, expired/revoked/used links refused.
+- Checked in Chrome and against Atlas: members page, invalid email and "already a member" errors, revoke dialog, join page signed out, sign-up prefill, sign-in returning to the invitation, email mismatch and switch account, accept, link reuse refused, Manager view, onboarding redirect, invalid links. Fixed during testing: switch account misread the logout response; returning from sign-in showed a stale signed-out page; the join page read the time before going dynamic.
+- Not yet tried: a real invitation email through Resend (needs a real recipient; see the user's test).
+
 ## Build log
 
-| Date       | Commit    | What happened                                                                                                     |
-| ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| 2026-12-24 | `6d82800` | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
-| 2026-12-25 | `597cb55` | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
-| 2026-12-25 | `055dd39` | This file expanded into the project's context tracker.                                                            |
-| 2026-12-25 | `918b735` | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
-| 2026-12-25 | `6e1a747` | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
-| 2026-12-25 | `0910ab4` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
+| Date       | Commit          | What happened                                                                                                     |
+| ---------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | `6d82800`       | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
+| 2026-12-25 | `597cb55`       | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
+| 2026-12-25 | `055dd39`       | This file expanded into the project's context tracker.                                                            |
+| 2026-12-25 | `918b735`       | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
+| 2026-12-25 | `6e1a747`       | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
+| 2026-12-25 | `0910ab4`       | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
+| 2026-12-25 | `feat(members)` | Step 4a member invitations, tested and checked against Atlas.                                                     |
 
 ## Open questions
 
@@ -171,28 +199,29 @@ Verified:
 - Gaps already listed under "Open gaps" in `DECISIONS.md`, each to be settled in the step named there.
 - **Test account** `claude-test-step2a@example.com` exists in the Atlas dev database from browser testing. Delete it when convenient.
 
-## Code review findings (step 2a, not yet fixed)
+## Code review findings (step 2a)
 
-A review of step 2a before committing found these. Fix 1–7 before production; the user chose to commit first.
+A review of step 2a before committing found these. #3, #4 and #8 were fixed in step 4a; fix the rest before production.
 
-| #   | Finding                                                                                                                         | Suggested fix                                                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1   | Per-email login limit counts every attempt from any IP, so anyone can lock a user out.                                          | Count only failed attempts; key on email + IP.                            |
-| 2   | Per-IP limits count successful attempts, so families on shared mobile (CGNAT) or venue Wi-Fi get blocked.                       | Count only failed logins per IP; raise the signup limit (e.g. 30/hour).   |
-| 3   | No anti-framing header: login and dashboard can be clickjacked.                                                                 | `X-Frame-Options: DENY` and `frame-ancestors 'none'` in `next.config.ts`. |
-| 4   | If the session write fails after the user is created, signup leaves an unusable account ("email already exists" on retry).      | Delete the new user when the session can't be created.                    |
-| 5   | The dummy hash for unknown emails is built on first use, so a cold-start request is slower and reveals the email doesn't exist. | Build it at module load.                                                  |
-| 6   | Body-level validation errors (`_root`) and 403 show no useful message in the forms.                                             | Banner for errors that match no field; a message for 403.                 |
-| 7   | 429 has no `Retry-After` and the UI doesn't say how long to wait.                                                               | Send `Retry-After`; show the wait time.                                   |
-| 8   | Signing in again doesn't end the session from the previous cookie.                                                              | Delete the old session on login.                                          |
-| 9   | Client IP trusts `x-forwarded-for`, which is only reliable on Vercel.                                                           | Revisit if hosting elsewhere.                                             |
+| #   | Finding                                                                                                                                   | Suggested fix                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | Per-email login limit counts every attempt from any IP, so anyone can lock a user out.                                                    | Count only failed attempts; key on email + IP.                            |
+| 2   | Per-IP limits count successful attempts, so families on shared mobile (CGNAT) or venue Wi-Fi get blocked.                                 | Count only failed logins per IP; raise the signup limit (e.g. 30/hour).   |
+| 3   | ✅ Fixed (4a). No anti-framing header: login and dashboard can be clickjacked.                                                            | `X-Frame-Options: DENY` and `frame-ancestors 'none'` in `next.config.ts`. |
+| 4   | ✅ Fixed (4a). If the session write fails after the user is created, signup leaves an unusable account ("email already exists" on retry). | Delete the new user when the session can't be created.                    |
+| 5   | The dummy hash for unknown emails is built on first use, so a cold-start request is slower and reveals the email doesn't exist.           | Build it at module load.                                                  |
+| 6   | Body-level validation errors (`_root`) and 403 show no useful message in the forms.                                                       | Banner for errors that match no field; a message for 403.                 |
+| 7   | 429 has no `Retry-After` and the UI doesn't say how long to wait.                                                                         | Send `Retry-After`; show the wait time.                                   |
+| 8   | ✅ Fixed (4a). Signing in again doesn't end the session from the previous cookie.                                                         | Delete the old session on login.                                          |
+| 9   | Client IP trusts `x-forwarded-for`, which is only reliable on Vercel.                                                                     | Revisit if hosting elsewhere.                                             |
 
 ### Before the first deploy (step 11)
 
 - Set `MONGODB_URI`, `MONGODB_DB_NAME` and a **new** `AUTH_TOKEN_PEPPER` in the Vercel project settings; the app won't start without them. `.env.example` isn't on GitHub, so these three are listed here.
+- Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Vercel. The sender must use a domain verified in Resend (currently `codetinder.com`, e.g. `Make My Marriage <no-reply@codetinder.com>`); any other domain makes every invitation fail with 503.
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: 3c, the wedding dashboard
+## Next step: to be chosen
 
-Design it in Stitch first (PRD 9.3: countdown, summary cards for events, tasks, guests, RSVPs, expenses and vendors, upcoming events and tasks, and the PRD §10 navigation). Step 2b (forgot and reset password) can be done any time once a Resend account exists.
+Members are complete (4a + 4b). Open options: 3c wedding dashboard (needs a Stitch design), 2b forgot/reset password (Resend is ready), or step 5 events.

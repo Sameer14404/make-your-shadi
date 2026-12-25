@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SessionModel } from "@/modules/auth/session-model";
 import { UserModel } from "@/modules/users/model";
@@ -98,6 +98,14 @@ describe("POST /api/auth/signup", () => {
     expect(await UserModel.countDocuments()).toBe(1);
   });
 
+  it("removes the new account if its session can't be saved, so retrying works", async () => {
+    const spy = vi.spyOn(SessionModel, "create").mockRejectedValueOnce(new Error("db down"));
+    expect((await signup(akshay)).status).toBe(500);
+    spy.mockRestore();
+    expect(await UserModel.countDocuments()).toBe(0);
+    expect((await signup(akshay)).status).toBe(201);
+  });
+
   it("returns field errors for invalid input", async () => {
     const response = await signup({ name: "", email: "nope", password: "short" });
     expect(response.status).toBe(400);
@@ -162,6 +170,18 @@ describe("POST /api/auth/login", () => {
     });
     expect(response.headers.get("set-cookie")).toMatch(/^mmm_session=/);
     expect(await SessionModel.countDocuments()).toBe(2);
+  });
+
+  it("ends the session from the old cookie when signing in again", async () => {
+    const first = await signedIn();
+    const response = await login(
+      { email: akshay.email, password: akshay.password },
+      { cookie: first },
+    );
+    expect(response.status).toBe(200);
+    expect((await me(first)).status).toBe(401);
+    expect((await me(cookieFrom(response))).status).toBe(200);
+    expect(await SessionModel.countDocuments()).toBe(1);
   });
 
   it("gives the same answer for a wrong password and an unknown email", async () => {

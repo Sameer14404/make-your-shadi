@@ -9,6 +9,7 @@ import type { UserDocument } from "@/modules/users/model";
 import { getCurrentWedding, hasWedding } from "@/modules/weddings/service";
 import {
   createUser,
+  deleteUserById,
   findUserByEmail,
   findUserById,
   isDuplicateKeyError,
@@ -37,7 +38,12 @@ const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 
 export type NewSession = { token: string; expiresAt: Date };
 export type AuthResult = AuthResponse & { session: NewSession };
-export type RequestContext = { ip: string; now?: Date };
+export type RequestContext = {
+  ip: string;
+  now?: Date;
+  /** The raw session token from the request's cookie, if any: ended on login. */
+  previousSessionToken?: string;
+};
 
 export function toPublicUser(user: UserDocument): PublicUser {
   return { id: user._id.toString(), name: user.name, email: user.email };
@@ -73,7 +79,15 @@ export async function signup(input: SignupInput, context: RequestContext): Promi
     throw error;
   }
 
-  const session = await startSession(user, now);
+  let session: NewSession;
+  try {
+    session = await startSession(user, now);
+  } catch (error) {
+    // Without a session the new account would be stuck: "email already exists"
+    // on every retry. Remove it so signing up again works (review finding #4).
+    await deleteUserById(user._id).catch(() => undefined);
+    throw error;
+  }
   return { user: toPublicUser(user), hasWedding: false, session };
 }
 
@@ -98,6 +112,8 @@ export async function login(input: LoginInput, context: RequestContext): Promise
   }
 
   const session = await startSession(user, now);
+  // Signing in again ends the session from the old cookie (review finding #8).
+  await logout(context.previousSessionToken);
   const publicUser = toPublicUser(user);
   return { user: publicUser, hasWedding: await hasWedding(publicUser), session };
 }

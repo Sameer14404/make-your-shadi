@@ -77,7 +77,11 @@ function collectErrors(issues: Array<{ path: PropertyKey[]; message: string }>):
   return errors;
 }
 
-export function OnboardingFlow() {
+export function OnboardingFlow({
+  hasPendingInvitation = false,
+}: {
+  hasPendingInvitation?: boolean;
+}) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -254,6 +258,13 @@ export function OnboardingFlow() {
         {alreadyHasWedding ? (
           <AuthBanner tone="info" onDismiss={() => setAlreadyHasWedding(false)}>
             You already have a wedding.
+          </AuthBanner>
+        ) : null}
+        {hasPendingInvitation && !alreadyHasWedding ? (
+          // The link holds the proof of inbox access, so we can't offer it here (DECISIONS #27).
+          <AuthBanner tone="info" icon="mail">
+            You have a pending wedding invitation. To join that wedding, open the invitation link we
+            emailed you.
           </AuthBanner>
         ) : null}
         <div className="flex flex-col items-center gap-6 text-center">

@@ -81,6 +81,8 @@ describe("redact()", () => {
 
   it.each([
     ["/invite/Fkm28KmSx92Labc", "/invite/[REDACTED]"],
+    ["/join/Fkm28KmSx92Labc", "/join/[REDACTED]"],
+    ["/signup?next=/join/abc", "/signup?next=/join/[REDACTED]"],
     ["/gallery/7hP3kD9a?x=1", "/gallery/[REDACTED]?x=1"],
     ["/api/public/invitations/tok123/rsvp", "/api/public/invitations/[REDACTED]/rsvp"],
     ["/api/public/galleries/tok/upload-url", "/api/public/galleries/[REDACTED]/upload-url"],

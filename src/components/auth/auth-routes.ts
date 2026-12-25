@@ -12,6 +12,37 @@ export const ONBOARDING_HREF = "/onboarding";
 /** Settings → Wedding details (PRD 9.25). */
 export const WEDDING_DETAILS_HREF = "/settings/wedding";
 
+/** Settings → Wedding members (PRD 9.4). */
+export const MEMBERS_HREF = "/settings/members";
+
+/** A member invitation link (DECISIONS #27). */
+export function joinHref(token: string): string {
+  return `/join/${token}`;
+}
+
+const NEXT_ALLOWED = /^\/join\/[A-Za-z0-9_-]{1,100}$/;
+
+/**
+ * The `?next=` destination after signing in or up, if it's one we allow.
+ * Only invitation links qualify, so the parameter can't send people elsewhere.
+ */
+export function safeNextHref(value: string | null | undefined): string | null {
+  return value && NEXT_ALLOWED.test(value) ? value : null;
+}
+
+/**
+ * Goes to the invitation after signing in or up with a full page load: the
+ * browser may hold a signed-out copy of that page, and the cookie just changed.
+ */
+export function goToNext(next: string): void {
+  window.location.assign(next);
+}
+
+/** `/login` or `/signup` that returns to `next` afterwards. */
+export function withNext(path: "/login" | "/signup", next: string | null): string {
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
 /** Where to go after signing in or up. */
 export function homeHref(hasWedding: boolean): string {
   return hasWedding ? AFTER_AUTH_HREF : ONBOARDING_HREF;

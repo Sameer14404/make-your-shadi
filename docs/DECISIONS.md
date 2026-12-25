@@ -208,6 +208,43 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Concurrent edits:** the last save wins. Field-level conflict handling can come later if families report it.
 - **Cover photo** shows "coming soon" until R2 uploads (step 9).
 
+## Recorded at step 4a (member invitations)
+
+### 27. Wedding member invitations
+
+- **Scope:** 4a covers the member list, inviting (Admin or Manager role), the email, accepting, and revoking pending invitations. Changing roles and removing members are 4b.
+- **Who sees what:** API_DESIGN §21 lets Managers view members, while PRD 9.4 says Managers can't access member administration. Resolved: Managers see a **read-only member list**; inviting, listing invitations and revoking are Admin only (403 for Managers).
+- **Pages:** `/settings/members`, and `/join/<token>` for the invitation link, because `/invite/<token>` is the guest invitation page (SYSTEM_DESIGN §15). Only the Stitch "Wedding Members — Default" screens existed; the other states, the join page and the email were built in the existing style, as the user chose.
+- **Token:** 32 random bytes in the link; only its HMAC is stored. Expiry `MEMBER_INVITE_TTL_DAYS` (7). "Expired" is derived from PENDING + `expiresAt`.
+- **Accepting** needs the link _and_ a signed-in account with the invited email. Emails aren't verified (SYSTEM_DESIGN §19), so the link is the proof of inbox access. Membership creation and the ACCEPTED update run in one transaction; a double click joins once.
+- **Onboarding banner:** shows "You have a pending wedding invitation … open the invitation link we emailed you" without a link or wedding name, for the same reason: matching the email alone proves nothing.
+- **Email failure:** if Resend fails, the invitation is deleted and the Admin sees "Couldn't send the invitation. Please try again." (503 `EXTERNAL_SERVICE_ERROR`), so no link exists that nobody received.
+- **Re-inviting:** a pending, unexpired invitation for the same email is a 409 (`INVITATION_PENDING`); an expired one is revoked automatically and replaced.
+- **Privacy:** "already a member" is checked only within the Admin's own wedding. Whether the person has an account or another wedding is only checked when they accept.
+- **Errors:** `ALREADY_MEMBER` and `INVITATION_PENDING` (409, with an `email` field error), `INVALID_TOKEN` (unknown, malformed or revoked), `TOKEN_EXPIRED`, `INVITATION_ALREADY_ACCEPTED` (409), `INVITATION_EMAIL_MISMATCH` (403), `ALREADY_HAS_WEDDING` (409).
+- **Rate limits:** 20 invitations per wedding per hour, 60 invitation look-ups per IP per 15 minutes, 20 accepts per user per 15 minutes.
+- **Return path:** `/login` and `/signup` accept `?next=/join/<token>` and nothing else, so it can't send people to another site. They return with a full page load, because the browser may hold a signed-out copy of the invitation page.
+- **The join page** sends no referrer (the token is in its URL), and the logger redacts `/join/<token>`.
+- **Email:** sent from `RESEND_FROM_EMAIL` on the user's verified domain. A single-column, table-based HTML email plus a text version; every name is HTML-escaped.
+
+### 28. Removing wedding members (pulled forward from 4b)
+
+- **Asked for by the user** right after 4a: Admins can remove a member, after a confirmation dialog ("Remove {name}?", "Keep member" / "Remove"). Changing roles stays in 4b.
+- `DELETE /api/members/:membershipId` (API_DESIGN §28): Admin only (403 for Managers); a membership in another wedding is a 404.
+- **Not yourself:** an Admin can't remove their own membership (400 `CANNOT_REMOVE_SELF`); the page shows no Remove button on your own row. Leaving a wedding is a separate feature for later.
+- **Last Admin:** never removed (409 `LAST_ADMIN`, PRD "never zero Admins"). Because you can't remove yourself, this only happens in a race; the check runs in a transaction that also writes `weddings.membersChangedAt`, so two Admins removing each other at once conflict and only one succeeds.
+- **Effect:** the membership is deleted; the account and session stay, and the next request finds no wedding (they land on onboarding). Their name stays on anything they created. They can be invited again.
+- Tasks assigned to a removed member (DATABASE_DESIGN §37) don't exist yet; the tasks step must handle assignees who have left.
+
+### 29. Changing member roles (step 4b)
+
+- `PATCH /api/members/:membershipId` with `{ role }` (API_DESIGN §27): Admin only (403 for Managers); a membership in another wedding is a 404; the body is a strict object, so extra fields such as `weddingId` are rejected.
+- **Other members only** (PRD: "change another member's role"): an Admin can't change their own role (400 `CANNOT_CHANGE_OWN_ROLE`), so nobody demotes themselves by accident. Stepping down means another Admin changes your role.
+- **Never zero Admins:** demoting the last Admin is a 409 `LAST_ADMIN`. As with removal, this can only happen in a race, and the same `membersChangedAt` transaction makes two Admins demoting each other at once leave one Admin.
+- Setting the role a member already has succeeds and changes nothing.
+- **Takes effect at once:** permissions are read from the membership on every request, so a new Admin can invite on their next action, and a demoted Admin's next admin action gets 403 (their page refreshes into the Manager view).
+- **UI:** "Change role" next to "Remove" on each other member's row opens a dialog with the Manager/Admin picker; "Save role" stays disabled until the choice differs. Built in the existing style (no Stitch screen), as for 4a.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

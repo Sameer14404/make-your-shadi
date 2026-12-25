@@ -58,3 +58,7 @@ export function SettingsShell({
 export const WEDDING_DETAILS_TITLE = "Wedding details";
 export const WEDDING_DETAILS_DESCRIPTION =
   "Update your wedding's basic information. Everyone planning with you will see the changes.";
+
+export const MEMBERS_TITLE = "Wedding members";
+export const MEMBERS_DESCRIPTION =
+  "Invite family and friends to plan with you. Admins can manage members; Managers help plan.";

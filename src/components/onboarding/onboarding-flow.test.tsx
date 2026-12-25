@@ -60,6 +60,13 @@ describe("OnboardingFlow", () => {
     expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
   });
 
+  it("mentions a pending invitation without offering a link", () => {
+    render(<OnboardingFlow hasPendingInvitation />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You have a pending wedding invitation. To join that wedding, open the invitation link we emailed you.",
+    );
+  });
+
   it("step 1 requires both names", () => {
     render(<OnboardingFlow />);
     click(/Get started/);

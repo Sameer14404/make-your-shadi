@@ -7,7 +7,8 @@ import { Suspense, useRef, useState } from "react";
 import { type AuthResponse, loginSchema } from "@/modules/auth/schemas";
 
 import { AuthField } from "./auth-field";
-import { homeHref } from "./auth-routes";
+import { goToNext, homeHref, withNext } from "./auth-routes";
+import { useNextParam } from "./use-next-param";
 import { AuthShell } from "./auth-shell";
 import { FailureBanner, isRetryable } from "./failure-banner";
 import { LoginNotice } from "./login-notice";
@@ -18,6 +19,7 @@ import { useAuthForm } from "./use-auth-form";
 /** Sign in (Stitch "Make My Marriage — Sign In" and its state screens). */
 export function LoginForm() {
   const router = useRouter();
+  const next = useNextParam();
   const passwordRef = useRef<HTMLInputElement>(null);
   // A failed attempt replaces the "signed out" / "session expired" notice.
   const [noticeHidden, setNoticeHidden] = useState(false);
@@ -27,7 +29,8 @@ export function LoginForm() {
       schema: loginSchema,
       path: "/api/auth/login",
       fields: ["email", "password"],
-      onSuccess: (data) => router.replace(homeHref(data.hasWedding)),
+      // Back to the invitation if one sent them here, otherwise home.
+      onSuccess: (data) => (next ? goToNext(next) : router.replace(homeHref(data.hasWedding))),
       onFailure: (failure) => {
         setNoticeHidden(true);
         if (failure.kind === "invalid-credentials" && passwordRef.current) {
@@ -90,7 +93,7 @@ export function LoginForm() {
       <p className="text-sm text-fg-secondary">
         New here?{" "}
         <Link
-          href="/signup"
+          href={withNext("/signup", next)}
           className="inline-flex min-h-tap items-center font-medium text-primary hover:underline"
         >
           Create an account

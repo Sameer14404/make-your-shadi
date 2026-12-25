@@ -32,6 +32,12 @@ export async function createUser(input: {
   return user.toObject<UserDocument>();
 }
 
+/** Removes an account that was just created but couldn't be signed in (review finding #4). */
+export async function deleteUserById(id: Types.ObjectId): Promise<void> {
+  await connectToDatabase();
+  await UserModel.deleteOne({ _id: id }).exec();
+}
+
 /** MongoDB duplicate-key error (E11000), e.g. two signups racing for one email. */
 export function isDuplicateKeyError(error: unknown): boolean {
   return (

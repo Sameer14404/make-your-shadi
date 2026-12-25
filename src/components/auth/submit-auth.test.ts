@@ -93,16 +93,14 @@ describe("submitAuth", () => {
     expect(outcome).toEqual({ ok: false, kind: "rate-limited", message: "Too many attempts." });
   });
 
-  it("treats 5xx, 403 and non-JSON answers as a server problem", async () => {
+  it("treats 5xx, 403 and non-JSON answers as a server problem, keeping the code", async () => {
     expect(await submitAuth("/x", {}, respond(500, { error: { code: "INTERNAL_ERROR" } }))).toEqual(
-      {
-        ok: false,
-        kind: "server",
-      },
+      { ok: false, kind: "server", code: "INTERNAL_ERROR" },
     );
     expect(await submitAuth("/x", {}, respond(403, { error: { code: "FORBIDDEN" } }))).toEqual({
       ok: false,
       kind: "server",
+      code: "FORBIDDEN",
     });
     expect(await submitAuth("/x", {}, respond(502))).toEqual({ ok: false, kind: "server" });
   });

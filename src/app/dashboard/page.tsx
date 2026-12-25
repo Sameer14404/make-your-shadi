@@ -5,7 +5,12 @@ import { Suspense } from "react";
 import { IconFont } from "@/components/icons";
 import Link from "next/link";
 
-import { ONBOARDING_HREF, WEDDING_DETAILS_HREF, loginHref } from "@/components/auth/auth-routes";
+import {
+  MEMBERS_HREF,
+  ONBOARDING_HREF,
+  WEDDING_DETAILS_HREF,
+  loginHref,
+} from "@/components/auth/auth-routes";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Spinner } from "@/components/ui/spinner";
 import { WeddingPreview } from "@/components/onboarding/wedding-preview";
@@ -60,6 +65,12 @@ async function SignedInCard() {
         className="inline-flex min-h-tap items-center justify-center rounded-lg border border-control-border bg-surface px-4 text-sm font-medium text-fg transition-colors hover:bg-subtle"
       >
         Edit wedding details
+      </Link>
+      <Link
+        href={MEMBERS_HREF}
+        className="inline-flex min-h-tap items-center justify-center rounded-lg border border-control-border bg-surface px-4 text-sm font-medium text-fg transition-colors hover:bg-subtle"
+      >
+        Wedding members
       </Link>
       <p className="text-fg-secondary">
         Your full wedding dashboard comes next. For now, you can sign out and back in.

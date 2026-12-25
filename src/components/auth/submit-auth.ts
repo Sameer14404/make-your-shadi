@@ -11,7 +11,7 @@ export type AuthFailure =
   | { kind: "conflict"; code: string; message: string }
   | { kind: "not-found"; message: string }
   | { kind: "offline" }
-  | { kind: "server" };
+  | { kind: "server"; code?: string };
 
 export type AuthOutcome<T> = { ok: true; data: T } | ({ ok: false } & AuthFailure);
 
@@ -21,7 +21,7 @@ export async function submitAuth<T>(
   path: string,
   body: unknown,
   fetchImpl: typeof fetch = fetch,
-  method: "POST" | "PATCH" = "POST",
+  method: "POST" | "PATCH" | "DELETE" = "POST",
 ): Promise<AuthOutcome<T>> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, kind: "offline" };
@@ -54,7 +54,8 @@ export async function submitAuth<T>(
 
   const error = (json as ErrorBody | null)?.error;
   const code = error?.code;
-  if ((code === "VALIDATION_ERROR" || code === "EMAIL_ALREADY_EXISTS") && error?.details) {
+  // Any error that names fields (validation, "already a member", …).
+  if (error?.details && Object.keys(error.details).length > 0) {
     return { ok: false, kind: "fields", fieldErrors: error.details };
   }
   if (response.status === 401 && code === "UNAUTHENTICATED") {
@@ -77,5 +78,5 @@ export async function submitAuth<T>(
       message: error?.message ?? "Too many attempts. Please wait a few minutes and try again.",
     };
   }
-  return { ok: false, kind: "server" };
+  return code ? { ok: false, kind: "server", code } : { ok: false, kind: "server" };
 }

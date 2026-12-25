@@ -47,6 +47,11 @@ const weddingSchema = new Schema(
     },
     createdByUserId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     deletedAt: Date,
+    /**
+     * Touched inside every membership change, so concurrent changes to one
+     * wedding's members conflict and retry (protects the last-Admin rule).
+     */
+    membersChangedAt: Date,
   },
   { collection: "weddings", timestamps: true, strict: "throw" },
 );
@@ -78,6 +83,7 @@ export type WeddingDocument = {
   livestream: { youtubeUrl?: string; isEnabled: boolean };
   createdByUserId: mongoose.Types.ObjectId;
   deletedAt?: Date;
+  membersChangedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 };

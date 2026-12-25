@@ -29,7 +29,7 @@ import {
   weddingDateSchema,
 } from "@/modules/weddings/schemas";
 
-import { DiscardDialog } from "./discard-dialog";
+import { DiscardDialog } from "./confirm-dialog";
 import {
   SettingsShell,
   WEDDING_DETAILS_DESCRIPTION,

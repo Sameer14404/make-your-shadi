@@ -22,9 +22,9 @@ const SENSITIVE_KEY =
 /** Signed object-storage URLs (S3/R2 presigned query parameters). */
 const SIGNED_URL = /x-amz-(signature|credential|security-token)=|[?&]signature=/i;
 
-/** Path segments that carry a secret token: `/invite/<token>`, `/api/public/galleries/<token>/…`. */
+/** Path segments that carry a secret token: `/invite/<token>`, `/join/<token>`, `/api/public/galleries/<token>/…`. */
 const TOKEN_PATH =
-  /(\/(?:invite|gallery|reset-password|member-invitations|api\/public\/invitations|api\/public\/galleries|api\/public\/member-invitations|api\/member-invitations)\/)[^/?#\s"']+/gi;
+  /(\/(?:invite|join|gallery|reset-password|member-invitations|api\/public\/invitations|api\/public\/galleries|api\/public\/member-invitations|api\/member-invitations)\/)[^/?#\s"']+/gi;
 
 /** `?token=…`, `&resetToken=…` and similar query parameters. */
 const TOKEN_QUERY = /([?&][\w-]*(?:token|secret|signature|key|credential)[\w-]*=)[^&#\s"']+/gi;

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { OnboardingGate } from "@/components/onboarding/onboarding-gate";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -22,9 +21,7 @@ export default function OnboardingPage() {
         </div>
       }
     >
-      <OnboardingGate>
-        <OnboardingFlow />
-      </OnboardingGate>
+      <OnboardingGate />
     </Suspense>
   );
 }

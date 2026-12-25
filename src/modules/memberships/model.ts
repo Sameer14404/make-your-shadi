@@ -2,8 +2,9 @@ import "server-only";
 
 import mongoose, { type Model, Schema } from "mongoose";
 
-export const ROLES = ["ADMIN", "MANAGER"] as const;
-export type Role = (typeof ROLES)[number];
+import { ROLES, type Role } from "./roles";
+
+export { ROLES, type Role };
 
 /**
  * `wedding_memberships` (DATABASE_DESIGN §23–§26). The only source of a user's
