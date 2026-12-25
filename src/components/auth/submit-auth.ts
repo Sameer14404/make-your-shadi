@@ -1,7 +1,7 @@
 /**
- * POSTs JSON to one of our APIs from the browser and turns every outcome into
+ * Sends JSON (POST by default) to one of our APIs from the browser and turns every outcome into
  * one UI state, so forms handle each case the docs define (API_DESIGN §8).
- * Used by the auth forms and onboarding.
+ * Used by the auth forms, onboarding and wedding details.
  */
 
 export type AuthFailure =
@@ -9,6 +9,7 @@ export type AuthFailure =
   | { kind: "invalid-credentials"; message: string }
   | { kind: "rate-limited"; message: string }
   | { kind: "conflict"; code: string; message: string }
+  | { kind: "not-found"; message: string }
   | { kind: "offline" }
   | { kind: "server" };
 
@@ -20,6 +21,7 @@ export async function submitAuth<T>(
   path: string,
   body: unknown,
   fetchImpl: typeof fetch = fetch,
+  method: "POST" | "PATCH" = "POST",
 ): Promise<AuthOutcome<T>> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, kind: "offline" };
@@ -28,7 +30,7 @@ export async function submitAuth<T>(
   let response: Response;
   try {
     response = await fetchImpl(path, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
       credentials: "same-origin",
@@ -61,6 +63,9 @@ export async function submitAuth<T>(
       kind: "invalid-credentials",
       message: error?.message ?? "Invalid email or password.",
     };
+  }
+  if (response.status === 404 && code === "NOT_FOUND") {
+    return { ok: false, kind: "not-found", message: error?.message ?? "" };
   }
   if (response.status === 409 && code) {
     return { ok: false, kind: "conflict", code, message: error?.message ?? "" };

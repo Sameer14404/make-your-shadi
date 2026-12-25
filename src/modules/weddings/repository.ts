@@ -57,3 +57,24 @@ export async function createWeddingWithAdmin(
   if (!created) throw new Error("Wedding transaction finished without a wedding");
   return created;
 }
+
+/**
+ * Applies a details update to the caller's wedding (scoped by `_id` = the
+ * membership's weddingId, and not deleted). Returns null if it no longer exists.
+ */
+export async function updateWeddingFields(
+  weddingId: Types.ObjectId,
+  set: Record<string, unknown>,
+  unset: string[],
+): Promise<WeddingDocument | null> {
+  await connectToDatabase();
+  const update: Record<string, unknown> = {};
+  if (Object.keys(set).length > 0) update.$set = set;
+  if (unset.length > 0) update.$unset = Object.fromEntries(unset.map((key) => [key, 1]));
+  return WeddingModel.findOneAndUpdate({ _id: weddingId, deletedAt: { $exists: false } }, update, {
+    new: true,
+    runValidators: true,
+  })
+    .lean<WeddingDocument>()
+    .exec();
+}

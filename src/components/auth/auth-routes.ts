@@ -9,6 +9,9 @@ export const AFTER_AUTH_HREF = "/dashboard";
 /** Wedding creation, for signed-in users without a wedding (PRD 9.2). */
 export const ONBOARDING_HREF = "/onboarding";
 
+/** Settings → Wedding details (PRD 9.25). */
+export const WEDDING_DETAILS_HREF = "/settings/wedding";
+
 /** Where to go after signing in or up. */
 export function homeHref(hasWedding: boolean): string {
   return hasWedding ? AFTER_AUTH_HREF : ONBOARDING_HREF;

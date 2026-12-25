@@ -193,6 +193,21 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - "Invited by family? …" is plain guidance text until member invitations exist (step 4).
 - Scope: onboarding only. The real dashboard is step 3b, after its Stitch design.
 
+## Recorded at step 3b (wedding details)
+
+### 26. Editing wedding details
+
+- **Page:** `/settings/wedding` (PRD 9.25 "Settings → Wedding details"), from the Stitch "Wedding Details — …" screens. Linked from the dashboard placeholder until the dashboard shell exists, so it has its own header with "Back to dashboard".
+- **API:** `PATCH /api/wedding` (API_DESIGN §18). Admin and Manager may edit; the wedding comes from the caller's membership. Editable: bride and groom names, wedding date, location, title and description. Not editable here: website slug (never changes, API_DESIGN §18), theme, gallery, livestream and time zone; sending them is a 400.
+- **Wedding date:** a _changed_ date must be today or later (as in onboarding, DECISIONS #22). An unchanged date that has already passed is accepted, so other details can still be edited after the wedding.
+- **Clearing:** an empty title or note (or `null`) removes it; screens then show the default title "Groom ❤️ Bride".
+- **Location** is replaced whole, so map data from a future Places lookup never outlives a new address. `city` is again the text before the first comma.
+- **The form sends only changed fields.** An empty request is a 400.
+- **Website address** is shown as `<app host>/w/<slug>`, per SYSTEM_DESIGN §7.2, rather than the design's address without `/w/`.
+- **Unsaved changes:** Cancel and "Back to dashboard" ask "Discard unsaved changes?"; closing or reloading the tab uses the browser's own warning. Sign out does not ask.
+- **Concurrent edits:** the last save wins. Field-level conflict handling can come later if families report it.
+- **Cover photo** shows "coming soon" until R2 uploads (step 9).
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

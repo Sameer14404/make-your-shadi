@@ -65,6 +65,25 @@ describe("submitAuth", () => {
     });
   });
 
+  it("maps a 404 NOT_FOUND to not-found", async () => {
+    const outcome = await submitAuth(
+      "/x",
+      {},
+      respond(404, { error: { code: "NOT_FOUND", message: "You don't have a wedding yet" } }),
+    );
+    expect(outcome).toEqual({
+      ok: false,
+      kind: "not-found",
+      message: "You don't have a wedding yet",
+    });
+  });
+
+  it("sends PATCH when asked", async () => {
+    const fetchMock = respond(200, { data: { ok: 1 } });
+    await submitAuth("/x", { a: 1 }, fetchMock, "PATCH");
+    expect(fetchMock).toHaveBeenCalledWith("/x", expect.objectContaining({ method: "PATCH" }));
+  });
+
   it("maps 429 to rate-limited", async () => {
     const outcome = await submitAuth(
       "/x",

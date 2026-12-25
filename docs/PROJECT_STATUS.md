@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 3a, onboarding: wedding creation (2026-12-25)
-- **Next step:** 3b, the wedding dashboard (needs a Stitch design); 2b forgot/reset password still waits for Resend
+- **Last completed step:** 3b, wedding details editing (2026-12-25)
+- **Next step:** 3c, the wedding dashboard (needs a Stitch design); 2b forgot/reset password still waits for Resend
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 300 tests and the production build all pass.
+- **Checks:** lint, typecheck, 332 tests and the production build all pass.
 
 ## How we work
 
@@ -35,7 +35,8 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25) |
 | 2b  | Forgot and reset password (Resend email)                        | Waiting for Resend   |
 | 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25) |
-| 3b  | Wedding dashboard (from a Stitch design)                        | ⏳ Next              |
+| 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25) |
+| 3c  | Wedding dashboard (from a Stitch design)                        | ⏳ Next              |
 | 4   | Wedding members: invitations, roles, removal, last-admin rule   | Not started          |
 | 5   | Events and tasks                                                | Not started          |
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started          |
@@ -136,15 +137,31 @@ Verified:
 - Atlas only accepts listed IP addresses: if sign-in shows "internal server error" locally, add your current IP under Atlas → Security → Network Access.
 - Test accounts in the dev database (password `test-password-123`): `claude-test-step2a@example.com` (has a wedding) and `claude-test-step3a@example.com` (no wedding).
 
+## Step 3b: Wedding details (done)
+
+Built from the 18 Stitch "Wedding Details — …" screens (references in `docs/design/wedding-details/`).
+
+Delivered:
+
+- **API:** `PATCH /api/wedding` (API_DESIGN §18): any subset of names, date, location, title and note; Admin and Manager; slug never changes.
+- **Page:** `/settings/wedding`: default, edited (unsaved), saving, saved, validation errors, server error and offline (with Try again), discard dialog and loading skeleton, on mobile (sticky action bar) and desktop. Linked from the dashboard.
+- **Decisions:** DECISIONS #26.
+
+Verified:
+
+- 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
+- Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
+
 ## Build log
 
-| Date       | Commit    | What happened                                                                                                     |
-| ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| 2026-12-24 | `6d82800` | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
-| 2026-12-25 | `597cb55` | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
-| 2026-12-25 | `055dd39` | This file expanded into the project's context tracker.                                                            |
-| 2026-12-25 | `918b735` | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
-| 2026-12-25 | `6e1a747` | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
+| Date       | Commit           | What happened                                                                                                     |
+| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | `6d82800`        | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
+| 2026-12-25 | `597cb55`        | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
+| 2026-12-25 | `055dd39`        | This file expanded into the project's context tracker.                                                            |
+| 2026-12-25 | `918b735`        | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
+| 2026-12-25 | `6e1a747`        | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
+| 2026-12-25 | `feat(settings)` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
 
 ## Open questions
 
@@ -176,6 +193,6 @@ A review of step 2a before committing found these. Fix 1–7 before production; 
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: 3b, the wedding dashboard
+## Next step: 3c, the wedding dashboard
 
 Design it in Stitch first (PRD 9.3: countdown, summary cards for events, tasks, guests, RSVPs, expenses and vendors, upcoming events and tasks, and the PRD §10 navigation). Step 2b (forgot and reset password) can be done any time once a Resend account exists.

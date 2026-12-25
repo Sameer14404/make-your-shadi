@@ -19,38 +19,46 @@ const DEFAULT_ICONS: Record<AuthBannerTone, IconName> = {
   error: "error",
 };
 
-/** The Stitch sign-in banners: icon, message and a dismiss button. */
+/**
+ * The Stitch banners: icon, message, a dismiss button, and optionally an
+ * action under the message (the "Try again" of the wedding details screens).
+ */
 export function AuthBanner({
   tone,
   icon,
   children,
   onDismiss,
+  action,
 }: {
   tone: AuthBannerTone;
   icon?: IconName;
   children: ReactNode;
   onDismiss?: () => void;
+  action?: ReactNode;
 }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex w-full items-center gap-2 rounded-xl border p-4 text-left text-sm",
+        "flex w-full flex-col gap-3 rounded-xl border p-4 text-left text-sm",
         TONES[tone],
       )}
     >
-      <Icon name={icon ?? DEFAULT_ICONS[tone]} size={20} />
-      <p className="flex-1">{children}</p>
-      {onDismiss ? (
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Dismiss message"
-          className="-m-2 flex size-10 shrink-0 items-center justify-center rounded-lg hover:opacity-75"
-        >
-          <Icon name="close" size={18} />
-        </button>
-      ) : null}
+      <div className="flex items-center gap-2">
+        <Icon name={icon ?? DEFAULT_ICONS[tone]} size={20} />
+        <p className="flex-1">{children}</p>
+        {onDismiss ? (
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label="Dismiss message"
+            className="-m-2 flex size-10 shrink-0 items-center justify-center rounded-lg hover:opacity-75"
+          >
+            <Icon name="close" size={18} />
+          </button>
+        ) : null}
+      </div>
+      {action}
     </div>
   );
 }

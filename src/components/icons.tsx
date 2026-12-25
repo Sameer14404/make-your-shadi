@@ -52,6 +52,8 @@ const MATERIAL = {
   // Onboarding
   photo: "add_photo_alternate",
   schedule: "schedule",
+  // Wedding details
+  editNote: "edit_note",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

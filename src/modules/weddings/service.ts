@@ -10,11 +10,17 @@ import { AppError } from "@/server/http/app-error";
 import { isDuplicateKeyError } from "@/modules/users/repository";
 
 import type { WeddingDocument } from "./model";
-import { createWeddingWithAdmin, findSlugsStartingWith, findWeddingById } from "./repository";
+import {
+  createWeddingWithAdmin,
+  findSlugsStartingWith,
+  findWeddingById,
+  updateWeddingFields,
+} from "./repository";
 import {
   type CreateWeddingData,
   type CreatedWedding,
   PAST_DATE_MESSAGE,
+  type UpdateWeddingData,
   type WeddingDetails,
 } from "./schemas";
 import { baseSlug, nextFreeSlug } from "./slug";
@@ -48,17 +54,9 @@ export async function createWedding(
   if (await findMembershipByUserId(userId)) throw alreadyHasWedding();
 
   // Today or later, in the wedding's own time zone (DECISIONS #22).
-  if (input.weddingDate < todayInTimeZone(input.timeZone, now)) {
-    throw new AppError("VALIDATION_ERROR", "Invalid request data", {
-      details: { weddingDate: PAST_DATE_MESSAGE },
-    });
-  }
+  if (input.weddingDate < todayInTimeZone(input.timeZone, now)) throw pastDate();
 
-  const location = {
-    ...input.location,
-    // A typed "Dehradun, Uttarakhand" gives city "Dehradun" (DECISIONS #24).
-    city: input.location.city ?? input.location.formattedAddress.split(",")[0].trim(),
-  };
+  const location = withCity(input.location);
   const base = baseSlug(input.brideName, input.groomName, input.weddingDate);
 
   for (let attempt = 1; ; attempt++) {
@@ -89,6 +87,64 @@ export async function createWedding(
       if (attempt >= SLUG_ATTEMPTS) throw error;
     }
   }
+}
+
+/**
+ * PATCH /api/wedding (API_DESIGN §18, PRD 9.25). Admins and Managers may edit.
+ * The wedding comes from the caller's membership, never from the request.
+ * The website slug never changes (API_DESIGN §18), so shared links keep working.
+ */
+export async function updateWedding(
+  user: PublicUser,
+  input: UpdateWeddingData,
+  now = new Date(),
+): Promise<WeddingDetails> {
+  const current = await getCurrentWedding(user);
+  if (!current) throw noWedding();
+  const { wedding } = current;
+
+  // A new date must be today or later. An unchanged date is accepted even if it
+  // has passed, so details can still be edited after the wedding (DECISIONS #26).
+  if (
+    input.weddingDate !== undefined &&
+    input.weddingDate !== wedding.weddingDate &&
+    input.weddingDate < todayInTimeZone(wedding.timeZone, now)
+  ) {
+    throw pastDate();
+  }
+
+  const set: Record<string, unknown> = {};
+  const unset: string[] = [];
+  if (input.brideName !== undefined) set.brideName = input.brideName;
+  if (input.groomName !== undefined) set.groomName = input.groomName;
+  if (input.weddingDate !== undefined) set.weddingDate = input.weddingDate;
+  // The location is replaced whole, so stale map data never outlives a new address.
+  if (input.location !== undefined) set.location = withCity(input.location);
+  for (const key of ["title", "description"] as const) {
+    if (input[key] === null) unset.push(key);
+    else if (input[key] !== undefined) set[key] = input[key];
+  }
+
+  const updated = await updateWeddingFields(wedding._id, set, unset);
+  if (!updated) throw noWedding();
+  return toWeddingDetails(updated);
+}
+
+/** A typed "Dehradun, Uttarakhand" gives city "Dehradun" (DECISIONS #24). */
+function withCity<T extends { formattedAddress: string; city?: string }>(location: T): T {
+  return { ...location, city: location.city ?? location.formattedAddress.split(",")[0].trim() };
+}
+
+function pastDate() {
+  return new AppError("VALIDATION_ERROR", "Invalid request data", {
+    details: { weddingDate: PAST_DATE_MESSAGE },
+  });
+}
+
+export const NO_WEDDING_MESSAGE = "You don't have a wedding yet";
+
+function noWedding() {
+  return new AppError("NOT_FOUND", NO_WEDDING_MESSAGE);
 }
 
 function alreadyHasWedding() {

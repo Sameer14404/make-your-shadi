@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { IconFont } from "@/components/icons";
-import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
+import Link from "next/link";
+
+import { ONBOARDING_HREF, WEDDING_DETAILS_HREF, loginHref } from "@/components/auth/auth-routes";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Spinner } from "@/components/ui/spinner";
 import { WeddingPreview } from "@/components/onboarding/wedding-preview";
@@ -53,6 +55,12 @@ async function SignedInCard() {
         place={wedding.location.formattedAddress ?? ""}
         today={todayInTimeZone(wedding.timeZone)}
       />
+      <Link
+        href={WEDDING_DETAILS_HREF}
+        className="inline-flex min-h-tap items-center justify-center rounded-lg border border-control-border bg-surface px-4 text-sm font-medium text-fg transition-colors hover:bg-subtle"
+      >
+        Edit wedding details
+      </Link>
       <p className="text-fg-secondary">
         Your full wedding dashboard comes next. For now, you can sign out and back in.
       </p>

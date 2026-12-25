@@ -14,6 +14,9 @@ export const TITLE_MAX = 100;
 export const DESCRIPTION_MAX = 500;
 export const ADDRESS_MAX = 200;
 
+export const BRIDE_NAME_REQUIRED = "Enter the bride's name";
+export const GROOM_NAME_REQUIRED = "Enter the groom's name";
+
 const name = (message: string) =>
   z
     .string({ error: message })
@@ -50,8 +53,8 @@ export const locationSchema = z.strictObject({
 });
 
 export const createWeddingSchema = z.strictObject({
-  brideName: name("Enter the bride's name"),
-  groomName: name("Enter the groom's name"),
+  brideName: name(BRIDE_NAME_REQUIRED),
+  groomName: name(GROOM_NAME_REQUIRED),
   weddingDate: weddingDateSchema,
   location: locationSchema,
   title: optionalText(TITLE_MAX),
@@ -64,6 +67,37 @@ export const createWeddingSchema = z.strictObject({
 
 export type CreateWeddingInput = z.input<typeof createWeddingSchema>;
 export type CreateWeddingData = z.output<typeof createWeddingSchema>;
+
+/**
+ * An optional text that can be cleared: "" or null removes it (stored as
+ * absent, so screens fall back to the default title). Left out = unchanged.
+ */
+const clearableText = (max: number) =>
+  z
+    .union([z.string().trim().max(max, `Use ${max} characters or fewer`), z.null()])
+    .transform((value) => (value ? value : null))
+    .optional();
+
+/**
+ * PATCH /api/wedding (API_DESIGN §18, PRD 9.25): any subset of the details.
+ * The website slug, theme, gallery and livestream settings are not editable
+ * here, and the wedding is never chosen by the client (DECISIONS #26).
+ */
+export const updateWeddingSchema = z
+  .strictObject({
+    brideName: name(BRIDE_NAME_REQUIRED).optional(),
+    groomName: name(GROOM_NAME_REQUIRED).optional(),
+    weddingDate: weddingDateSchema.optional(),
+    location: locationSchema.optional(),
+    title: clearableText(TITLE_MAX),
+    description: clearableText(DESCRIPTION_MAX),
+  })
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: "Change at least one detail",
+  });
+
+export type UpdateWeddingInput = z.input<typeof updateWeddingSchema>;
+export type UpdateWeddingData = z.output<typeof updateWeddingSchema>;
 
 export const PAST_DATE_MESSAGE = "Choose a date from today onwards";
 
@@ -90,7 +124,8 @@ export type WeddingDetails = {
   description: string | null;
   weddingDate: string;
   timeZone: string;
-  location: z.output<typeof locationSchema> | Record<string, never>;
+  /** Only the parts that are set; `{}` if none. */
+  location: Partial<z.output<typeof locationSchema>>;
   website: { slug: string; theme: string; isPublished: boolean; welcomeMessage: string | null };
   gallery: { isEnabled: boolean; guestUploadsEnabled: boolean };
   livestream: { youtubeUrl: string | null; isEnabled: boolean };
