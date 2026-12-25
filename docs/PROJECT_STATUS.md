@@ -33,8 +33,9 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 1   | Scaffold                                                        | ✅ Done (2026-12-24) |
 | 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25) |
 | 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25) |
-| 2b  | Forgot and reset password (Resend email)                        | ⏳ Next              |
-| 3   | Wedding creation and dashboard shell                            | Not started          |
+| 2b  | Forgot and reset password (Resend email)                        | Waiting for Resend   |
+| 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25) |
+| 3b  | Wedding dashboard (from a Stitch design)                        | ⏳ Next              |
 | 4   | Wedding members: invitations, roles, removal, last-admin rule   | Not started          |
 | 5   | Events and tasks                                                | Not started          |
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started          |
@@ -141,7 +142,9 @@ Verified:
 | ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
 | 2026-12-24 | `6d82800` | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
 | 2026-12-25 | `597cb55` | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
-| 2026-12-25 | (this)    | This file expanded into the project's context tracker.                                                            |
+| 2026-12-25 | `055dd39` | This file expanded into the project's context tracker.                                                            |
+| 2026-12-25 | `918b735` | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
+| 2026-12-25 | `6e1a747` | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
 
 ## Open questions
 
