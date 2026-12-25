@@ -154,14 +154,14 @@ Verified:
 
 ## Build log
 
-| Date       | Commit           | What happened                                                                                                     |
-| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 2026-12-24 | `6d82800`        | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
-| 2026-12-25 | `597cb55`        | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
-| 2026-12-25 | `055dd39`        | This file expanded into the project's context tracker.                                                            |
-| 2026-12-25 | `918b735`        | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
-| 2026-12-25 | `6e1a747`        | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
-| 2026-12-25 | `feat(settings)` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
+| Date       | Commit    | What happened                                                                                                     |
+| ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | `6d82800` | Step 1 scaffold, planned and approved before building. Dotfiles later untracked; `dev` branch created and pushed. |
+| 2026-12-25 | `597cb55` | Step 1a landing page from the Stitch design, rebuilt once to match it closely. Pushed to `dev`.                   |
+| 2026-12-25 | `055dd39` | This file expanded into the project's context tracker.                                                            |
+| 2026-12-25 | `918b735` | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
+| 2026-12-25 | `6e1a747` | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
+| 2026-12-25 | `0910ab4` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
 
 ## Open questions
 
