@@ -189,7 +189,7 @@ Verified:
 | 2026-12-25 | `918b735`       | Step 2a accounts: database connected to Atlas, auth built, tested and reviewed.                                   |
 | 2026-12-25 | `6e1a747`       | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
 | 2026-12-25 | `0910ab4`       | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
-| 2026-12-25 | `feat(members)` | Step 4a member invitations, tested and checked against Atlas.                                                     |
+| 2026-12-25 | `868f1c1` | Step 4a member invitations, tested and checked against Atlas.                                                     |
 
 ## Open questions
 
