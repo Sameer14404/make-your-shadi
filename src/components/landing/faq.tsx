@@ -1,5 +1,5 @@
 import { FAQS } from "./content";
-import { Icon } from "./icons";
+import { Icon } from "@/components/icons";
 
 /** Native <details> disclosure: keyboard and screen-reader support without JavaScript. */
 export function Faq() {

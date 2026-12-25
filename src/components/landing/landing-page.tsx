@@ -14,7 +14,7 @@ import {
   type Tone,
 } from "./content";
 import { Faq } from "./faq";
-import { Icon, IconFont, type IconName } from "./icons";
+import { Icon, IconFont, type IconName } from "@/components/icons";
 import { DashboardPreview, EventPreview } from "./previews";
 import { SiteHeader } from "./site-header";
 import { glassCard, iconTile, primaryLink, secondaryLink, sectionShell } from "./styles";

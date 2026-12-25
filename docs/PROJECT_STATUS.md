@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 1a, landing page (2026-12-25)
-- **Next step:** 2, accounts
+- **Last completed step:** 2a, accounts: signup, login, logout, me (2026-12-25)
+- **Next step:** 2b, forgot and reset password (needs a Resend account)
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 186 tests and the production build all pass.
+- **Checks:** lint, typecheck, 263 tests and the production build all pass.
 
 ## How we work
 
@@ -28,20 +28,21 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Roadmap
 
-| #   | Step                                                                              | Status               |
-| --- | --------------------------------------------------------------------------------- | -------------------- |
-| 1   | Scaffold                                                                          | ✅ Done (2026-12-24) |
-| 1a  | Landing page at `/` (from the Stitch design)                                      | ✅ Done (2026-12-25) |
-| 2   | Accounts: signup, login, logout, me, forgot/reset password, sessions, rate limits | ⏳ Next              |
-| 3   | Wedding creation and dashboard shell                                              | Not started          |
-| 4   | Wedding members: invitations, roles, removal, last-admin rule                     | Not started          |
-| 5   | Events and tasks                                                                  | Not started          |
-| 6   | Guests, public invitation and RSVP, WhatsApp share                                | Not started          |
-| 7   | Email jobs: single and bulk invitations, reminders, cron worker                   | Not started          |
-| 8   | Expenses, vendors and vendor discovery                                            | Not started          |
-| 9   | Wedding website, livestream and cover images                                      | Not started          |
-| 10  | Gallery, guest uploads and QR code                                                | Not started          |
-| 11  | Production readiness                                                              | Not started          |
+| #   | Step                                                            | Status               |
+| --- | --------------------------------------------------------------- | -------------------- |
+| 1   | Scaffold                                                        | ✅ Done (2026-12-24) |
+| 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25) |
+| 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25) |
+| 2b  | Forgot and reset password (Resend email)                        | ⏳ Next              |
+| 3   | Wedding creation and dashboard shell                            | Not started          |
+| 4   | Wedding members: invitations, roles, removal, last-admin rule   | Not started          |
+| 5   | Events and tasks                                                | Not started          |
+| 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started          |
+| 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started          |
+| 8   | Expenses, vendors and vendor discovery                          | Not started          |
+| 9   | Wedding website, livestream and cover images                    | Not started          |
+| 10  | Gallery, guest uploads and QR code                              | Not started          |
+| 11  | Production readiness                                            | Not started          |
 
 ## Step 1: Scaffold (done)
 
@@ -94,6 +95,26 @@ Not done: the "Plan your wedding" and "Log in" links go to `/signup` and `/login
 
 How it was built: the first version used our own SVG icons and the system theme, and looked too different from the design (the user's Mac was in dark mode). It was rebuilt to follow the Stitch HTML closely: light-only theme, the same Material Symbols icons, the same corner radii and the Stitch wording wherever it does not contradict the PRD.
 
+## Step 2a: Accounts (done)
+
+Delivered:
+
+- **APIs:** `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, per API_DESIGN §10–§14.
+- **Server:** argon2id passwords, 256-bit session tokens stored as HMAC-SHA-256 with the pepper, an HttpOnly SameSite=Lax cookie (Secure in production), MongoDB rate limits, and a same-origin check on every mutating route.
+- **Collections:** `users`, `sessions` (TTL on `expiresAt`) and `rate_limits`.
+- **Pages:** `/login` and `/signup` from the Stitch sign-in design, with every state: field errors, invalid credentials, rate limited, offline, server problem, signing in, signed out and session expired. `/dashboard` is a placeholder with sign out.
+- **Mobile:** the auth pages fit the screen without scrolling; the photo band shrinks to make room for the form, and overscroll bounce is off.
+- **Decisions:** DECISIONS #17–#21.
+
+Verified:
+
+- 263 tests pass, including the API against an in-memory MongoDB: duplicate emails, a signup race, identical errors for wrong password and unknown email, expired or forged sessions, logout, rate limits and CSRF.
+- Checked in Chrome against the Atlas dev database: signup, sign in (email case ignored), wrong password, sign out, the signed-out and expired notices, redirect when signed in, and that JavaScript can't read the cookie.
+- Desktop layout checked at 1440 px. Both pages fit without scrolling at 390×844, 414×896, 360×740 and 375×667.
+- Tested by the user on their own machine and phone.
+
+Not done: forgot and reset password (step 2b).
+
 ## Build log
 
 | Date       | Commit    | What happened                                                                                                     |
@@ -108,7 +129,30 @@ How it was built: the first version used our own SVG icons and the system theme,
 - **Self-hosting the icon font:** the landing page loads Material Symbols from Google Fonts. Revisit in step 11.
 - **README and CLAUDE.md** still say `.env.example` is committed; it is now untracked. Update them or re-track the file.
 - Gaps already listed under "Open gaps" in `DECISIONS.md`, each to be settled in the step named there.
+- **Test account** `claude-test-step2a@example.com` exists in the Atlas dev database from browser testing. Delete it when convenient.
 
-## Next step: 2, accounts
+## Code review findings (step 2a, not yet fixed)
 
-Signup, login, logout, `me`, forgot and reset password, MongoDB sessions and rate limits. It also gives the landing page's `/signup` and `/login` links somewhere to go. Before starting, re-read the auth sections of the API and database docs and DECISIONS #3, #4, #5 and #7.
+A review of step 2a before committing found these. Fix 1–7 before production; the user chose to commit first.
+
+| #   | Finding                                                                                                                         | Suggested fix                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | Per-email login limit counts every attempt from any IP, so anyone can lock a user out.                                          | Count only failed attempts; key on email + IP.                            |
+| 2   | Per-IP limits count successful attempts, so families on shared mobile (CGNAT) or venue Wi-Fi get blocked.                       | Count only failed logins per IP; raise the signup limit (e.g. 30/hour).   |
+| 3   | No anti-framing header: login and dashboard can be clickjacked.                                                                 | `X-Frame-Options: DENY` and `frame-ancestors 'none'` in `next.config.ts`. |
+| 4   | If the session write fails after the user is created, signup leaves an unusable account ("email already exists" on retry).      | Delete the new user when the session can't be created.                    |
+| 5   | The dummy hash for unknown emails is built on first use, so a cold-start request is slower and reveals the email doesn't exist. | Build it at module load.                                                  |
+| 6   | Body-level validation errors (`_root`) and 403 show no useful message in the forms.                                             | Banner for errors that match no field; a message for 403.                 |
+| 7   | 429 has no `Retry-After` and the UI doesn't say how long to wait.                                                               | Send `Retry-After`; show the wait time.                                   |
+| 8   | Signing in again doesn't end the session from the previous cookie.                                                              | Delete the old session on login.                                          |
+| 9   | Client IP trusts `x-forwarded-for`, which is only reliable on Vercel.                                                           | Revisit if hosting elsewhere.                                             |
+
+### Before the first deploy (step 11)
+
+- Set `MONGODB_URI`, `MONGODB_DB_NAME` and a **new** `AUTH_TOKEN_PEPPER` in the Vercel project settings; the app won't start without them. `.env.example` isn't on GitHub, so these three are listed here.
+- Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
+- Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
+
+## Next step: 2b, forgot and reset password
+
+Needs a Resend account, `RESEND_API_KEY` and a sending address. Adds the `password_reset_tokens` collection (60-minute, single-use, HMAC-hashed tokens), the two APIs and their pages, and signs out every session after a reset.

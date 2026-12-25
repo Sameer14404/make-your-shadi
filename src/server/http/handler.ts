@@ -6,12 +6,14 @@ import { logger as defaultLogger, type Logger } from "@/server/logging/logger";
 
 import { AppError, type ErrorDetails, defaultMessageFor, isAppError } from "./app-error";
 import { errorResponse } from "./responses";
+import { assertSameOrigin } from "./same-origin";
 import { statusForError } from "./status";
 
 /**
  * Wraps a Route Handler so every failure becomes the standard error response
  * (API_DESIGN §7–§9). Unknown errors return a generic 500. Their details go to
  * the redacting logger and never into the response body, so no stack traces leak.
+ * State-changing methods must come from this site (CSRF, API_DESIGN §100).
  *
  *   export const GET = route(async (request, ctx) => ok(await service.get(...)));
  */
@@ -21,13 +23,24 @@ export const MAX_JSON_BODY_BYTES = 8 * 1024;
 
 type Handler<Ctx> = (request: Request, context: Ctx) => Promise<Response> | Response;
 
+export type RouteOptions = {
+  logger?: Logger;
+  /**
+   * Skip the same-origin check for a mutating endpoint that is called by a
+   * server, not a browser (e.g. a cron trigger with its own secret). Never set
+   * it for cookie-authenticated endpoints.
+   */
+  allowCrossOrigin?: boolean;
+};
+
 export function route<Ctx = unknown>(
   handler: Handler<Ctx>,
-  options: { logger?: Logger } = {},
+  options: RouteOptions = {},
 ): (request: Request, context: Ctx) => Promise<Response> {
   const log = options.logger ?? defaultLogger;
   return async (request, context) => {
     try {
+      if (!options.allowCrossOrigin) assertSameOrigin(request, process.env.NEXT_PUBLIC_APP_URL);
       return await handler(request, context);
     } catch (error) {
       return toErrorResponse(error, request, log);

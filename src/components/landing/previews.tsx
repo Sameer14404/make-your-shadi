@@ -1,7 +1,7 @@
 import { formatInrFromPaise } from "@/lib/format/inr";
 import { cn } from "@/lib/cn";
 
-import { Icon, type IconName } from "./icons";
+import { Icon, type IconName } from "@/components/icons";
 import { glassCard } from "./styles";
 
 /*

@@ -1,4 +1,4 @@
-import type { IconName } from "./icons";
+import type { IconName } from "@/components/icons";
 
 /*
  * Copy for the landing page, taken from the Stitch design in

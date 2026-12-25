@@ -1,0 +1,71 @@
+/**
+ * Calls an auth API from the browser and turns every outcome into one UI
+ * state, so the forms handle each case the docs define (API_DESIGN §8, §11–§13).
+ */
+
+export type AuthFailure =
+  | { kind: "fields"; fieldErrors: Record<string, string> }
+  | { kind: "invalid-credentials"; message: string }
+  | { kind: "rate-limited"; message: string }
+  | { kind: "offline" }
+  | { kind: "server" };
+
+export type AuthOutcome<T> = { ok: true; data: T } | ({ ok: false } & AuthFailure);
+
+type ErrorBody = { error?: { code?: string; message?: string; details?: Record<string, string> } };
+
+export async function submitAuth<T>(
+  path: string,
+  body: unknown,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AuthOutcome<T>> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { ok: false, kind: "offline" };
+  }
+
+  let response: Response;
+  try {
+    response = await fetchImpl(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    // fetch only rejects when the request never got an answer.
+    return { ok: false, kind: "offline" };
+  }
+
+  let json: unknown = null;
+  try {
+    json = await response.json();
+  } catch {
+    // Non-JSON (e.g. a proxy error page) is treated as a server problem below.
+  }
+
+  if (response.ok) {
+    const data = (json as { data?: T } | null)?.data;
+    return data === undefined ? { ok: false, kind: "server" } : { ok: true, data };
+  }
+
+  const error = (json as ErrorBody | null)?.error;
+  const code = error?.code;
+  if ((code === "VALIDATION_ERROR" || code === "EMAIL_ALREADY_EXISTS") && error?.details) {
+    return { ok: false, kind: "fields", fieldErrors: error.details };
+  }
+  if (response.status === 401 && code === "UNAUTHENTICATED") {
+    return {
+      ok: false,
+      kind: "invalid-credentials",
+      message: error?.message ?? "Invalid email or password.",
+    };
+  }
+  if (response.status === 429) {
+    return {
+      ok: false,
+      kind: "rate-limited",
+      message: error?.message ?? "Too many attempts. Please wait a few minutes and try again.",
+    };
+  }
+  return { ok: false, kind: "server" };
+}

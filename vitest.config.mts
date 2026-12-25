@@ -15,6 +15,12 @@ export default defineConfig({
     // Server code is the default; component tests opt in with
     // `// @vitest-environment happy-dom` at the top of the file.
     environment: "node",
+    // Never fetch stylesheets (e.g. the Google icon font) from DOM tests: no network in tests.
+    environmentOptions: {
+      happyDOM: {
+        settings: { disableCSSFileLoading: true, handleDisabledFileLoadingAsSuccess: true },
+      },
+    },
     setupFiles: ["./tests/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     restoreMocks: true,

@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 
 /*
- * Material Symbols Outlined, the icon font the Stitch design uses. Our keys map
- * to Material ligature names. The stylesheet requests only these glyphs
+ * Material Symbols Outlined, the icon font the Stitch designs use (landing and
+ * auth pages). Our keys map to Material ligature names. The stylesheet requests only these glyphs
  * (`icon_names`), so the font stays small. See docs/DECISIONS.md #16.
  */
 const MATERIAL = {
@@ -39,6 +39,16 @@ const MATERIAL = {
   minus: "remove",
   menu: "menu",
   close: "close",
+  // Auth pages
+  arrowLeft: "arrow_back",
+  eye: "visibility",
+  eyeOff: "visibility_off",
+  info: "info",
+  error: "error",
+  wifiOff: "wifi_off",
+  refresh: "refresh",
+  hourglass: "hourglass_top",
+  logout: "logout",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

@@ -1,0 +1,139 @@
+import "server-only";
+
+import { getServerEnv } from "@/config/env";
+import { hashPassword, verifyAgainstDummy, verifyPassword } from "@/server/auth/password";
+import { generateToken, hashToken } from "@/server/auth/tokens";
+import { AppError } from "@/server/http/app-error";
+import { AUTH_RATE_LIMITS, enforceRateLimits } from "@/server/rate-limit/rate-limiter";
+import type { UserDocument } from "@/modules/users/model";
+import {
+  createUser,
+  findUserByEmail,
+  findUserById,
+  isDuplicateKeyError,
+} from "@/modules/users/repository";
+
+import {
+  type AuthResponse,
+  type LoginInput,
+  type MeResponse,
+  type PublicUser,
+  type SignupInput,
+  normalizeEmail,
+} from "./schemas";
+import { createSession, deleteSession, findActiveSession } from "./session-repository";
+
+/**
+ * Accounts and sessions (API_DESIGN §11–§14, SYSTEM_DESIGN §8–§11).
+ * Route Handlers call these after Zod validation; cookies are set by the caller.
+ */
+
+export const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
+export const EMAIL_EXISTS_MESSAGE = "An account with this email already exists.";
+
+/** Raw tokens from `generateToken()` are 43 base64url characters. */
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
+
+export type NewSession = { token: string; expiresAt: Date };
+export type AuthResult = AuthResponse & { session: NewSession };
+export type RequestContext = { ip: string; now?: Date };
+
+export function toPublicUser(user: UserDocument): PublicUser {
+  return { id: user._id.toString(), name: user.name, email: user.email };
+}
+
+/**
+ * Wedding membership arrives in step 3/4. Until then no user has a wedding;
+ * the membership lookup replaces this (DECISIONS #20).
+ */
+async function hasWedding(): Promise<boolean> {
+  return false;
+}
+
+async function startSession(user: UserDocument, now: Date): Promise<NewSession> {
+  const token = generateToken();
+  const expiresAt = new Date(now.getTime() + getServerEnv().SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+  await createSession({ userId: user._id, tokenHash: hashToken(token), expiresAt });
+  return { token, expiresAt };
+}
+
+export async function signup(input: SignupInput, context: RequestContext): Promise<AuthResult> {
+  const now = context.now ?? new Date();
+  await enforceRateLimits([[AUTH_RATE_LIMITS.signupPerIp, context.ip]], now);
+
+  const emailNormalized = normalizeEmail(input.email);
+  // The docs accept that signup reveals an existing account (API_DESIGN §11).
+  if (await findUserByEmail(emailNormalized)) throw emailExists();
+
+  const passwordHash = await hashPassword(input.password);
+  let user: UserDocument;
+  try {
+    user = await createUser({
+      name: input.name,
+      email: input.email.trim(),
+      emailNormalized,
+      passwordHash,
+    });
+  } catch (error) {
+    // Lost a race with a concurrent signup for the same email.
+    if (isDuplicateKeyError(error)) throw emailExists();
+    throw error;
+  }
+
+  const session = await startSession(user, now);
+  return { user: toPublicUser(user), hasWedding: false, session };
+}
+
+export async function login(input: LoginInput, context: RequestContext): Promise<AuthResult> {
+  const now = context.now ?? new Date();
+  const emailNormalized = normalizeEmail(input.email);
+  await enforceRateLimits(
+    [
+      [AUTH_RATE_LIMITS.loginPerIp, context.ip],
+      [AUTH_RATE_LIMITS.loginPerEmail, emailNormalized],
+    ],
+    now,
+  );
+
+  const user = await findUserByEmail(emailNormalized);
+  const valid = user
+    ? await verifyPassword(user.passwordHash, input.password)
+    : await verifyAgainstDummy(input.password);
+  // One message whether the email is unknown or the password is wrong (API_DESIGN §12).
+  if (!user || !valid) {
+    throw new AppError("UNAUTHENTICATED", INVALID_CREDENTIALS_MESSAGE);
+  }
+
+  const session = await startSession(user, now);
+  return { user: toPublicUser(user), hasWedding: await hasWedding(), session };
+}
+
+/** Deletes the session for this raw token. Returns false if there was none. */
+export async function logout(token: string | undefined): Promise<boolean> {
+  if (!token || !TOKEN_SHAPE.test(token)) return false;
+  return deleteSession(hashToken(token));
+}
+
+/** The signed-in user for a raw session token, or null if missing, expired or revoked. */
+export async function getSessionUser(
+  token: string | undefined,
+  now = new Date(),
+): Promise<PublicUser | null> {
+  if (!token || !TOKEN_SHAPE.test(token)) return null;
+  const session = await findActiveSession(hashToken(token), now);
+  if (!session) return null;
+  const user = await findUserById(session.userId);
+  return user ? toPublicUser(user) : null;
+}
+
+export async function getMe(user: PublicUser): Promise<MeResponse> {
+  // Membership and wedding are filled in by step 3/4 (DECISIONS #20).
+  return { user, membership: null, wedding: null };
+}
+
+function emailExists() {
+  return new AppError("EMAIL_ALREADY_EXISTS", EMAIL_EXISTS_MESSAGE, {
+    status: 409,
+    details: { email: EMAIL_EXISTS_MESSAGE },
+  });
+}

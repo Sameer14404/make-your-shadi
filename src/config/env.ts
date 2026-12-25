@@ -5,13 +5,15 @@ import { z } from "zod";
 /**
  * Server environment, validated with Zod and cached after the first read.
  *
- * Only what step 1 needs is required. Variables owned by later roadmap steps are
+ * Variables used by built steps are required: the app URL (step 1), and the
+ * database and auth pepper (step 2). Variables owned by later roadmap steps are
  * optional here and become required in the step that starts using them
  * (see docs/PROJECT_STATUS.md). Values are never echoed in error messages.
  */
 
 const optionalString = z.string().trim().min(1).optional();
-const secret = z.string().min(32, "must be at least 32 characters").optional();
+const requiredSecret = z.string().min(32, "must be at least 32 characters");
+const secret = requiredSecret.optional();
 const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
 
 /** Accepts `a@b.co` or `Display Name <a@b.co>`. */
@@ -35,16 +37,15 @@ export const serverEnvSchema = publicEnvSchema.extend({
   // Step 2: database
   MONGODB_URI: z
     .string()
-    .regex(/^mongodb(\+srv)?:\/\//, "must be a mongodb:// or mongodb+srv:// URI")
-    .optional(),
-  MONGODB_DB_NAME: optionalString,
+    .regex(/^mongodb(\+srv)?:\/\//, "must be a mongodb:// or mongodb+srv:// URI"),
+  MONGODB_DB_NAME: z.string().trim().min(1),
 
   // Step 2: auth (TTL defaults from docs/DECISIONS.md #4)
   SESSION_COOKIE_NAME: z
     .string()
     .regex(/^[A-Za-z0-9_-]+$/, "must be a valid cookie name")
     .default("mmm_session"),
-  AUTH_TOKEN_PEPPER: secret,
+  AUTH_TOKEN_PEPPER: requiredSecret,
   SESSION_TTL_DAYS: positiveInt(30),
   PASSWORD_RESET_TTL_MINUTES: positiveInt(60),
   MEMBER_INVITE_TTL_DAYS: positiveInt(7),

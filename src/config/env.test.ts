@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { EnvValidationError, parseServerEnv } from "./env";
 
-const minimal = { NEXT_PUBLIC_APP_URL: "http://localhost:3000" };
+const minimal = {
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  MONGODB_URI: "mongodb://127.0.0.1:27017",
+  MONGODB_DB_NAME: "mmm-test",
+  AUTH_TOKEN_PEPPER: "p".repeat(32),
+};
 
 function errorFor(raw: Record<string, string | undefined>): EnvValidationError {
   try {
@@ -15,7 +20,7 @@ function errorFor(raw: Record<string, string | undefined>): EnvValidationError {
 }
 
 describe("parseServerEnv", () => {
-  it("accepts the minimal step-1 environment and applies defaults", () => {
+  it("accepts the minimal environment and applies defaults", () => {
     const env = parseServerEnv(minimal);
     expect(env.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000");
     expect(env.NODE_ENV).toBe("development");
@@ -23,25 +28,34 @@ describe("parseServerEnv", () => {
     expect(env.SESSION_TTL_DAYS).toBe(30);
     expect(env.PASSWORD_RESET_TTL_MINUTES).toBe(60);
     expect(env.MEMBER_INVITE_TTL_DAYS).toBe(7);
-    expect(env.MONGODB_URI).toBeUndefined();
-    expect(env.AUTH_TOKEN_PEPPER).toBeUndefined();
+    expect(env.RESEND_API_KEY).toBeUndefined();
   });
 
-  it("requires NEXT_PUBLIC_APP_URL", () => {
-    expect(errorFor({}).issues.map((issue) => issue.key)).toContain("NEXT_PUBLIC_APP_URL");
+  it("requires the app URL, the database and the auth pepper (step 2)", () => {
+    expect(errorFor({}).issues.map((issue) => issue.key)).toEqual(
+      expect.arrayContaining([
+        "NEXT_PUBLIC_APP_URL",
+        "MONGODB_URI",
+        "MONGODB_DB_NAME",
+        "AUTH_TOKEN_PEPPER",
+      ]),
+    );
   });
 
   it("rejects a non-http(s) app URL", () => {
-    expect(errorFor({ NEXT_PUBLIC_APP_URL: "ftp://example.com" }).issues[0].key).toBe(
+    expect(errorFor({ ...minimal, NEXT_PUBLIC_APP_URL: "ftp://example.com" }).issues[0].key).toBe(
       "NEXT_PUBLIC_APP_URL",
     );
-    expect(() => parseServerEnv({ NEXT_PUBLIC_APP_URL: "not a url" })).toThrow(EnvValidationError);
+    expect(() => parseServerEnv({ ...minimal, NEXT_PUBLIC_APP_URL: "not a url" })).toThrow(
+      EnvValidationError,
+    );
   });
 
   it("treats empty strings as unset", () => {
-    const env = parseServerEnv({ ...minimal, MONGODB_URI: "", SESSION_TTL_DAYS: "" });
-    expect(env.MONGODB_URI).toBeUndefined();
+    const env = parseServerEnv({ ...minimal, RESEND_API_KEY: "", SESSION_TTL_DAYS: "" });
+    expect(env.RESEND_API_KEY).toBeUndefined();
     expect(env.SESSION_TTL_DAYS).toBe(30);
+    expect(errorFor({ ...minimal, AUTH_TOKEN_PEPPER: "" }).issues[0].key).toBe("AUTH_TOKEN_PEPPER");
   });
 
   it("coerces numeric TTLs and rejects invalid ones", () => {
@@ -57,7 +71,7 @@ describe("parseServerEnv", () => {
     );
   });
 
-  it("validates optional values when present", () => {
+  it("validates values when present", () => {
     const keys = errorFor({
       ...minimal,
       MONGODB_URI: "postgres://nope",

@@ -207,3 +207,34 @@
     flex-shrink: 0;
   }
 }
+
+/*
+ * Auth pages (Stitch "Sign In"): the photo fades into the page background,
+ * downwards on mobile and to the right on desktop.
+ */
+@layer components {
+  .auth-photo-fade {
+    background: linear-gradient(
+      to bottom,
+      transparent 45%,
+      color-mix(in srgb, var(--background) 72%, transparent) 78%,
+      var(--background) 100%
+    );
+  }
+
+  @media (width >= 64rem) {
+    .auth-photo-fade {
+      background: linear-gradient(
+        to right,
+        transparent 55%,
+        color-mix(in srgb, var(--background) 72%, transparent) 82%,
+        var(--background) 100%
+      );
+    }
+  }
+}
+
+/* Auth pages fit the phone screen: no rubber-band bounce when dragged. */
+:root:has([data-auth-page]) {
+  overscroll-behavior: none;
+}

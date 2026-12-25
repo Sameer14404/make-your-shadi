@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 import { LOG_IN_HREF, NAV_LINKS, SIGN_UP_HREF } from "./content";
-import { Icon } from "./icons";
+import { Icon } from "@/components/icons";
 import { primaryLink, sectionShell } from "./styles";
 
 const navLink =

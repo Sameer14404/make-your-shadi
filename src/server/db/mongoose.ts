@@ -20,9 +20,6 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   if (cache.promise) return cache.promise;
 
   const { MONGODB_URI, MONGODB_DB_NAME } = getServerEnv();
-  if (!MONGODB_URI || !MONGODB_DB_NAME) {
-    throw new Error("MONGODB_URI and MONGODB_DB_NAME must be set to use the database.");
-  }
 
   cache.promise = mongoose
     .connect(MONGODB_URI, {

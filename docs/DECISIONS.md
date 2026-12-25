@@ -129,6 +129,41 @@ The landing page links to `/signup` and `/login`. The docs define only the API r
 - **Icons:** the page uses Material Symbols Outlined, the icon font in the Stitch design. `next/font` doesn't offer it, so the landing page loads Google's stylesheet with only the glyphs it uses (`icon_names`). That is a request to Google Fonts from the visitor's browser, but no npm dependency. Self-hosting the font file is an option for step 11 (production readiness).
 - **Theme:** the Stitch design is light only, so the landing page always renders in the light theme (`data-theme="light"`). The signed-in app still follows the OS setting.
 
+## Recorded at step 2a (accounts)
+
+### 17. Test database
+
+Tests that need MongoDB run against `mongodb-memory-server` (dev dependency), started per test file by `tests/helpers/test-database.ts`. Tests never touch Atlas. The first run downloads a MongoDB binary into the user cache.
+
+### 18. Password rules
+
+8–128 characters, no composition rules (NIST SP 800-63B). The upper bound stops oversized input reaching argon2. Login checks only presence and the upper bound.
+
+### 19. Auth rate limits
+
+Fixed windows in `rate_limits` (DECISIONS #3), subjects stored only as HMACs:
+
+- Signup: 10 per IP per hour
+- Login: 30 per IP and 10 per email, per 15 minutes
+
+All attempts count, including successful ones. The IP is the first `x-forwarded-for` entry, which Vercel sets.
+
+### 20. Wedding fields before step 3
+
+Until memberships exist, login returns `hasWedding: false`, and `/api/auth/me` returns `membership: null` and `wedding: null`. Step 3/4 replaces this.
+
+### 21. Auth pages and session details
+
+- Pages: `/login` (Stitch "Sign In" screens) and `/signup` (not in Stitch, built in the same style). Both are always light.
+- Copy changes from the Stitch draft: "Explore a demo wedding first" became "New here? Create an account" (no demo, #14). The Terms/Privacy line was dropped until those pages exist. The pop-up blocked and cancelled screens belong to OAuth sign-in and are not used.
+- Inputs use `--control-border`, not the design's light outline, for contrast (#12).
+- After signing in or up, users go to `/dashboard`, a placeholder until step 3.
+- Notices reach `/login` as `?reason=expired` or `?reason=signed-out`; only those fixed keys are shown.
+- Sessions have a fixed 30-day expiry with no sliding renewal; `lastUsedAt` is not stored.
+- Logout without a valid session returns 401 and still clears the cookie.
+- CSRF: `route()` rejects POST/PUT/PATCH/DELETE whose `Origin` doesn't match the site (API_DESIGN §100). Server-to-server endpoints can opt out with `allowCrossOrigin`.
+- `MONGODB_URI`, `MONGODB_DB_NAME` and `AUTH_TOKEN_PEPPER` are now required (#9).
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
