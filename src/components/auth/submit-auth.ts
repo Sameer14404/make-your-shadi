@@ -1,12 +1,14 @@
 /**
- * Calls an auth API from the browser and turns every outcome into one UI
- * state, so the forms handle each case the docs define (API_DESIGN §8, §11–§13).
+ * POSTs JSON to one of our APIs from the browser and turns every outcome into
+ * one UI state, so forms handle each case the docs define (API_DESIGN §8).
+ * Used by the auth forms and onboarding.
  */
 
 export type AuthFailure =
   | { kind: "fields"; fieldErrors: Record<string, string> }
   | { kind: "invalid-credentials"; message: string }
   | { kind: "rate-limited"; message: string }
+  | { kind: "conflict"; code: string; message: string }
   | { kind: "offline" }
   | { kind: "server" };
 
@@ -59,6 +61,9 @@ export async function submitAuth<T>(
       kind: "invalid-credentials",
       message: error?.message ?? "Invalid email or password.",
     };
+  }
+  if (response.status === 409 && code) {
+    return { ok: false, kind: "conflict", code, message: error?.message ?? "" };
   }
   if (response.status === 429) {
     return {

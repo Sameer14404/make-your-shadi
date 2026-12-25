@@ -49,6 +49,9 @@ const MATERIAL = {
   refresh: "refresh",
   hourglass: "hourglass_top",
   logout: "logout",
+  // Onboarding
+  photo: "add_photo_alternate",
+  schedule: "schedule",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

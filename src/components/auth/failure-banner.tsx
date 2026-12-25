@@ -30,6 +30,7 @@ export function FailureBanner({
           {failure.message}
         </AuthBanner>
       );
+    case "conflict":
     case "invalid-credentials":
       return (
         <AuthBanner tone="error" onDismiss={onDismiss}>

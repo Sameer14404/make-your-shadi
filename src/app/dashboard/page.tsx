@@ -3,9 +3,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { IconFont } from "@/components/icons";
-import { loginHref } from "@/components/auth/auth-routes";
+import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Spinner } from "@/components/ui/spinner";
+import { WeddingPreview } from "@/components/onboarding/wedding-preview";
+import { todayInTimeZone } from "@/lib/dates";
+import { defaultWeddingTitle } from "@/modules/weddings/schemas";
+import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
 
 export const metadata: Metadata = {
@@ -14,8 +18,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Placeholder until step 3 builds wedding creation and the real dashboard.
- * It proves the session works end to end and offers sign out.
+ * Placeholder until step 3b builds the real dashboard. Shows the wedding from
+ * the user's membership and offers sign out. No wedding yet → onboarding.
  */
 export default function DashboardPage() {
   return (
@@ -32,6 +36,9 @@ async function SignedInCard() {
   const { user, hadCookie } = await readServerSession();
   // A cookie that no longer matches a session means it expired or was revoked.
   if (!user) redirect(hadCookie ? loginHref("expired") : loginHref());
+  const current = await getCurrentWedding(user);
+  if (!current) redirect(ONBOARDING_HREF);
+  const { wedding } = current;
 
   return (
     <section className="flex w-full max-w-md flex-col gap-6 rounded-xl border border-border bg-surface p-8">
@@ -40,8 +47,14 @@ async function SignedInCard() {
         <h1 className="text-3xl font-semibold">Welcome, {user.name}</h1>
         <p className="text-fg-secondary">{user.email}</p>
       </div>
+      <WeddingPreview
+        title={wedding.title ?? defaultWeddingTitle(wedding.brideName, wedding.groomName)}
+        weddingDate={wedding.weddingDate}
+        place={wedding.location.formattedAddress ?? ""}
+        today={todayInTimeZone(wedding.timeZone)}
+      />
       <p className="text-fg-secondary">
-        Creating your wedding and the dashboard come next. For now, you can sign out and back in.
+        Your full wedding dashboard comes next. For now, you can sign out and back in.
       </p>
       <SignOutButton />
     </section>

@@ -7,7 +7,7 @@ import { Suspense, useRef, useState } from "react";
 import { type AuthResponse, loginSchema } from "@/modules/auth/schemas";
 
 import { AuthField } from "./auth-field";
-import { AFTER_AUTH_HREF } from "./auth-routes";
+import { homeHref } from "./auth-routes";
 import { AuthShell } from "./auth-shell";
 import { FailureBanner, isRetryable } from "./failure-banner";
 import { LoginNotice } from "./login-notice";
@@ -27,7 +27,7 @@ export function LoginForm() {
       schema: loginSchema,
       path: "/api/auth/login",
       fields: ["email", "password"],
-      onSuccess: () => router.replace(AFTER_AUTH_HREF),
+      onSuccess: (data) => router.replace(homeHref(data.hasWedding)),
       onFailure: (failure) => {
         setNoticeHidden(true);
         if (failure.kind === "invalid-credentials" && passwordRef.current) {

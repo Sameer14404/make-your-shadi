@@ -49,6 +49,22 @@ describe("submitAuth", () => {
     });
   });
 
+  it("maps a 409 without field details to a conflict with its code", async () => {
+    const outcome = await submitAuth(
+      "/x",
+      {},
+      respond(409, {
+        error: { code: "ALREADY_HAS_WEDDING", message: "You already have a wedding." },
+      }),
+    );
+    expect(outcome).toEqual({
+      ok: false,
+      kind: "conflict",
+      code: "ALREADY_HAS_WEDDING",
+      message: "You already have a wedding.",
+    });
+  });
+
   it("maps 429 to rate-limited", async () => {
     const outcome = await submitAuth(
       "/x",

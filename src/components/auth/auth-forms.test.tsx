@@ -72,7 +72,7 @@ describe("LoginForm", () => {
     expect(screen.queryByText("Enter your email address")).not.toBeInTheDocument();
   });
 
-  it("signs in and goes to the dashboard", async () => {
+  it("signs in and goes to onboarding when there is no wedding yet", async () => {
     const fetchMock = mockFetch(200, {
       data: { user: { id: "1", name: "A", email: "a@b.co" }, hasWedding: false },
     });
@@ -81,8 +81,17 @@ describe("LoginForm", () => {
     fill("Password", "secret-password");
     submit(/^Sign in$/);
     expect(await screen.findByText("Signing in…")).toBeInTheDocument();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding"));
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/login", expect.anything());
+  });
+
+  it("signs in and goes to the dashboard when the user has a wedding", async () => {
+    mockFetch(200, { data: { user: { id: "1", name: "A", email: "a@b.co" }, hasWedding: true } });
+    render(<LoginForm />);
+    fill("Email ID", "a@b.co");
+    fill("Password", "secret-password");
+    submit(/^Sign in$/);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("shows the generic message, keeps the email and clears the password", async () => {
@@ -206,14 +215,14 @@ describe("SignupForm", () => {
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
   });
 
-  it("creates the account and goes to the dashboard", async () => {
+  it("creates the account and goes to onboarding", async () => {
     mockFetch(201, { data: { user: { id: "1", name: "P", email: "p@x.co" }, hasWedding: false } });
     render(<SignupForm />);
     fill("Your name", "Priya");
     fill("Email ID", "priya@example.com");
     fill("Password", "long-enough");
     submit(/Create account/);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding"));
   });
 });
 

@@ -12,7 +12,7 @@ import { loginHref } from "./auth-routes";
  * POST /api/auth/logout, then back to /login with "You've signed out."
  * A 401 means the session was already gone, which is still signed out.
  */
-export function SignOutButton() {
+export function SignOutButton({ variant = "button" }: { variant?: "button" | "link" } = {}) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "pending" | "offline" | "error">("idle");
 
@@ -36,6 +36,32 @@ export function SignOutButton() {
     }
   }
 
+  const failed =
+    state === "offline" || state === "error" ? (
+      <p role="alert" className="text-sm text-error-fg">
+        {state === "offline"
+          ? "You're offline. Check your connection and try again."
+          : "Something went wrong on our side. Please try again in a moment."}
+      </p>
+    ) : null;
+
+  if (variant === "link") {
+    // Quiet text link for the onboarding header (DECISIONS #25).
+    return (
+      <div className="flex flex-col items-end gap-1">
+        <button
+          type="button"
+          onClick={signOut}
+          aria-disabled={state === "pending" || undefined}
+          className="inline-flex min-h-tap items-center gap-1 rounded-lg bg-background/80 px-3 text-sm font-medium text-fg-secondary transition-colors hover:text-fg aria-disabled:cursor-wait"
+        >
+          {state === "pending" ? "Signing out…" : "Sign out"}
+        </button>
+        {failed}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-start gap-2">
       <button
@@ -51,13 +77,7 @@ export function SignOutButton() {
         )}
         {state === "pending" ? "Signing out…" : "Sign out"}
       </button>
-      {state === "offline" || state === "error" ? (
-        <p role="alert" className="text-sm text-error-fg">
-          {state === "offline"
-            ? "You're offline. Check your connection and try again."
-            : "Something went wrong on our side. Please try again in a moment."}
-        </p>
-      ) : null}
+      {failed}
     </div>
   );
 }

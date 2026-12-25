@@ -150,19 +150,48 @@ All attempts count, including successful ones. The IP is the first `x-forwarded-
 
 ### 20. Wedding fields before step 3
 
-Until memberships exist, login returns `hasWedding: false`, and `/api/auth/me` returns `membership: null` and `wedding: null`. Step 3/4 replaces this.
+Until memberships exist, login returns `hasWedding: false`, and `/api/auth/me` returns `membership: null` and `wedding: null`. Step 3/4 replaces this. **Superseded in step 3a:** both now come from `wedding_memberships`.
 
 ### 21. Auth pages and session details
 
 - Pages: `/login` (Stitch "Sign In" screens) and `/signup` (not in Stitch, built in the same style). Both are always light.
 - Copy changes from the Stitch draft: "Explore a demo wedding first" became "New here? Create an account" (no demo, #14). The Terms/Privacy line was dropped until those pages exist. The pop-up blocked and cancelled screens belong to OAuth sign-in and are not used.
 - Inputs use `--control-border`, not the design's light outline, for contrast (#12).
-- After signing in or up, users go to `/dashboard`, a placeholder until step 3.
+- After signing in or up, users go to `/dashboard`, a placeholder until step 3. **Updated in step 3a:** sign-up goes to `/onboarding`; sign-in goes to `/dashboard` with a wedding, `/onboarding` without one.
 - Notices reach `/login` as `?reason=expired` or `?reason=signed-out`; only those fixed keys are shown.
 - Sessions have a fixed 30-day expiry with no sliding renewal; `lastUsedAt` is not stored.
 - Logout without a valid session returns 401 and still clears the cookie.
 - CSRF: `route()` rejects POST/PUT/PATCH/DELETE whose `Origin` doesn't match the site (API_DESIGN §100). Server-to-server endpoints can opt out with `allowCrossOrigin`.
 - `MONGODB_URI`, `MONGODB_DB_NAME` and `AUTH_TOKEN_PEPPER` are now required (#9).
+
+## Recorded at step 3a (onboarding)
+
+### 22. Wedding date: today or later
+
+New weddings must be dated today or later, where "today" is in the wedding's time zone. The form and the API both enforce it ("Choose a date from today onwards"). Already-married couples are not a V1 case.
+
+### 23. Default wedding title
+
+Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi"), matching the design and API_DESIGN's example. "Skip for now" stores no title; screens then show the same default.
+
+### 24. New wedding details
+
+- **Website slug:** bride first, as in API_DESIGN §17 (`princi-akshay-14022027`). SYSTEM_DESIGN §27's example has the names the other way round. Names in non-Latin scripts fall back to `wedding-DDMMYYYY`; collisions add `-2`, `-3`, ….
+- **Gallery token field:** `gallery.token` (DECISIONS #1 left the name to step 10, but creation already needs it). 32 random bytes, unique index, never returned by the wedding APIs.
+- **Defaults:** theme `CLASSIC`, website unpublished, gallery and guest uploads enabled (as in API_DESIGN §18's example), livestream off.
+- **Time zone:** `Asia/Kolkata` unless the request gives another valid IANA zone. The onboarding form doesn't ask.
+- **Location:** step 2 has one "City" field, sent as `location.formattedAddress`; the server sets `city` to the text before the first comma. Google Places search is step 8.
+- **Cover photo:** shown as "add later"; uploads come with R2 in step 9.
+- **Creation** runs in a MongoDB transaction with the ADMIN membership (DATABASE_DESIGN §85). Atlas supports this; tests use a one-node in-memory replica set.
+- `ALREADY_HAS_WEDDING` returns 409. `GET /api/wedding` returns 404 when the user has no wedding yet.
+
+### 25. Onboarding pages
+
+- `/onboarding` is only for signed-in users without a wedding; others are redirected (to sign-in or the dashboard). `/dashboard` sends users without a wedding to onboarding.
+- Nothing is saved until "Create wedding" or "Skip for now", so the wedding is created in one request.
+- A small "Sign out" link is added to every onboarding screen (not in the design) so someone who signed up by mistake isn't stuck.
+- "Invited by family? …" is plain guidance text until member invitations exist (step 4).
+- Scope: onboarding only. The real dashboard is step 3b, after its Stitch design.
 
 ## Open gaps (to resolve in the step named)
 

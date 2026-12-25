@@ -8,7 +8,7 @@ import { type AuthResponse, PASSWORD_MIN, signupSchema } from "@/modules/auth/sc
 import { AuthField } from "./auth-field";
 import { AuthShell } from "./auth-shell";
 import { FailureBanner, isRetryable } from "./failure-banner";
-import { AFTER_AUTH_HREF } from "./auth-routes";
+import { ONBOARDING_HREF } from "./auth-routes";
 import { PasswordField } from "./password-field";
 import { SubmitButton } from "./submit-button";
 import { useAuthForm } from "./use-auth-form";
@@ -21,7 +21,8 @@ export function SignupForm() {
       schema: signupSchema,
       path: "/api/auth/signup",
       fields: ["name", "email", "password"],
-      onSuccess: () => router.replace(AFTER_AUTH_HREF),
+      // A new account never has a wedding yet.
+      onSuccess: () => router.replace(ONBOARDING_HREF),
     });
 
   return (

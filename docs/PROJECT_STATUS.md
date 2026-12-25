@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 2a, accounts: signup, login, logout, me (2026-12-25)
-- **Next step:** 2b, forgot and reset password (needs a Resend account)
+- **Last completed step:** 3a, onboarding: wedding creation (2026-12-25)
+- **Next step:** 3b, the wedding dashboard (needs a Stitch design); 2b forgot/reset password still waits for Resend
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 263 tests and the production build all pass.
+- **Checks:** lint, typecheck, 300 tests and the production build all pass.
 
 ## How we work
 
@@ -115,6 +115,26 @@ Verified:
 
 Not done: forgot and reset password (step 2b).
 
+## Step 3a: Onboarding (done)
+
+Built from the 17 Stitch "Onboarding — …" screens (references in `docs/design/onboarding/`, with the photo stripped out to keep the repo small).
+
+Delivered:
+
+- **APIs:** `POST /api/wedding` (creates the wedding and the creator's ADMIN membership in one transaction) and `GET /api/wedding`, per API_DESIGN §17–§18.
+- **Collections:** `weddings` (unique `website.slug` and `gallery.token`) and `wedding_memberships` (unique `userId`: one wedding per user in V1).
+- **Auth:** login's `hasWedding` and `/api/auth/me`'s membership and wedding now come from the membership.
+- **Pages:** `/onboarding`: welcome, the couple, date and place, make it yours (optional), creating, ready, with field errors, past-date, server-problem, offline and already-have-a-wedding states. Fits phone screens without scrolling. `/dashboard` now shows the wedding card.
+- **Routing:** sign-up → onboarding; sign-in → dashboard or onboarding; signed-out users → sign-in.
+- **Decisions:** DECISIONS #22–#25.
+
+Verified:
+
+- 300 tests pass, including: ADMIN membership created with the wedding, one wedding per user (also under a double submit), unique slugs, field errors, past and impossible dates, client-supplied weddingId/role/slug/token rejected, each user sees only their own wedding, the gallery token is never returned, and CSRF.
+- Checked in Chrome against Atlas: sign-in → onboarding, empty-name and past-date errors, Groom ❤️ Bride title, create → ready card ("51 days to go"), dashboard card, `/onboarding` redirects once a wedding exists, sign-up → onboarding, desktop at 1440 wide, and no scrolling at 375×667, 360×740 and 390×844 on every step, even with all errors showing. No console or server errors.
+- Atlas only accepts listed IP addresses: if sign-in shows "internal server error" locally, add your current IP under Atlas → Security → Network Access.
+- Test accounts in the dev database (password `test-password-123`): `claude-test-step2a@example.com` (has a wedding) and `claude-test-step3a@example.com` (no wedding).
+
 ## Build log
 
 | Date       | Commit    | What happened                                                                                                     |
@@ -153,6 +173,6 @@ A review of step 2a before committing found these. Fix 1–7 before production; 
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: 2b, forgot and reset password
+## Next step: 3b, the wedding dashboard
 
-Needs a Resend account, `RESEND_API_KEY` and a sending address. Adds the `password_reset_tokens` collection (60-minute, single-use, HMAC-hashed tokens), the two APIs and their pages, and signs out every session after a reset.
+Design it in Stitch first (PRD 9.3: countdown, summary cards for events, tasks, guests, RSVPs, expenses and vendors, upcoming events and tasks, and the PRD §10 navigation). Step 2b (forgot and reset password) can be done any time once a Resend account exists.

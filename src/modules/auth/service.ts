@@ -6,6 +6,7 @@ import { generateToken, hashToken } from "@/server/auth/tokens";
 import { AppError } from "@/server/http/app-error";
 import { AUTH_RATE_LIMITS, enforceRateLimits } from "@/server/rate-limit/rate-limiter";
 import type { UserDocument } from "@/modules/users/model";
+import { getCurrentWedding, hasWedding } from "@/modules/weddings/service";
 import {
   createUser,
   findUserByEmail,
@@ -40,14 +41,6 @@ export type RequestContext = { ip: string; now?: Date };
 
 export function toPublicUser(user: UserDocument): PublicUser {
   return { id: user._id.toString(), name: user.name, email: user.email };
-}
-
-/**
- * Wedding membership arrives in step 3/4. Until then no user has a wedding;
- * the membership lookup replaces this (DECISIONS #20).
- */
-async function hasWedding(): Promise<boolean> {
-  return false;
 }
 
 async function startSession(user: UserDocument, now: Date): Promise<NewSession> {
@@ -105,7 +98,8 @@ export async function login(input: LoginInput, context: RequestContext): Promise
   }
 
   const session = await startSession(user, now);
-  return { user: toPublicUser(user), hasWedding: await hasWedding(), session };
+  const publicUser = toPublicUser(user);
+  return { user: publicUser, hasWedding: await hasWedding(publicUser), session };
 }
 
 /** Deletes the session for this raw token. Returns false if there was none. */
@@ -127,8 +121,19 @@ export async function getSessionUser(
 }
 
 export async function getMe(user: PublicUser): Promise<MeResponse> {
-  // Membership and wedding are filled in by step 3/4 (DECISIONS #20).
-  return { user, membership: null, wedding: null };
+  const current = await getCurrentWedding(user);
+  if (!current) return { user, membership: null, wedding: null };
+  const { wedding, role } = current;
+  return {
+    user,
+    membership: { role },
+    wedding: {
+      id: wedding._id.toString(),
+      brideName: wedding.brideName,
+      groomName: wedding.groomName,
+      weddingDate: wedding.weddingDate,
+    },
+  };
 }
 
 function emailExists() {

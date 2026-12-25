@@ -1,4 +1,4 @@
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import { afterAll, afterEach, beforeAll } from "vitest";
 
@@ -7,6 +7,7 @@ import { connectToDatabase } from "@/server/db/mongoose";
 
 /**
  * Runs the test file against a throwaway in-memory MongoDB (DECISIONS #17).
+ * It is a one-node replica set because wedding creation uses a transaction.
  * Never touches Atlas. Collections are emptied after every test, and every
  * registered model's indexes are built first, so unique and TTL rules apply.
  *
@@ -20,10 +21,10 @@ export const TEST_ENV = {
 } as const;
 
 export function setupTestDatabase(): void {
-  let server: MongoMemoryServer | undefined;
+  let server: MongoMemoryReplSet | undefined;
 
   beforeAll(async () => {
-    server = await MongoMemoryServer.create();
+    server = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     Object.assign(process.env, TEST_ENV, { MONGODB_URI: server.getUri() });
     resetServerEnvCache();
     await connectToDatabase();

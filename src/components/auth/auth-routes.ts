@@ -3,8 +3,16 @@
  * no "use client", so Server Components (pages, redirects) can import them.
  */
 
-/** Where sign-in and sign-up lead. The dashboard placeholder until step 3. */
+/** Home for signed-in users with a wedding (the dashboard placeholder until step 3b). */
 export const AFTER_AUTH_HREF = "/dashboard";
+
+/** Wedding creation, for signed-in users without a wedding (PRD 9.2). */
+export const ONBOARDING_HREF = "/onboarding";
+
+/** Where to go after signing in or up. */
+export function homeHref(hasWedding: boolean): string {
+  return hasWedding ? AFTER_AUTH_HREF : ONBOARDING_HREF;
+}
 
 /**
  * Messages passed to /login in the URL (`?reason=`). Only these fixed keys are
