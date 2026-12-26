@@ -1,30 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
-import { NAV_ITEMS, type NavItem } from "./nav-items";
+import { LeaveGuardProvider, useLeaveCheck } from "./leave-guard";
+import { NAV_GROUPS, type NavGroup, type NavItem, isActive } from "./nav-items";
+
+export type ShellMember = { membershipId: string; name: string };
 
 type AppShellProps = {
   children: ReactNode;
   /** Couple or wedding identity, shown on every page (PRD §12.1). */
-  weddingTitle?: string;
-  weddingSubtitle?: string;
-  items?: readonly NavItem[];
+  weddingTitle: string;
+  weddingSubtitle: string;
+  userName?: string;
+  /** Avatars in the desktop top bar, linking to Wedding members. */
+  members?: ShellMember[];
+  membersHref?: string;
+  groups?: readonly NavGroup[];
 };
 
 /**
- * Authenticated dashboard frame: a sidebar on desktop (≥ lg) and, on mobile,
- * a top bar with a menu button that opens a navigation drawer.
+ * Signed-in frame from the Stitch "Home" design: a sidebar on desktop (≥ lg);
+ * on phones a top bar whose menu button opens the same navigation in a drawer.
  */
-export function AppShell({
+export function AppShell(props: AppShellProps) {
+  return (
+    <LeaveGuardProvider>
+      <Shell {...props} />
+    </LeaveGuardProvider>
+  );
+}
+
+function Shell({
   children,
-  weddingTitle = "Your wedding",
-  weddingSubtitle = "Wedding details coming soon",
-  items = NAV_ITEMS,
+  weddingTitle,
+  weddingSubtitle,
+  userName,
+  members = [],
+  membersHref,
+  groups = NAV_GROUPS,
 }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -55,33 +75,45 @@ export function AppShell({
   }, [drawerOpen]);
 
   const identity = <WeddingIdentity title={weddingTitle} subtitle={weddingSubtitle} />;
+  const footer = <SidebarFooter userName={userName} />;
 
   return (
-    <div className="flex min-h-full flex-1 bg-background">
+    <div data-theme="light" className="flex min-h-dvh bg-background text-fg">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface lg:flex">
-        <div className="border-b border-border p-5">{identity}</div>
-        <SideNav items={items} label="Main" />
+      <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col border-r border-border bg-surface lg:flex">
+        <div className="border-b border-border px-5 pt-6 pb-5">{identity}</div>
+        <SideNav groups={groups} />
+        {footer}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-surface px-4 py-2 lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface px-2 lg:hidden">
           <button
             ref={menuButtonRef}
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
             aria-controls={drawerId}
-            className="-ml-2 flex size-tap items-center justify-center rounded-xl text-fg hover:bg-subtle"
+            className="flex size-11 items-center justify-center rounded-lg text-fg hover:bg-subtle"
           >
-            <MenuIcon />
+            <Icon name="menu" size={24} />
             <span className="sr-only">Open navigation</span>
           </button>
-          <div className="min-w-0">{identity}</div>
+          <p className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">
+            {weddingTitle}
+          </p>
+          <MemberAvatars members={members} href={membersHref} />
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+        {/* Desktop top bar */}
+        {members.length > 0 ? (
+          <header className="sticky top-0 z-20 hidden h-14 items-center justify-end border-b border-border bg-surface/90 px-8 backdrop-blur lg:flex">
+            <MemberAvatars members={members} href={membersHref} />
+          </header>
+        ) : null}
+
+        <main className="flex-1">{children}</main>
       </div>
 
       {/* Mobile drawer */}
@@ -93,21 +125,22 @@ export function AppShell({
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-surface shadow-xl"
+            className="absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col bg-surface shadow-xl"
           >
-            <div className="flex items-start justify-between gap-2 border-b border-border p-4">
+            <div className="flex items-start justify-between gap-2 border-b border-border py-4 pr-2 pl-5">
               {identity}
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={closeDrawer}
-                className="flex size-tap shrink-0 items-center justify-center rounded-xl text-fg hover:bg-subtle"
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-fg hover:bg-subtle"
               >
-                <CloseIcon />
+                <Icon name="close" size={24} />
                 <span className="sr-only">Close navigation</span>
               </button>
             </div>
-            <SideNav items={items} label="Main" />
+            <SideNav groups={groups} onNavigate={() => setDrawerOpen(false)} />
+            {footer}
           </div>
         </div>
       ) : null}
@@ -118,85 +151,123 @@ export function AppShell({
 function WeddingIdentity({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="min-w-0">
-      <p className="truncate font-heading text-lg font-semibold text-fg">{title}</p>
-      <p className="truncate text-sm text-fg-secondary">{subtitle}</p>
+      <p className="font-heading text-xl leading-7 font-semibold break-words">{title}</p>
+      <p className="mt-0.5 text-xs text-fg-secondary">{subtitle}</p>
     </div>
   );
 }
 
-function SideNav({ items, label }: { items: readonly NavItem[]; label: string }) {
+function SideNav({ groups, onNavigate }: { groups: readonly NavGroup[]; onNavigate?: () => void }) {
   return (
-    <nav aria-label={label} className="flex-1 p-3">
-      <ul className="flex flex-col gap-1">
-        {items.map((item) => (
-          <li key={item.label}>
-            <NavEntry item={item} />
-            {item.children?.length ? (
-              <ul className="mt-1 mb-2 ml-4 flex flex-col gap-1 border-l border-border pl-2">
-                {item.children.map((child) => (
-                  <li key={child.label}>
-                    <NavEntry item={child} nested />
-                  </li>
-                ))}
-              </ul>
+    <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
+      <div className="flex flex-col gap-4">
+        {groups.map((group, index) => (
+          <div key={group.label ?? index} className="flex flex-col gap-0.5">
+            {group.label ? (
+              <p className="px-3 pb-1 text-xs font-medium text-fg-secondary">{group.label}</p>
             ) : null}
-          </li>
+            <ul className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <li key={item.label}>
+                  <NavEntry item={item} onNavigate={onNavigate} />
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 }
 
-function NavEntry({ item, nested = false }: { item: NavItem; nested?: boolean }) {
-  const classes = cn(
-    "flex min-h-tap items-center justify-between gap-2 rounded-xl px-3",
-    nested ? "text-sm" : "font-medium",
-  );
+function NavEntry({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+  const pathname = usePathname() ?? "";
+  const leaveBlocked = useLeaveCheck();
+  const base = "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm";
 
-  if (item.href && !item.comingSoon) {
+  if (!item.href) {
     return (
-      <Link href={item.href} className={cn(classes, "text-fg hover:bg-subtle")}>
-        {item.label}
-      </Link>
+      <span className={cn(base, "text-fg-secondary/80")} aria-disabled="true">
+        <Icon name={item.icon} size={20} className="opacity-70" />
+        <span className="flex-1">{item.label}</span>
+        <span className="rounded-full border border-border px-2 py-0.5 text-[11px] leading-4 text-fg-secondary">
+          Soon
+        </span>
+      </span>
     );
   }
 
+  const href = item.href;
+  const active = isActive(href, pathname);
+  function onClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (leaveBlocked(href)) {
+      event.preventDefault();
+      onNavigate?.();
+      return;
+    }
+    onNavigate?.();
+  }
   return (
-    <span className={cn(classes, "text-fg-secondary")} aria-disabled="true">
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        base,
+        "font-medium transition-colors",
+        active ? "bg-primary-tint text-fg" : "text-fg hover:bg-subtle",
+      )}
+    >
+      <Icon name={item.icon} size={20} />
       <span>{item.label}</span>
-      <Badge tone="neutral">Coming soon</Badge>
-    </span>
+    </Link>
   );
 }
 
-function MenuIcon() {
+function SidebarFooter({ userName }: { userName?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
+    <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
+      {userName ? <p className="min-w-0 truncate text-sm font-medium">{userName}</p> : <span />}
+      <SignOutButton variant="link" />
+    </div>
   );
 }
 
-function CloseIcon() {
+const AVATAR_TONES = ["bg-primary-tint", "bg-pending-bg", "bg-done-bg", "bg-progress-bg"];
+
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters =
+    parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "?").slice(0, 2);
+  return letters.toUpperCase();
+}
+
+function MemberAvatars({ members, href }: { members: ShellMember[]; href?: string }) {
+  const leaveBlocked = useLeaveCheck();
+  if (members.length === 0 || !href) return null;
+  const label = `Wedding members: ${members.map((m) => m.name).join(", ")}`;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        if (leaveBlocked(href)) event.preventDefault();
+      }}
+      className="flex min-h-11 items-center rounded-full px-1"
     >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
+      {members.map((member, index) => (
+        <span
+          key={member.membershipId}
+          aria-hidden="true"
+          className={cn(
+            "-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-surface text-xs font-medium text-fg first:ml-0",
+            AVATAR_TONES[index % AVATAR_TONES.length],
+          )}
+        >
+          {initialsOf(member.name)}
+        </span>
+      ))}
+    </Link>
   );
 }

@@ -1,0 +1,148 @@
+import { Types } from "mongoose";
+import { describe, expect, it } from "vitest";
+
+import { getDashboard } from "@/modules/dashboard/service";
+import { MembershipModel } from "@/modules/memberships/model";
+import { WeddingModel } from "@/modules/weddings/model";
+
+import { apiRequest, cookieFrom, setupTestDatabase } from "../../../../tests/helpers/test-database";
+import { GET as meGet } from "../auth/me/route";
+import { POST as signupPost } from "../auth/signup/route";
+import { POST as createWedding } from "../wedding/route";
+import { GET as dashboardGet } from "./route";
+
+setupTestDatabase();
+
+let count = 0;
+async function signup(name = "Person") {
+  count += 1;
+  const response = await signupPost(
+    apiRequest("/api/auth/signup", {
+      body: { name, email: `dash${count}@example.com`, password: "strong-password" },
+      ip: `10.3.${Math.floor(count / 200)}.${count % 200}`,
+    }),
+    {},
+  );
+  expect(response.status).toBe(201);
+  return cookieFrom(response);
+}
+
+async function userIdOf(cookie: string) {
+  const me = await (await meGet(apiRequest("/api/auth/me", { method: "GET", cookie }), {})).json();
+  return new Types.ObjectId(me.data.user.id as string);
+}
+
+async function coupleWithWedding(brideName = "Princi", weddingDate = "2099-02-14") {
+  const cookie = await signup("Akshay Saini");
+  const response = await createWedding(
+    apiRequest("/api/wedding", {
+      body: {
+        brideName,
+        groomName: "Akshay",
+        weddingDate,
+        location: {
+          formattedAddress: "Dehradun, Uttarakhand",
+          city: "Dehradun",
+          state: "Uttarakhand",
+        },
+      },
+      cookie,
+    }),
+    {},
+  );
+  expect(response.status).toBe(201);
+  const { data } = await response.json();
+  return { cookie, weddingId: new Types.ObjectId(data.id as string) };
+}
+
+const dashboard = (cookie?: string) =>
+  dashboardGet(apiRequest("/api/dashboard", { method: "GET", cookie }), {});
+
+describe("GET /api/dashboard", () => {
+  it("shows the real wedding, countdown and members, and labels the rest as samples", async () => {
+    const { cookie } = await coupleWithWedding();
+    const response = await dashboard(cookie);
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+
+    expect(data.role).toBe("ADMIN");
+    expect(data.wedding).toMatchObject({
+      brideName: "Princi",
+      groomName: "Akshay",
+      place: "Dehradun, Uttarakhand",
+    });
+    expect(data.countdown.weddingDate).toBe("2099-02-14");
+    expect(data.countdown.daysRemaining).toBeGreaterThan(0);
+    expect(data.members.count).toBe(1);
+    expect(data.members.preview[0]).toMatchObject({ name: "Akshay Saini", role: "ADMIN" });
+
+    // Not built yet: always flagged, so the page can't present them as real.
+    expect(data.sample).toEqual({
+      summary: true,
+      upcomingEvents: true,
+      upcomingTasks: true,
+      upcomingPayments: true,
+    });
+    expect(data.summary.totalExpensePaise).toSatisfy(Number.isInteger);
+    expect(data.upcomingEvents.map((e: { date: string }) => e.date)).toContain("2099-02-14");
+  });
+
+  it("counts the days in the wedding's time zone", async () => {
+    const { cookie, weddingId } = await coupleWithWedding("Princi", "2099-01-02");
+    await WeddingModel.updateOne({ _id: weddingId }, { $set: { timeZone: "Asia/Kolkata" } });
+    const user = {
+      id: (await userIdOf(cookie)).toString(),
+      name: "Akshay Saini",
+      email: "x@example.com",
+    };
+    // 20:00 UTC on 1 Jan is already 2 Jan in India.
+    const view = await getDashboard(user as never, new Date("2099-01-01T20:00:00Z"));
+    expect(view.countdown).toEqual({
+      weddingDate: "2099-01-02",
+      today: "2099-01-02",
+      daysRemaining: 0,
+    });
+  });
+
+  it("is the same for Managers, and never shows another wedding's members", async () => {
+    const a = await coupleWithWedding("Princi");
+    const b = await coupleWithWedding("Riya");
+    const manager = await signup("Rahul Verma");
+    await MembershipModel.create({
+      userId: await userIdOf(manager),
+      weddingId: a.weddingId,
+      role: "MANAGER",
+      joinedAt: new Date(),
+    });
+
+    const asManager = (await (await dashboard(manager)).json()).data;
+    expect(asManager.role).toBe("MANAGER");
+    expect(asManager.wedding.brideName).toBe("Princi");
+    expect(asManager.members.count).toBe(2);
+
+    const asB = (await (await dashboard(b.cookie)).json()).data;
+    expect(asB.wedding.brideName).toBe("Riya");
+    expect(asB.members.count).toBe(1);
+    expect(asB.members.preview.map((m: { name: string }) => m.name)).not.toContain("Rahul Verma");
+  });
+
+  it("needs a session and a wedding", async () => {
+    expect((await dashboard()).status).toBe(401);
+    const noWedding = await signup();
+    const response = await dashboard(noWedding);
+    expect(response.status).toBe(404);
+  });
+
+  it("ignores a wedding id sent by the client", async () => {
+    const a = await coupleWithWedding("Princi");
+    const b = await coupleWithWedding("Riya");
+    const response = await dashboardGet(
+      apiRequest(`/api/dashboard?weddingId=${b.weddingId.toString()}`, {
+        method: "GET",
+        cookie: a.cookie,
+      }),
+      {},
+    );
+    expect((await response.json()).data.wedding.brideName).toBe("Princi");
+  });
+});

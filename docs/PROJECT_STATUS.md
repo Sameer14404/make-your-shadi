@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 4b, change member roles (2026-12-25); 4a member invitations and removal before it
-- **Next step:** to be chosen: 3c dashboard, 2b forgot password (Resend is now set up) or 5 events
+- **Last completed step:** 3c, wedding dashboard and navigation (2026-12-26)
+- **Next step:** to be chosen: 5 events and tasks (makes the first dashboard cards real) or 2b forgot password
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 417 tests and the production build all pass.
+- **Checks:** lint, typecheck, 437 tests and the production build all pass.
 
 ## How we work
 
@@ -36,7 +36,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 2b  | Forgot and reset password (Resend email)                        | Not started (Resend ready) |
 | 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25)       |
 | 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25)       |
-| 3c  | Wedding dashboard (from a Stitch design)                        | Not started                |
+| 3c  | Wedding dashboard (from a Stitch design)                        | ✅ Done (2026-12-26)       |
 | 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)       |
 | 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
 | 5   | Events and tasks                                                | Not started                |
@@ -153,6 +153,14 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 3c: Wedding dashboard and navigation (done)
+
+Built from the Stitch "Ashu & Priya — Home" screen (`docs/design/dashboard/`), adjusted as agreed (DECISIONS #30).
+
+- **Dashboard** (`/dashboard`): "Wedding overview" with the real countdown, date and place; three summary cards (expenses, guests & RSVP, tasks); ceremonies & events; upcoming payments; upcoming tasks with status filters. Everything not built yet is labelled **Sample**. Loading skeleton and error screen. `GET /api/dashboard` (API_DESIGN §20) with `sample` flags.
+- **Navigation:** sidebar on desktop, menu drawer on phones, on the dashboard and settings pages: wedding identity, PRD sections with "Soon", current page highlighted, member avatars, name and sign out. Menu links respect unsaved changes on Wedding details.
+- **Verified:** lint, typecheck, 437 tests and the build pass. Tests cover the real countdown (including the wedding's time zone), sample flags and labels, members for Admin and Manager, other weddings' members never shown, client-sent wedding ids ignored, 401 without a session, 404 without a wedding, the menu, active page, drawer, unsaved-changes guard, task filters and date formatting. Checked in Chrome against Atlas at desktop and phone width: dashboard, drawer, filters, settings pages in the shell, and discard-on-leave from the menu.
+
 ## Step 4b: Change member roles (done)
 
 - `PATCH /api/members/:membershipId` (API_DESIGN §27): Admin only, other members only, never zero Admins (transaction shared with removal), cross-wedding 404. DECISIONS #29.
@@ -224,4 +232,4 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 
 ## Next step: to be chosen
 
-Members are complete (4a + 4b). Open options: 3c wedding dashboard (needs a Stitch design), 2b forgot/reset password (Resend is ready), or step 5 events.
+Options: 5 events and tasks (replaces the dashboard's first sample cards with real data), 2b forgot/reset password (Resend is ready), or the remaining auth review findings before more users arrive.

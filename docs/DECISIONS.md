@@ -245,6 +245,22 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Takes effect at once:** permissions are read from the membership on every request, so a new Admin can invite on their next action, and a demoted Admin's next admin action gets 403 (their page refreshes into the Manager view).
 - **UI:** "Change role" next to "Remove" on each other member's row opens a dialog with the Manager/Admin picker; "Save role" stays disabled until the choice differs. Built in the existing style (no Stitch screen), as for 4a.
 
+## Recorded at step 3c (wedding dashboard)
+
+### 30. Wedding dashboard and navigation
+
+- **Design:** the only dashboard design in Stitch is "Ashu & Priya — Home" (desktop; in `docs/design/dashboard/`). Its look is followed; the phone layout, drawer, skeleton and error screen are built in the same style.
+- **Departures from that design, chosen by the user:**
+  - **Menu:** the design's grouping (Plan, People, Money, Share, plus Settings) with the PRD §10 sections. The design's extra Shopping, Family members and Files are left out. Sub-pages such as Discover vendors or QR code will live inside their sections. Unbuilt items show "Soon".
+  - **Top bar:** no search or "Quick add" until there's something to search or add; only member avatars, linking to Wedding members.
+  - **Task table:** PRD tasks (Task, Event, Assigned to, Due date, Status: To do / In progress / Done) with status filter chips, instead of the design's mixed tasks and vendor payments.
+  - **Countdown:** to the main wedding date (PRD 9.3), with "Today's the day!" and "Married N days ago". Counting to the first ceremony can come once events exist.
+- **Sample data on a live app:** for features that don't exist yet (events, tasks, guests, RSVPs, expenses, vendors), the cards show example data, never stored, with a "Sample" tag on each card, a "coming soon" note and a banner saying it isn't the couple's data. Ceremonies are placed around the real wedding date and tasks after today, assigned to the couple's first names. `GET /api/dashboard` returns `sample: { summary, upcomingEvents, upcomingTasks, upcomingPayments }`; each feature step replaces its part with real data and sets its flag to false, which removes the labels.
+- **Real data:** wedding identity, countdown (in the wedding's time zone), place, and members (count and initials).
+- **Shell everywhere signed in:** the dashboard and both settings pages share the sidebar (phones: menu drawer). The old settings header is gone. On phones a "Back to dashboard" link stays above the heading.
+- **Unsaved changes:** a page can block menu navigation (`useLeaveGuard`); Wedding details uses it, so leaving through the menu asks "Discard unsaved changes?" like its back link.
+- The dashboard renders per request (countdown); a failure shows "We couldn't load your dashboard" with "Try again" (Next 16 `retry`).
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

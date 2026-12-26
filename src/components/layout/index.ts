@@ -1,2 +1,3 @@
-export { AppShell } from "./app-shell";
-export { NAV_ITEMS, type NavItem } from "./nav-items";
+export { AppShell, initialsOf, type ShellMember } from "./app-shell";
+export { useLeaveGuard } from "./leave-guard";
+export { DASHBOARD_HREF, NAV_GROUPS, type NavGroup, type NavItem } from "./nav-items";

@@ -10,6 +10,7 @@ import { AFTER_AUTH_HREF, ONBOARDING_HREF, loginHref } from "@/components/auth/a
 import { FailureBanner } from "@/components/auth/failure-banner";
 import { submitAuth } from "@/components/auth/submit-auth";
 import type { BannerFailure } from "@/components/auth/use-auth-form";
+import { useLeaveGuard } from "@/components/layout/leave-guard";
 import { Icon } from "@/components/icons";
 import { primaryClass, secondaryClass } from "@/components/onboarding/buttons";
 import { TextAreaField } from "@/components/onboarding/text-area-field";
@@ -231,6 +232,16 @@ export function WeddingDetailsForm({
     if (dirty) setLeaveTo(href);
     else router.push(href);
   }
+
+  // The shell's menu links ask before leaving too.
+  useLeaveGuard(
+    dirty
+      ? (href) => {
+          setLeaveTo(href);
+          return true;
+        }
+      : null,
+  );
 
   function onBack(event: MouseEvent<HTMLAnchorElement>) {
     if (!dirty) return;

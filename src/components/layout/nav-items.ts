@@ -1,60 +1,59 @@
+import { MEMBERS_HREF, WEDDING_DETAILS_HREF } from "@/components/auth/auth-routes";
+import type { IconName } from "@/components/icons";
+
 /**
- * Dashboard navigation from PRD §10. Each item is "Coming soon" until its
- * roadmap step ships (docs/PROJECT_STATUS.md). The step adds `href` and
- * removes `comingSoon`.
+ * Signed-in navigation: the PRD §10 sections in the Stitch "Home" grouping
+ * (DECISIONS #30). An item without `href` isn't built yet and shows "Soon";
+ * its roadmap step adds the `href`.
  */
 export type NavItem = {
   label: string;
+  icon: IconName;
   href?: string;
-  comingSoon?: boolean;
   /** Roadmap step that delivers it. */
   step: number;
-  children?: NavItem[];
 };
 
-export const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Dashboard", comingSoon: true, step: 3 },
-  { label: "Events", comingSoon: true, step: 5 },
-  { label: "Tasks", comingSoon: true, step: 5 },
+export type NavGroup = { label?: string; items: readonly NavItem[] };
+
+export const DASHBOARD_HREF = "/dashboard";
+
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { items: [{ label: "Dashboard", icon: "home", href: DASHBOARD_HREF, step: 3 }] },
   {
-    label: "Guests",
-    comingSoon: true,
-    step: 6,
-    children: [
-      { label: "Guest List", comingSoon: true, step: 6 },
-      { label: "Invitations", comingSoon: true, step: 6 },
-      { label: "RSVP", comingSoon: true, step: 6 },
+    label: "Plan",
+    items: [
+      { label: "Events", icon: "calendar", step: 5 },
+      { label: "Tasks", icon: "check", step: 5 },
     ],
   },
-  { label: "Expenses", comingSoon: true, step: 8 },
+  { label: "People", items: [{ label: "Guests & RSVP", icon: "users", step: 6 }] },
   {
-    label: "Vendors",
-    comingSoon: true,
-    step: 8,
-    children: [
-      { label: "My Vendors", comingSoon: true, step: 8 },
-      { label: "Discover Vendors", comingSoon: true, step: 8 },
+    label: "Money",
+    items: [
+      { label: "Expenses", icon: "wallet", step: 8 },
+      { label: "Vendors", icon: "store", step: 8 },
     ],
   },
-  { label: "Wedding Website", comingSoon: true, step: 9 },
   {
-    label: "Photos",
-    comingSoon: true,
-    step: 10,
-    children: [
-      { label: "Gallery", comingSoon: true, step: 10 },
-      { label: "Guest Upload", comingSoon: true, step: 10 },
-      { label: "QR Code", comingSoon: true, step: 10 },
+    label: "Share",
+    items: [
+      { label: "Invitations", icon: "mail", step: 6 },
+      { label: "Website", icon: "globe", step: 9 },
+      { label: "Photos", icon: "image", step: 10 },
+      { label: "Live stream", icon: "video", step: 9 },
     ],
   },
-  { label: "Live Stream", comingSoon: true, step: 9 },
   {
     label: "Settings",
-    comingSoon: true,
-    step: 3,
-    children: [
-      { label: "Wedding Details", comingSoon: true, step: 3 },
-      { label: "Wedding Members", comingSoon: true, step: 4 },
+    items: [
+      { label: "Wedding details", icon: "editNote", href: WEDDING_DETAILS_HREF, step: 3 },
+      { label: "Wedding members", icon: "family", href: MEMBERS_HREF, step: 4 },
     ],
   },
 ];
+
+/** True when `pathname` is `href` or a page under it. */
+export function isActive(href: string, pathname: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
