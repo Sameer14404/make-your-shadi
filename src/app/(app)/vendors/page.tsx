@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { VendorsSkeleton, VendorsView } from "@/components/vendors/vendors-view";
 import { getVendorBoard } from "@/modules/vendors/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
@@ -19,14 +17,7 @@ export const metadata: Metadata = {
 /** Vendors and vendor discovery (PRD 9.16–9.17). No booking or payments. */
 export default function VendorsPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <VendorsSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<VendorsSkeleton />}>
       <Vendors />
     </Suspense>
   );
@@ -41,7 +32,7 @@ async function Vendors() {
   await connection();
   const board = await getVendorBoard(user);
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <VendorsView
         initialVendors={board.vendors}
         initialTotals={board.totals}
@@ -49,6 +40,6 @@ async function Vendors() {
         near={board.discovery.near}
         categories={board.discovery.categories}
       />
-    </WeddingShell>
+    </>
   );
 }

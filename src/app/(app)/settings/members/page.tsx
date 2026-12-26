@@ -8,7 +8,6 @@ import { MembersSkeleton } from "@/components/members/members-skeleton";
 import { listInvitations, listMembers } from "@/modules/member-invitations/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 
 export const metadata: Metadata = {
   title: "Wedding members",
@@ -34,7 +33,7 @@ async function Members() {
   const { role, members } = await listMembers(user);
   const invitations = role === "ADMIN" ? await listInvitations(user, now) : [];
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <MembersPanel
         role={role}
         currentUserId={user.id}
@@ -43,6 +42,6 @@ async function Members() {
         timeZone={current.wedding.timeZone}
         now={now.toISOString()}
       />
-    </WeddingShell>
+    </>
   );
 }

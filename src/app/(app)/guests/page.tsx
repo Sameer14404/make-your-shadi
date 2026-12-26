@@ -4,8 +4,6 @@ import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { GuestsSkeleton, GuestsView } from "@/components/guests/guests-view";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { GUEST_PAGE_DEFAULT } from "@/modules/guests/schemas";
 import { getRsvpSummary, listGuestEventOptions, listGuests } from "@/modules/guests/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
@@ -19,14 +17,7 @@ export const metadata: Metadata = {
 /** Guests & RSVP (PRD 9.7–9.9): the first page is rendered on the server. */
 export default function GuestsPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <GuestsSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<GuestsSkeleton />}>
       <Guests />
     </Suspense>
   );
@@ -45,7 +36,7 @@ async function Guests() {
   ]);
   const { wedding } = current;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <GuestsView
         initialPage={page}
         initialSummary={summary}
@@ -58,6 +49,6 @@ async function Guests() {
           city: wedding.location?.city ?? wedding.location?.formattedAddress ?? null,
         }}
       />
-    </WeddingShell>
+    </>
   );
 }

@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { Spinner } from "@/components/ui/spinner";
 import { WebsiteSettingsView } from "@/components/website/website-settings-view";
 import { getWebsiteSettings } from "@/modules/website/service";
@@ -22,11 +20,7 @@ export default function WebsitePage() {
   return (
     <Suspense
       fallback={
-        <div
-          data-theme="light"
-          className="flex min-h-dvh items-center justify-center bg-background"
-        >
-          <IconFont />
+        <div className="flex min-h-[60vh] items-center justify-center">
           <Spinner label="Loading your website" />
         </div>
       }
@@ -45,11 +39,11 @@ async function Website() {
   await connection();
   const settings = await getWebsiteSettings(user);
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <WebsiteSettingsView
         initialSettings={settings}
         couple={`${current.wedding.brideName} & ${current.wedding.groomName}`}
       />
-    </WeddingShell>
+    </>
   );
 }

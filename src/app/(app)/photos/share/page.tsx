@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { ShareGallery } from "@/components/photos/share-gallery";
 import { Spinner } from "@/components/ui/spinner";
 import { getAlbums, getGallerySettings } from "@/modules/photos/service";
@@ -23,11 +21,7 @@ export default function SharePage({ searchParams }: { searchParams: SearchParams
   return (
     <Suspense
       fallback={
-        <div
-          data-theme="light"
-          className="flex min-h-dvh items-center justify-center bg-background"
-        >
-          <IconFont />
+        <div className="flex min-h-[60vh] items-center justify-center">
           <Spinner label="Loading your QR codes" />
         </div>
       }
@@ -47,7 +41,7 @@ async function Share({ searchParams }: { searchParams: SearchParams }) {
   const [settings, albums] = await Promise.all([getGallerySettings(user), getAlbums(user)]);
   const { wedding } = current;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <ShareGallery
         initialSettings={settings}
         events={albums.events}
@@ -60,6 +54,6 @@ async function Share({ searchParams }: { searchParams: SearchParams }) {
           city: wedding.location?.city ?? null,
         }}
       />
-    </WeddingShell>
+    </>
   );
 }

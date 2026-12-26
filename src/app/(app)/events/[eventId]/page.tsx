@@ -7,8 +7,6 @@ import { Suspense } from "react";
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { EventDetail, EventDetailSkeleton } from "@/components/events/event-detail";
 import { EventGuestsCard } from "@/components/guests/event-guests-card";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { EventTasksCard } from "@/components/tasks/event-tasks-card";
 import { todayInTimeZone } from "@/lib/dates";
 import { getEvent } from "@/modules/events/service";
@@ -29,14 +27,7 @@ type Params = Promise<{ eventId: string }>;
 /** One event (Stitch "Events — Event Detail"). Another wedding's event is a 404. */
 export default function EventPage({ params }: { params: Params }) {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <EventDetailSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<EventDetailSkeleton />}>
       <EventLoader params={params} />
     </Suspense>
   );
@@ -64,7 +55,7 @@ async function EventLoader({ params }: { params: Params }) {
   ]);
   const { timeZone } = current.wedding;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <EventDetail
         initialEvent={event}
         timeZone={current.wedding.timeZone}
@@ -80,6 +71,6 @@ async function EventLoader({ params }: { params: Params }) {
           />
         }
       />
-    </WeddingShell>
+    </>
   );
 }

@@ -4,8 +4,6 @@ import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { EventsSkeleton, EventsView } from "@/components/events/events-view";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { listEvents } from "@/modules/events/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
@@ -18,14 +16,7 @@ export const metadata: Metadata = {
 /** Wedding events (PRD 9.5). No session → sign in; no wedding → onboarding. */
 export default function EventsPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <EventsSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<EventsSkeleton />}>
       <Events />
     </Suspense>
   );
@@ -40,12 +31,12 @@ async function Events() {
   // Archived ones too, so "Show archived" needs no second request.
   const events = await listEvents(user, { includeArchived: true });
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <EventsView
         initialEvents={events}
         timeZone={current.wedding.timeZone}
         weddingDate={current.wedding.weddingDate}
       />
-    </WeddingShell>
+    </>
   );
 }

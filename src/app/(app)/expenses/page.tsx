@@ -5,8 +5,6 @@ import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { ExpensesSkeleton, ExpensesView } from "@/components/expenses/expenses-view";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { todayInTimeZone } from "@/lib/dates";
 import { getExpenseBoard } from "@/modules/expenses/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
@@ -20,14 +18,7 @@ export const metadata: Metadata = {
 /** Wedding expenses (PRD 9.15): what's been spent or committed, never a budget. */
 export default function ExpensesPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <ExpensesSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<ExpensesSkeleton />}>
       <Expenses />
     </Suspense>
   );
@@ -44,7 +35,7 @@ async function Expenses() {
   const board = await getExpenseBoard(user);
   const { timeZone } = current.wedding;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <ExpensesView
         initialList={board.list}
         initialSummary={board.summary}
@@ -53,6 +44,6 @@ async function Expenses() {
         timeZone={timeZone}
         today={todayInTimeZone(timeZone)}
       />
-    </WeddingShell>
+    </>
   );
 }

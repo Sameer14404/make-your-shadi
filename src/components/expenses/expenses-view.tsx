@@ -283,7 +283,7 @@ export function ExpensesView({
                 className="min-h-11 w-full rounded-lg border border-control-border bg-surface pr-3 pl-10 text-base placeholder:text-fg-secondary focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none sm:text-sm"
               />
             </div>
-            <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 sm:flex-wrap sm:overflow-visible">
+            <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 sm:flex-wrap sm:overflow-visible [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:[mask-image:none]">
               <FilterDropdown
                 label="Category"
                 any="All"

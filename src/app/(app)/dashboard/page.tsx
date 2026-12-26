@@ -5,8 +5,6 @@ import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { DashboardSkeleton, WeddingDashboard } from "@/components/dashboard/dashboard-view";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { getDashboard } from "@/modules/dashboard/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
@@ -19,14 +17,7 @@ export const metadata: Metadata = {
 /** The wedding dashboard (PRD 9.3). No session → sign in; no wedding → onboarding. */
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <DashboardSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<DashboardSkeleton />}>
       <Dashboard />
     </Suspense>
   );
@@ -43,8 +34,8 @@ async function Dashboard() {
   await connection();
   const data = await getDashboard(user);
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <WeddingDashboard data={data} />
-    </WeddingShell>
+    </>
   );
 }

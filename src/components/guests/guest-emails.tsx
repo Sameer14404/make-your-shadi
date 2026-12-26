@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/icons";
+import { useMenuPlacement } from "@/components/tasks/task-row";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import { cn } from "@/lib/cn";
 import type {
@@ -192,6 +193,8 @@ export function SendMenu({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  // Opens toward whichever side has room (the button is on the left on phones).
+  const { alignRight } = useMenuPlacement(open, ref, 0, 288);
 
   const choose = (choice: SendChoice) => {
     setOpen(false);
@@ -211,7 +214,7 @@ export function SendMenu({
         className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-control-border bg-surface px-3 text-sm font-medium hover:bg-subtle"
       >
         <Icon name="mail" size={20} />
-        <span className="hidden sm:inline">Send invitations</span>
+        <span>Send invitations</span>
         <Icon
           name="expand"
           size={18}
@@ -221,7 +224,11 @@ export function SendMenu({
       {open ? (
         <div
           role="menu"
-          className="absolute top-full right-0 z-30 mt-1 flex w-72 flex-col rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5"
+          className={cn(
+            "absolute top-full z-30 mt-1 flex w-72 max-w-[calc(100vw-2rem)] flex-col",
+            alignRight ? "right-0" : "left-0",
+            " rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5",
+          )}
         >
           <button type="button" role="menuitem" className={item} onClick={() => choose("unsent")}>
             <Icon name="send" size={18} className="text-primary" />

@@ -9,7 +9,6 @@ import { getPublicEnv } from "@/config/public-env";
 import { todayInTimeZone } from "@/lib/dates";
 import { getCurrentWedding, toWeddingDetails } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 
 export const metadata: Metadata = {
   title: "Wedding details",
@@ -35,12 +34,12 @@ async function WeddingDetails() {
   // The public website lives at /w/<slug> (SYSTEM_DESIGN §7.2).
   const host = new URL(getPublicEnv().NEXT_PUBLIC_APP_URL).host;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <WeddingDetailsForm
         wedding={wedding}
         websiteAddress={`${host}/w/${wedding.website.slug}`}
         today={todayInTimeZone(wedding.timeZone)}
       />
-    </WeddingShell>
+    </>
   );
 }

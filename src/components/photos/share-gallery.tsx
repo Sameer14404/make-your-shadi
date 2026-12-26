@@ -389,9 +389,9 @@ export function ShareGallery({
           id="panel-wedding"
           role="tabpanel"
           aria-labelledby="tab-wedding"
-          className="grid gap-6 lg:grid-cols-2"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-2"
         >
-          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6">
+          <article className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-6">
             <div>
               <h2 className="font-heading text-2xl font-semibold">Main wedding QR code</h2>
               <p className="text-fg-secondary">

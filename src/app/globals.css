@@ -243,3 +243,16 @@
 :root:has([data-auth-page]) {
   overscroll-behavior: none;
 }
+
+/*
+ * Phones: iOS Safari zooms the whole page when a field with text under 16px
+ * is focused, then shifts back — the screen "jumps". Every text field is
+ * at least 16px on touch screens. Unlayered, so it wins over utilities.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}

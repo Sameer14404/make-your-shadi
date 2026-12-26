@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { TasksSkeleton, TasksView } from "@/components/tasks/tasks-view";
 import { todayInTimeZone } from "@/lib/dates";
 import { getTaskBoard } from "@/modules/tasks/service";
@@ -23,14 +21,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** Wedding tasks (PRD 9.6). `?event=<id>` opens "Add task" for that event. */
 export default function TasksPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <TasksSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<TasksSkeleton />}>
       <Tasks searchParams={searchParams} />
     </Suspense>
   );
@@ -48,7 +39,7 @@ async function Tasks({ searchParams }: { searchParams: SearchParams }) {
   const board = await getTaskBoard(user);
   const { timeZone, weddingDate } = current.wedding;
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <TasksView
         initialTasks={board.tasks}
         members={board.members}
@@ -60,6 +51,6 @@ async function Tasks({ searchParams }: { searchParams: SearchParams }) {
         weddingDate={weddingDate}
         startWith={typeof event === "string" && isObjectId(event) ? { eventId: event } : undefined}
       />
-    </WeddingShell>
+    </>
   );
 }

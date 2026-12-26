@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
-import { IconFont } from "@/components/icons";
-import { WeddingShell } from "@/components/layout/wedding-shell";
 import { PhotosSkeleton, PhotosView } from "@/components/photos/photos-view";
 import { PHOTO_PAGE_DEFAULT } from "@/modules/photos/schemas";
 import { getAlbums, listPhotos } from "@/modules/photos/service";
@@ -19,14 +17,7 @@ export const metadata: Metadata = {
 /** Photos (PRD 9.20–9.21): the first page and the albums are rendered on the server. */
 export default function PhotosPage() {
   return (
-    <Suspense
-      fallback={
-        <div data-theme="light" className="min-h-dvh bg-background">
-          <IconFont />
-          <PhotosSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<PhotosSkeleton />}>
       <Photos />
     </Suspense>
   );
@@ -43,8 +34,8 @@ async function Photos() {
     getAlbums(user),
   ]);
   return (
-    <WeddingShell user={user} current={current}>
+    <>
       <PhotosView initialPage={page} initialAlbums={albums} timeZone={current.wedding.timeZone} />
-    </WeddingShell>
+    </>
   );
 }

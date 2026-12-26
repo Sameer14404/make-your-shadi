@@ -154,6 +154,13 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Mobile polish (after step 9)
+
+- Signed-in pages share one layout (`src/app/(app)/layout.tsx`), so the sidebar and phone top bar stay on screen between pages; only the content shows its loading state (no full-screen flash).
+- Text fields are at least 16px on touch screens, so iOS no longer zooms and jumps when one is tapped.
+- Fixed on phones: Website settings padding and overflow, Send invitations menu running off-screen (now opens toward the side with room, label always shown), Share photos QR card overflow, edge fade on scrolling chip rows.
+- Checked every signed-in page and the public website at 390px: nothing wider than the screen.
+
 ## Step 9: Wedding website and live stream (done)
 
 - Stitch designs in `docs/design/website/`; decisions in DECISIONS #42.

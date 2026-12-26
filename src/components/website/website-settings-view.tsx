@@ -324,7 +324,7 @@ export function WebsiteSettingsView({
   )}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-6 lg:px-8 lg:pt-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
@@ -379,7 +379,7 @@ export function WebsiteSettingsView({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-7">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
           <Card title="Your link">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 flex-col gap-3">
