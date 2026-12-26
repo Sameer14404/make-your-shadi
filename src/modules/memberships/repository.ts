@@ -29,7 +29,7 @@ export async function findMembershipWithWedding(
     { $limit: 1 },
     {
       $lookup: {
-        from: "weddings",
+        from: WeddingModel.collection.collectionName,
         let: { weddingId: "$weddingId" },
         pipeline: [
           { $match: { $expr: { $eq: ["$_id", "$$weddingId"] }, deletedAt: { $exists: false } } },

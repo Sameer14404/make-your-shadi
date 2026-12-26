@@ -13,6 +13,7 @@ import { generateToken } from "@/server/auth/tokens";
 import { AppError } from "@/server/http/app-error";
 import { isDuplicateKeyError } from "@/modules/users/repository";
 
+import { takeCurrentWedding } from "./current-handoff";
 import type { WeddingDocument } from "./model";
 import { createWeddingWithAdmin, findSlugsStartingWith, updateWeddingFields } from "./repository";
 import {
@@ -41,7 +42,8 @@ export const getCurrentWedding = cache(async function getCurrentWedding(
   user: PublicUser,
 ): Promise<CurrentWedding | null> {
   // One round trip; cached per request so the frame and the page share it.
-  const found = await findMembershipWithWedding(new Types.ObjectId(user.id));
+  const found =
+    takeCurrentWedding(user) ?? (await findMembershipWithWedding(new Types.ObjectId(user.id)));
   return found
     ? {
         wedding: found.wedding,

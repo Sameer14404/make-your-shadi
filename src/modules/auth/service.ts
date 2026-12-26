@@ -6,6 +6,7 @@ import { generateToken, hashToken } from "@/server/auth/tokens";
 import { AppError } from "@/server/http/app-error";
 import { AUTH_RATE_LIMITS, enforceRateLimits } from "@/server/rate-limit/rate-limiter";
 import type { UserDocument } from "@/modules/users/model";
+import { leaveCurrentWedding } from "@/modules/weddings/current-handoff";
 import { getCurrentWedding, hasWedding } from "@/modules/weddings/service";
 import {
   createUser,
@@ -129,8 +130,11 @@ export async function getSessionUser(
   now = new Date(),
 ): Promise<PublicUser | null> {
   if (!token || !TOKEN_SHAPE.test(token)) return null;
-  const user = await findActiveSessionUser(hashToken(token), now);
-  return user ? toPublicUser(user) : null;
+  const found = await findActiveSessionUser(hashToken(token), now);
+  if (!found) return null;
+  const user = toPublicUser(found.user);
+  leaveCurrentWedding(user, found.current);
+  return user;
 }
 
 export async function getMe(user: PublicUser): Promise<MeResponse> {

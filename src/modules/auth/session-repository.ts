@@ -4,7 +4,10 @@ import type { Types } from "mongoose";
 
 import { connectToDatabase } from "@/server/db/mongoose";
 
-import type { UserDocument } from "@/modules/users/model";
+import { MembershipModel, type MembershipDocument } from "@/modules/memberships/model";
+import { UserModel, type UserDocument } from "@/modules/users/model";
+import type { MembershipWithWedding } from "@/modules/weddings/current-handoff";
+import { WeddingModel, type WeddingDocument } from "@/modules/weddings/model";
 
 import { SessionModel, type SessionDocument } from "./session-model";
 
@@ -35,20 +38,56 @@ export async function deleteSession(tokenHash: string): Promise<boolean> {
 }
 
 /**
- * The active session's user in one database round trip (session + user
- * joined), instead of two lookups one after the other.
+ * The active session's user, plus their membership and (not deleted) wedding,
+ * in one database round trip. The wedding comes only from the user's own
+ * membership, never from the request.
  */
 export async function findActiveSessionUser(
   tokenHash: string,
   now = new Date(),
-): Promise<UserDocument | null> {
+): Promise<{ user: UserDocument; current: MembershipWithWedding } | null> {
   await connectToDatabase();
-  const [row] = await SessionModel.aggregate<{ user: UserDocument }>([
+  const [row] = await SessionModel.aggregate<{
+    user: UserDocument;
+    membership?: MembershipDocument;
+    wedding?: WeddingDocument;
+  }>([
     { $match: { tokenHash, expiresAt: { $gt: now } } },
     { $limit: 1 },
-    { $lookup: { from: "users", localField: "userId", foreignField: "_id", as: "user" } },
+    {
+      $lookup: {
+        from: UserModel.collection.collectionName,
+        localField: "userId",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
     { $unwind: "$user" },
-    { $project: { _id: 0, user: 1 } },
+    {
+      $lookup: {
+        from: MembershipModel.collection.collectionName,
+        localField: "user._id",
+        foreignField: "userId",
+        pipeline: [{ $limit: 1 }],
+        as: "membership",
+      },
+    },
+    { $unwind: { path: "$membership", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: WeddingModel.collection.collectionName,
+        let: { weddingId: "$membership.weddingId" },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$_id", "$$weddingId"] }, deletedAt: { $exists: false } } },
+        ],
+        as: "wedding",
+      },
+    },
+    { $unwind: { path: "$wedding", preserveNullAndEmptyArrays: true } },
+    { $project: { _id: 0, user: 1, membership: 1, wedding: 1 } },
   ]).exec();
-  return row?.user ?? null;
+  if (!row) return null;
+  const current =
+    row.membership && row.wedding ? { membership: row.membership, wedding: row.wedding } : null;
+  return { user: row.user, current };
 }

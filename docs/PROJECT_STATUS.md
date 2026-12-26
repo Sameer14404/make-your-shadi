@@ -154,6 +154,13 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Performance (after step 9)
+
+- The session lookup joins session, user, membership and wedding in one query; the first getCurrentWedding() of a request reuses it (`current-handoff.ts`, used once, weakly keyed by the user object). Session reads and the wedding are cached per render, so the shared frame and the page share them.
+- Measured locally (dev server, ~80 ms per database round trip): pages 650 → ~200 ms, lists 480 → ~180 ms, `/api/auth/me` 320 → ~60 ms.
+- The app frame preloads every menu page once the screen is idle (production only), so the first tap opens at once on phones, where the menu links are hidden.
+- Biggest remaining win is outside the code: run Vercel functions in the same region as MongoDB Atlas (ideally both in Mumbai).
+
 ## Mobile polish (after step 9)
 
 - Signed-in pages share one layout (`src/app/(app)/layout.tsx`), so the sidebar and phone top bar stay on screen between pages; only the content shows its loading state (no full-screen flash).

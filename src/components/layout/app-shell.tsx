@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -29,9 +29,36 @@ type AppShellProps = {
  * Signed-in frame from the Stitch "Home" design: a sidebar on desktop (≥ lg);
  * on phones a top bar whose menu button opens the same navigation in a drawer.
  */
+/**
+ * On phones the menu is closed, so its links are never on screen and Next.js
+ * never loads their pages ahead of time. Once the screen is idle, load every
+ * menu page in the background so the first tap on one opens at once.
+ */
+function PreloadMenuPages() {
+  const router = useRouter();
+  useEffect(() => {
+    const hrefs = [
+      ...new Set(
+        NAV_GROUPS.flatMap((group) =>
+          group.items.flatMap((item) => (item.href ? [item.href.split("#")[0]!] : [])),
+        ),
+      ),
+    ];
+    const run = () => hrefs.forEach((href) => router.prefetch(href));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(run, 1500);
+    return () => clearTimeout(timer);
+  }, [router]);
+  return null;
+}
+
 export function AppShell(props: AppShellProps) {
   return (
     <LeaveGuardProvider>
+      <PreloadMenuPages />
       <Shell {...props} />
     </LeaveGuardProvider>
   );

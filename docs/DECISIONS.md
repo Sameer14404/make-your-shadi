@@ -433,6 +433,11 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - Timing follows the WEDDING event's start (no extra setting): before it, a "starting soon" cover (cover photo, time, countdown); from 30 minutes before until 5 hours after, the player moves to the top of the page under the names with a "Live now" badge; afterwards the same frame offers the recording. With no WEDDING event the player is simply shown.
 - The visitor's clock decides the phase, so nothing needs a page reload or server job.
 
+### 44. Faster requests without a client page cache
+
+- The session lookup also joins the user's membership and wedding (one round trip). The wedding still comes only from the user's own membership. A deleted wedding is never returned. The joined result is handed to the first getCurrentWedding() of the same request and then dropped; later calls read the database.
+- We do not turn on `experimental.staleTimes`: a cached page could show an expense or task list without a change the user just made. Instead, menu pages are preloaded in the background once the screen is idle.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
