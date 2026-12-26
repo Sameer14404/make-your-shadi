@@ -223,5 +223,10 @@ export type PublicWebsite = {
   cover: WebsiteImageView | null;
   photos: WebsitePhotoView[];
   events: PublicWebsiteEvent[];
-  livestream: { embedUrl: string; youtubeUrl: string } | null;
+  livestream: {
+    embedUrl: string;
+    youtubeUrl: string;
+    /** The wedding ceremony's start (the WEDDING event), if there is one. */
+    startsAt: string | null;
+  } | null;
 };

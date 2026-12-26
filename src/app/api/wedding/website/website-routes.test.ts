@@ -216,7 +216,11 @@ describe("wedding website", () => {
       theme: "ROYAL",
       city: "Dehradun",
       signedBy: "Sharma & Saxena families",
-      livestream: { embedUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" },
+      livestream: {
+        embedUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+        // No WEDDING event yet: the player shows at any time.
+        startsAt: null,
+      },
     });
     expect(site.events).toHaveLength(1);
     expect(site.events[0]).toMatchObject({

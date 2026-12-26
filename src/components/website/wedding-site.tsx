@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { formatWeddingDate, zonedToUtc } from "@/lib/dates";
 import type { PublicWebsite, WebsitePhotoView } from "@/modules/website/schemas";
 
+import { LiveSection, livePhase, useNow } from "./live-stream";
 import { eventIcon, eventTone, themeStyle } from "./site-theme";
 
 /**
@@ -26,6 +27,9 @@ export function WeddingSite({ site, preview = false }: { site: PublicWebsite; pr
   const story = site.sections.story ? site.photos.slice(0, 3) : [];
   const memories = site.sections.photos ? site.photos.slice(story.length) : [];
   const royal = site.theme === "ROYAL";
+  const now = useNow(30_000);
+  const phase = site.livestream ? livePhase(site.livestream.startsAt, now) : "anytime";
+  const liveAtTop = site.livestream !== null && phase === "live";
 
   return (
     <div
@@ -70,22 +74,30 @@ export function WeddingSite({ site, preview = false }: { site: PublicWebsite; pr
               >
                 {dateLine}
               </p>
-              {site.cover && (
-                <div
-                  className={cn(
-                    "relative mt-2 w-full overflow-hidden border-2 border-[var(--w-frame)]",
-                    royal ? "rounded-t-[220px] rounded-b-[16px]" : "rounded-[16px]",
-                  )}
-                >
-                  <img
-                    src={site.cover.viewUrl}
-                    alt={`${names}`}
-                    className="h-[300px] w-full object-cover sm:h-[460px]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3A1219]/40 via-transparent to-transparent" />
+              {liveAtTop && site.livestream ? (
+                <div className="w-full">
+                  <LiveSection site={site} stream={site.livestream} phase={phase} atTop />
                 </div>
+              ) : (
+                <>
+                  {site.cover && (
+                    <div
+                      className={cn(
+                        "relative mt-2 w-full overflow-hidden border-2 border-[var(--w-frame)]",
+                        royal ? "rounded-t-[220px] rounded-b-[16px]" : "rounded-[16px]",
+                      )}
+                    >
+                      <img
+                        src={site.cover.viewUrl}
+                        alt={`${names}`}
+                        className="h-[300px] w-full object-cover sm:h-[460px]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#3A1219]/40 via-transparent to-transparent" />
+                    </div>
+                  )}
+                </>
               )}
-              {site.sections.countdown && <Countdown site={site} />}
+              {site.sections.countdown && !liveAtTop && <Countdown site={site} />}
             </header>
 
             {(site.welcomeMessage || site.signedBy) && (
@@ -221,43 +233,11 @@ export function WeddingSite({ site, preview = false }: { site: PublicWebsite; pr
               </Section>
             )}
 
-            {site.livestream && (
-              <section className="px-4 py-6 sm:px-10">
-                <div className="flex flex-col gap-6 rounded-[16px] border-2 border-[var(--w-frame)] bg-[var(--w-soft)] p-5 sm:p-8 lg:flex-row lg:items-center">
-                  <div className="flex max-w-[440px] flex-col gap-3">
-                    <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#D49AA5] bg-[#F9ECEF] px-3 py-1 text-sm text-[#6B1829]">
-                      <span className="size-2 rounded-full bg-[#8C2335]" aria-hidden />
-                      Live on YouTube
-                    </span>
-                    <h2 className="font-heading text-3xl text-[var(--w-heading)]">
-                      Watch the wedding live
-                    </h2>
-                    <p>
-                      For friends and family joining us from afar, the ceremony will be streamed
-                      live on YouTube.
-                    </p>
-                    <a
-                      href={site.livestream.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-[var(--w-button)] px-5 font-medium text-white hover:bg-[var(--w-button-hover)]"
-                    >
-                      <Icon name="play" size={20} /> Watch on YouTube
-                    </a>
-                  </div>
-                  <div className="aspect-video w-full overflow-hidden rounded-[12px] border-2 border-[var(--w-ornament)] bg-[#2B1519] lg:flex-1">
-                    <iframe
-                      src={site.livestream.embedUrl}
-                      title="Wedding live stream"
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      className="size-full"
-                    />
-                  </div>
-                </div>
-              </section>
+            {site.livestream && !liveAtTop && (
+              <>
+                <Divider />
+                <LiveSection site={site} stream={site.livestream} phase={phase} />
+              </>
             )}
 
             {memories.length > 0 && (

@@ -161,6 +161,7 @@ Verified:
 - Routes: `/api/wedding/website` (+ `upload-url`, `images`, `photos/:photoId`), `/api/wedding/livestream`, `/api/public/weddings/:slug`.
 - Pages: `/website` (settings with live phone preview, link, QR, WhatsApp share), `/website/preview`, public `/w/[slug]` (garland, countdown, story, celebrations, live stream, photo memories with full-screen viewer).
 - Nav: Website and Live stream are live.
+- Live stream (DECISIONS #43): themed frame, "starting soon" countdown, player at the top with "Live now" during the ceremony, recording afterwards.
 - Tests (655 in total): website routes (drafts hidden, Manager can publish, only public fields, YouTube validation, photo limit/order/captions, forged receipts, tenant isolation, auth) and the YouTube parser.
 
 ## Step 8b: Vendors and vendor discovery (done)

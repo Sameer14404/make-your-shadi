@@ -161,7 +161,9 @@ function mapsSearchUrl(venueName?: string, address?: string): string | null {
 /** What the public page shows, for a published site or the couple's own preview. */
 export async function buildPublicWebsite(wedding: WeddingDocument): Promise<PublicWebsite> {
   const sections = sectionsOf(wedding);
-  const events = sections.events ? await listWeddingEvents(wedding._id) : [];
+  const allEvents = await listWeddingEvents(wedding._id);
+  const events = sections.events ? allEvents : [];
+  const ceremony = allEvents.find((event) => event.type === "WEDDING");
   const stream = livestreamView(wedding);
   return {
     slug: wedding.website.slug,
@@ -196,7 +198,11 @@ export async function buildPublicWebsite(wedding: WeddingDocument): Promise<Publ
     })),
     livestream:
       sections.livestream && stream.isEnabled && stream.embedUrl && stream.youtubeUrl
-        ? { embedUrl: stream.embedUrl, youtubeUrl: stream.youtubeUrl }
+        ? {
+            embedUrl: stream.embedUrl,
+            youtubeUrl: stream.youtubeUrl,
+            startsAt: ceremony?.startsAt.toISOString() ?? null,
+          }
         : null,
   };
 }

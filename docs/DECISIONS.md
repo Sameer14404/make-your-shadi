@@ -427,6 +427,12 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Live stream:** only YouTube links (watch, youtu.be, live, embed, shorts) are accepted and stored as `https://www.youtube.com/watch?v=<id>`; the page embeds youtube-nocookie. Set up on the Website page; the "Live stream" nav item links there.
 - **Public page:** `/w/<slug>`, no sign-in, rate-limited per IP, `noindex` (shared by link, not listed by search engines). Members see unpublished changes at `/website/preview`, which alone may be framed by the same site (the settings phone preview).
 
+### 43. Live stream on the website: timing and frame
+
+- Guests watch inside the website: YouTube's embed (youtube-nocookie) in a themed, ornamented frame (an arch in Royal Rajasthani). YouTube does the streaming; no video passes through the app.
+- Timing follows the WEDDING event's start (no extra setting): before it, a "starting soon" cover (cover photo, time, countdown); from 30 minutes before until 5 hours after, the player moves to the top of the page under the names with a "Live now" badge; afterwards the same frame offers the recording. With no WEDDING event the player is simply shown.
+- The visitor's clock decides the phase, so nothing needs a page reload or server job.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
