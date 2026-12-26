@@ -198,6 +198,7 @@ Verified:
 | 2026-12-25 | `6e1a747` | Step 3a onboarding built from Stitch, tested and checked in Chrome.                                               |
 | 2026-12-25 | `0910ab4` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
 | 2026-12-25 | `868f1c1` | Steps 4a + 4b: member invitations, removing members and changing roles, tested and checked against Atlas.         |
+| 2026-12-26 | `5873a4d` | Step 3c: wedding dashboard (sample data clearly labelled) and app navigation, checked against Atlas.              |
 
 ## Open questions
 
