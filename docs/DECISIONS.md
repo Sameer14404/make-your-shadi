@@ -416,6 +416,17 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Reuse within the page instead:** searches already run stay in the page's memory for 30 minutes (Google's next-page tokens expire), so switching back to a category or scrolling a list already loaded makes no new Google call. Reloading the page starts afresh.
 - **Also set in Google Cloud (user):** a daily quota on Places API (New) and a budget alert, as a second guard.
 
+### 42. Wedding website and live stream (step 9)
+
+- **Designs:** Stitch "Wedding Website" and "Website Settings" screens (`docs/design/website/`).
+- **Themes:** `CLASSIC` (shown as "Printed Card", the docs' "Classic Indian"), `ROYAL` ("Royal Rajasthani") and `GARDEN` ("Garden Pastel"), from the designs; this replaces the docs' MINIMAL/MODERN examples. Same content in every theme. The public site may use marigold, gold and maroon; the app keeps its own palette.
+- **Content:** blessing line (defaults to "॥ श्री गणेशाय नमः ॥", can be cleared), welcome message, "signed by", cover photo, up to 12 website photos with captions and an order (the first three are "Our story", the rest "Photo memories"), events (not archived) with a Google Maps _search_ link (no API call), YouTube live stream, and switches for countdown, story, events, live stream and photos. The countdown counts to the WEDDING-type event, else the wedding day.
+- **Photos are separate from the private gallery.** Website photos are uploaded for the website (Cloudinary, same signed upload as #37, own HMAC ticket) and live on the wedding document; the gallery and its link are never shown.
+- **Who:** any member (Admin or Manager) may edit, publish and unpublish. The slug is never editable.
+- **API:** `GET/PATCH /api/wedding/website`, `POST /api/wedding/website/upload-url`, `POST /api/wedding/website/images`, `DELETE /api/wedding/website/photos/:photoId`, `GET/PATCH/DELETE /api/wedding/livestream`, `GET /api/public/weddings/:slug`. Unknown and unpublished are the same 404.
+- **Live stream:** only YouTube links (watch, youtu.be, live, embed, shorts) are accepted and stored as `https://www.youtube.com/watch?v=<id>`; the page embeds youtube-nocookie. Set up on the Website page; the "Live stream" nav item links there.
+- **Public page:** `/w/<slug>`, no sign-in, rate-limited per IP, `noindex` (shared by link, not listed by search engines). Members see unpublished changes at `/website/preview`, which alone may be framed by the same site (the settings phone preview).
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

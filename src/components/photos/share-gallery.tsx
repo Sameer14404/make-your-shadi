@@ -40,7 +40,7 @@ const fileSafe = (text: string) =>
     .toLowerCase();
 
 /** A big, quiet-zoned QR code PNG for printing anywhere. */
-function downloadQr(canvas: HTMLCanvasElement | null, name: string) {
+export function downloadQr(canvas: HTMLCanvasElement | null, name: string) {
   if (!canvas) return;
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");

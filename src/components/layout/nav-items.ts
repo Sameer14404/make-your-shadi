@@ -5,6 +5,8 @@ import {
   GUESTS_HREF,
   EXPENSES_HREF,
   VENDORS_HREF,
+  WEBSITE_HREF,
+  LIVESTREAM_HREF,
   PHOTOS_HREF,
   WEDDING_DETAILS_HREF,
 } from "@/components/auth/auth-routes";
@@ -54,9 +56,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       // Emailing lives on the Guests page (DECISIONS #38).
       { label: "Invitations", icon: "mail", href: GUESTS_HREF, step: 7, shortcut: true },
-      { label: "Website", icon: "globe", step: 9 },
+      { label: "Website", icon: "globe", href: WEBSITE_HREF, step: 9 },
       { label: "Photos", icon: "image", href: PHOTOS_HREF, step: 10 },
-      { label: "Live stream", icon: "video", step: 9 },
+      // The live stream is set up on the Website page (DECISIONS #42).
+      { label: "Live stream", icon: "video", href: LIVESTREAM_HREF, step: 9, shortcut: true },
     ],
   },
   {

@@ -44,7 +44,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | ✅ Done (2026-12-26)       |
 | 7   | Email jobs: single and bulk invitations, reminders, cron worker | ✅ Done (2026-12-26)       |
 | 8   | Expenses, vendors and vendor discovery                          | Done                       |
-| 9   | Wedding website, livestream and cover images                    | Not started                |
+| 9   | Wedding website, livestream and cover images                    | Done                       |
 | 10  | Gallery, guest uploads and QR code                              | ✅ Done (2026-12-26)       |
 | 11  | Production readiness                                            | Not started                |
 
@@ -153,6 +153,15 @@ Verified:
 
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
+
+## Step 9: Wedding website and live stream (done)
+
+- Stitch designs in `docs/design/website/`; decisions in DECISIONS #42.
+- `src/modules/website/` (schemas, repository, service): settings, three themes, cover and up to 12 captioned photos (signed Cloudinary uploads), sections, YouTube live stream, publish and unpublish, public view by slug.
+- Routes: `/api/wedding/website` (+ `upload-url`, `images`, `photos/:photoId`), `/api/wedding/livestream`, `/api/public/weddings/:slug`.
+- Pages: `/website` (settings with live phone preview, link, QR, WhatsApp share), `/website/preview`, public `/w/[slug]` (garland, countdown, story, celebrations, live stream, photo memories with full-screen viewer).
+- Nav: Website and Live stream are live.
+- Tests (655 in total): website routes (drafts hidden, Manager can publish, only public fields, YouTube validation, photo limit/order/captions, forged receipts, tenant isolation, auth) and the YouTube parser.
 
 ## Step 8b: Vendors and vendor discovery (done)
 

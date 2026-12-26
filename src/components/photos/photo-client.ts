@@ -69,7 +69,7 @@ export function newUploadItems(files: File[]): UploadItem[] {
 
 export class UploadError extends Error {}
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
+export async function postJson<T>(url: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -94,7 +94,7 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return json.data;
 }
 
-type CloudinaryReceipt = {
+export type CloudinaryReceipt = {
   public_id: string;
   version: number;
   signature: string;
@@ -105,7 +105,7 @@ type CloudinaryReceipt = {
 };
 
 /** Posts the file to Cloudinary with the signed fields, reporting progress. */
-function sendToStorage(
+export function sendToStorage(
   ticket: UploadTicket,
   file: File,
   onProgress: (percent: number) => void,

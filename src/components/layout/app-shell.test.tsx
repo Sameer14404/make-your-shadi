@@ -52,11 +52,13 @@ describe("AppShell", () => {
       "/expenses",
       "/vendors",
       "/guests",
+      "/website",
       "/photos",
+      "/website#live-stream",
       "/settings/wedding",
       "/settings/members",
     ]);
-    expect(within(menu).getAllByText("Soon")).toHaveLength(all.filter((i) => !i.href).length);
+    expect(within(menu).queryAllByText("Soon")).toHaveLength(all.filter((i) => !i.href).length);
     expect(screen.getByRole("main")).toHaveTextContent("content");
   });
 

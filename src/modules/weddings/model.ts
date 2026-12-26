@@ -20,6 +20,36 @@ const locationSchema = new Schema(
   { _id: false },
 );
 
+/** An image on the public website (DECISIONS #42). */
+const websiteImageSchema = new Schema(
+  {
+    objectKey: { type: String, required: true },
+    format: { type: String, required: true },
+    width: Number,
+    height: Number,
+  },
+  { _id: false },
+);
+
+const websitePhotoSchema = new Schema({
+  objectKey: { type: String, required: true },
+  format: { type: String, required: true },
+  width: Number,
+  height: Number,
+  caption: String,
+});
+
+const websiteSectionsSchema = new Schema(
+  {
+    countdown: { type: Boolean, default: true },
+    story: { type: Boolean, default: true },
+    events: { type: Boolean, default: true },
+    livestream: { type: Boolean, default: true },
+    photos: { type: Boolean, default: true },
+  },
+  { _id: false },
+);
+
 const weddingSchema = new Schema(
   {
     brideName: { type: String, required: true },
@@ -37,6 +67,13 @@ const weddingSchema = new Schema(
       theme: { type: String, required: true, default: "CLASSIC" },
       isPublished: { type: Boolean, required: true, default: false },
       welcomeMessage: String,
+      /** Step 9 (DECISIONS #42). */
+      signedBy: String,
+      blessingLine: String,
+      cover: { type: websiteImageSchema, default: undefined },
+      photos: { type: [websitePhotoSchema], default: [] },
+      sections: { type: websiteSectionsSchema, default: () => ({}) },
+      publishedAt: Date,
     },
     gallery: {
       token: { type: String, required: true },
@@ -62,6 +99,9 @@ weddingSchema.index({ "website.slug": 1 }, { unique: true });
 weddingSchema.index({ "gallery.token": 1 }, { unique: true });
 weddingSchema.index({ createdAt: 1 });
 
+export type WebsiteImage = { objectKey: string; format: string; width?: number; height?: number };
+export type WebsiteSection = "countdown" | "story" | "events" | "livestream" | "photos";
+
 export type WeddingDocument = {
   _id: mongoose.Types.ObjectId;
   brideName: string;
@@ -81,7 +121,18 @@ export type WeddingDocument = {
     longitude?: number;
     googlePlaceId?: string;
   };
-  website: { slug: string; theme: string; isPublished: boolean; welcomeMessage?: string };
+  website: {
+    slug: string;
+    theme: string;
+    isPublished: boolean;
+    welcomeMessage?: string;
+    signedBy?: string;
+    blessingLine?: string;
+    cover?: WebsiteImage;
+    photos?: (WebsiteImage & { _id: mongoose.Types.ObjectId; caption?: string })[];
+    sections?: Partial<Record<WebsiteSection, boolean>>;
+    publishedAt?: Date;
+  };
   gallery: { token: string; isEnabled: boolean; guestUploadsEnabled: boolean };
   livestream: { youtubeUrl?: string; isEnabled: boolean };
   createdByUserId: mongoose.Types.ObjectId;

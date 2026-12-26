@@ -107,6 +107,13 @@ const MATERIAL = {
   pause: "pause_circle",
   selectBox: "check_box",
   tick: "check",
+  // Wedding website
+  sun: "wb_sunny",
+  temple: "temple_hindu",
+  arrowUp: "arrow_upward",
+  arrowDown: "arrow_downward",
+  publish: "publish",
+  unpublish: "unpublished",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;
