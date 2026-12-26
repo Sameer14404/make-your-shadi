@@ -23,7 +23,24 @@ import {
 } from "@/modules/guests/schemas";
 import type { PagePagination } from "@/server/http/responses";
 
+import type { GuestEmailSummary } from "@/modules/guest-emails/schemas";
+
 import { RSVP_PILL, SHORT_SIDE, partyText, rsvpText } from "./guest-format";
+import {
+  BatchBanner,
+  type BulkRequest,
+  EmailStrip,
+  InvitationStatus,
+  RemindDialog,
+  type SendChoice,
+  SendInvitationsDialog,
+  SendMenu,
+  SingleSendDialog,
+  fetchEmailSummary,
+  sendBulk,
+  sendOneEmail,
+  useEmailBatch,
+} from "./guest-emails";
 import { GuestPanel, type GuestPanelOutcome } from "./guest-panel";
 import { ShareDialog, type ShareWedding, copyText, fetchInvitationLink } from "./share-dialog";
 
@@ -38,10 +55,16 @@ const RSVP_FILTER_LABEL: Record<RsvpStatus, string> = {
 };
 const PAGE_SIZE = 20;
 const GRID =
-  "lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.6fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[auto_minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_auto] lg:items-center lg:gap-4";
 
-export function guestsQuery(query: string, filters: GuestFilters, page: number): string {
+export function guestsQuery(
+  query: string,
+  filters: GuestFilters,
+  page: number,
+  failedOnly = false,
+): string {
   const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+  if (failedOnly) params.set("emailFailed", "true");
   if (query.trim()) params.set("search", query.trim().slice(0, 120));
   if (filters.rsvpStatus) params.set("rsvpStatus", filters.rsvpStatus);
   if (filters.eventId) params.set("eventId", filters.eventId);
@@ -66,6 +89,8 @@ export function pageList(page: number, totalPages: number): (number | "gap")[] {
   });
   return out;
 }
+
+const NO_SELECTION: Map<string, GuestView> = new Map();
 
 const filterCount = (f: GuestFilters) => [f.rsvpStatus, f.eventId, f.side].filter(Boolean).length;
 
@@ -100,6 +125,20 @@ export function GuestsView({
   const [deleting, setDeleting] = useState<GuestView | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [emailSummary, setEmailSummary] = useState<GuestEmailSummary | null>(null);
+  // A selection belongs to the list it was made on: a new search, filter or page drops it.
+  const [selection, setSelection] = useState<{ key: string; guests: Map<string, GuestView> }>({
+    key: "",
+    guests: new Map(),
+  });
+  const [selecting, setSelecting] = useState(false);
+  const [failedOnly, setFailedOnly] = useState(false);
+  const [emailing, setEmailing] = useState<
+    | { kind: "invitations"; scope: "ALL_UNSENT" | "SELECTED" }
+    | { kind: "reminders"; selectedOnly: boolean }
+    | { kind: "one"; guest: GuestView; email: "invitation" | "reminder" }
+    | null
+  >(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const request = useRef(0);
   const firstLoad = useRef(true);
@@ -114,12 +153,13 @@ export function GuestsView({
   const signedOut = useCallback(() => router.replace(loginHref("expired")), [router]);
 
   const load = useCallback(
-    async (q: string, f: GuestFilters, p: number) => {
+    async (q: string, f: GuestFilters, p: number, failed: boolean) => {
       const id = ++request.current;
       setLoading(true);
-      const [list, totals] = await Promise.all([
-        fetch(guestsQuery(q, f, p), { cache: "no-store" }).catch(() => null),
+      const [list, totals, emails] = await Promise.all([
+        fetch(guestsQuery(q, f, p, failed), { cache: "no-store" }).catch(() => null),
         fetch("/api/guests/rsvp-summary", { cache: "no-store" }).catch(() => null),
+        fetchEmailSummary(),
       ]);
       if (id !== request.current) return;
       setLoading(false);
@@ -134,6 +174,7 @@ export function GuestsView({
         return;
       }
       setPage(next);
+      if (emails) setEmailSummary(emails);
       if (totals?.ok) setSummary(((await totals.json()) as { data: RsvpSummary }).data);
     },
     [signedOut],
@@ -145,19 +186,108 @@ export function GuestsView({
       firstLoad.current = false;
       return;
     }
-    const timer = setTimeout(() => void load(query, filters, pageNumber), query ? 300 : 0);
+    const timer = setTimeout(
+      () => void load(query, filters, pageNumber, failedOnly),
+      query ? 300 : 0,
+    );
     return () => clearTimeout(timer);
-  }, [query, filters, pageNumber, load]);
+  }, [query, filters, pageNumber, failedOnly, load]);
 
-  const refresh = () => void load(query, filters, pageNumber);
+  // The email counts aren't part of the server-rendered page.
+  useEffect(() => {
+    void fetchEmailSummary().then((next) => next && setEmailSummary(next));
+  }, []);
+
+  const refresh = () => void load(query, filters, pageNumber, failedOnly);
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
+  const listKey = `${query}|${filters.rsvpStatus}|${filters.eventId}|${filters.side}|${pageNumber}|${failedOnly}`;
+  const selected = selection.key === listKey ? selection.guests : NO_SELECTION;
+  const setSelected = (
+    next: Map<string, GuestView> | ((current: Map<string, GuestView>) => Map<string, GuestView>),
+  ) =>
+    setSelection((current) => {
+      const base = current.key === listKey ? current.guests : NO_SELECTION;
+      return { key: listKey, guests: typeof next === "function" ? next(base) : next };
+    });
+  const emailBatch = useEmailBatch(() => refreshRef.current());
   const changeFilters = (next: GuestFilters) => {
     setFilters(next);
+    setFailedOnly(false);
     setPageNumber(1);
   };
   const clearAll = () => {
     setQuery("");
     changeFilters(NO_GUEST_FILTERS);
   };
+
+  const toggleSelected = (guest: GuestView) =>
+    setSelected((current) => {
+      const next = new Map(current);
+      if (next.has(guest.id)) next.delete(guest.id);
+      else next.set(guest.id, guest);
+      return next;
+    });
+  const clearSelection = () => {
+    setSelected(new Map());
+    setSelecting(false);
+  };
+
+  function chooseSend(choice: SendChoice) {
+    if (choice === "remind") setEmailing({ kind: "reminders", selectedOnly: false });
+    else
+      setEmailing({
+        kind: "invitations",
+        scope: choice === "selected" ? "SELECTED" : "ALL_UNSENT",
+      });
+  }
+
+  async function runBulk(request: BulkRequest) {
+    setEmailing(null);
+    const outcome = await sendBulk(request);
+    if (!outcome.ok) {
+      if (outcome.signedOut) return signedOut();
+      return showToast(outcome.message);
+    }
+    const created = outcome.result?.jobsCreated ?? 0;
+    const word = request.kind === "invitations" ? "invitation" : "reminder";
+    showToast(
+      created ? `Sending ${created} ${created === 1 ? word : `${word}s`}…` : `No ${word}s to send`,
+    );
+    clearSelection();
+    void emailBatch.refresh();
+    refresh();
+  }
+
+  async function runOne(guest: GuestView, email: "invitation" | "reminder") {
+    setEmailing(null);
+    const outcome = await sendOneEmail(guest, email);
+    if (!outcome.ok) {
+      if (outcome.signedOut) return signedOut();
+      showToast(outcome.message);
+    } else {
+      showToast(
+        email === "invitation"
+          ? `Invitation emailed to ${guest.name}`
+          : `Reminder sent to ${guest.name}`,
+      );
+    }
+    refresh();
+  }
+
+  async function retryFailed(batchId: string) {
+    const response = await fetch(`/api/email-batches/${batchId}/retry-failed`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }).catch(() => null);
+    if (response?.status === 401) return signedOut();
+    if (!response?.ok) return showToast("Couldn't retry. Please try again.");
+    showToast("Retrying the failed emails…");
+    void emailBatch.refresh();
+  }
 
   async function copyLink(guest: GuestView) {
     const url = await fetchInvitationLink(guest.id);
@@ -210,17 +340,36 @@ export function GuestsView({
             Manage your guest list, share personal invitation links, and track replies.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setPanel({})}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-hover"
-        >
-          <Icon name="personAdd" size={20} />
-          Add guest
-        </button>
+        <div className="flex items-center gap-2">
+          {summary.totalGuests > 0 ? (
+            <SendMenu summary={emailSummary} selectedCount={selected.size} onChoose={chooseSend} />
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setPanel({})}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-hover"
+          >
+            <Icon name="personAdd" size={20} />
+            Add guest
+          </button>
+        </div>
       </header>
 
       {failure ? <FailureBanner failure={failure} onDismiss={() => setFailure(null)} /> : null}
+
+      {emailBatch.batch ? (
+        <BatchBanner
+          batch={emailBatch.batch}
+          onDismiss={emailBatch.dismiss}
+          onRetry={() => void retryFailed(emailBatch.batch!.batchId)}
+          onViewFailed={() => {
+            setQuery("");
+            setFilters(NO_GUEST_FILTERS);
+            setFailedOnly(true);
+            setPageNumber(1);
+          }}
+        />
+      ) : null}
 
       {summary.totalGuests === 0 && !loadFailed ? (
         <section className="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface px-6 py-14 text-center">
@@ -272,6 +421,13 @@ export function GuestsView({
               note={`${summary.notAttendingInvitations === 1 ? "invite" : "invites"} · ${pct(summary.notAttendingInvitations)}`}
             />
           </section>
+
+          {emailSummary ? (
+            <EmailStrip
+              summary={emailSummary}
+              onEmailUnsent={() => setEmailing({ kind: "invitations", scope: "ALL_UNSENT" })}
+            />
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3">
             <div className="relative min-w-0 flex-1 lg:min-w-64">
@@ -342,6 +498,55 @@ export function GuestsView({
             </div>
           </div>
 
+          {failedOnly ? (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="rounded-full bg-error-bg px-3 py-1 font-medium text-error-fg">
+                Showing guests whose email failed
+              </span>
+              <button
+                type="button"
+                onClick={() => setFailedOnly(false)}
+                className="min-h-10 px-2 font-medium text-primary hover:underline"
+              >
+                Show all guests
+              </button>
+            </div>
+          ) : null}
+
+          {selected.size > 0 ? (
+            <div
+              role="region"
+              aria-label="Selected guests"
+              className="sticky top-2 z-20 hidden items-center gap-2 rounded-xl border border-primary/30 bg-primary-tint px-4 py-2 shadow-sm lg:flex"
+            >
+              <span className="text-sm font-medium">{`${selected.size} selected`}</span>
+              <span className="text-fg-secondary">·</span>
+              <button
+                type="button"
+                onClick={() => setEmailing({ kind: "invitations", scope: "SELECTED" })}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium hover:bg-surface/70"
+              >
+                <Icon name="mail" size={18} />
+                Email invitation
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmailing({ kind: "reminders", selectedOnly: true })}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium hover:bg-surface/70"
+              >
+                <Icon name="schedule" size={18} />
+                Send reminder
+              </button>
+              <button
+                type="button"
+                onClick={clearSelection}
+                className="ml-auto min-h-10 rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+          ) : null}
+
           {loadFailed ? (
             <section
               role="alert"
@@ -385,23 +590,48 @@ export function GuestsView({
             <div
               aria-busy={loading}
               className={cn(
-                "overflow-hidden rounded-xl border border-border bg-surface transition-opacity",
+                "rounded-xl border border-border bg-surface transition-opacity",
                 loading && "opacity-60",
               )}
             >
               <div
-                aria-hidden="true"
                 className={cn(
-                  "hidden border-b border-border bg-subtle/60 px-4 py-2 text-xs font-medium text-fg-secondary",
+                  "hidden rounded-t-xl border-b border-border bg-subtle/60 px-4 py-2 text-xs font-medium text-fg-secondary",
                   GRID,
                 )}
               >
+                <span>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all guests on this page"
+                    checked={guests.length > 0 && guests.every((g) => selected.has(g.id))}
+                    onChange={(event) =>
+                      setSelected(
+                        event.target.checked ? new Map(guests.map((g) => [g.id, g])) : new Map(),
+                      )
+                    }
+                    className="pointer-events-auto size-4 accent-primary"
+                  />
+                </span>
                 <span>Guest</span>
                 <span>Side</span>
                 <span>Party</span>
                 <span>Events</span>
                 <span>RSVP</span>
-                <span className="text-right">Invite actions</span>
+                <span>Invitation</span>
+                <span className="text-right">Actions</span>
+              </div>
+              <div className="flex items-center justify-between border-b border-border px-4 py-2 lg:hidden">
+                <span className="text-xs text-fg-secondary">
+                  {selecting ? `${selected.size} selected` : `${pagination.total} guests`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => (selecting ? clearSelection() : setSelecting(true))}
+                  className="min-h-10 px-2 text-sm font-medium text-primary"
+                >
+                  {selecting ? "Cancel" : "Select"}
+                </button>
               </div>
               <ul aria-label="Guests" className="divide-y divide-border">
                 {guests.map((guest) => (
@@ -409,6 +639,11 @@ export function GuestsView({
                     key={guest.id}
                     guest={guest}
                     activeEvents={events.length}
+                    selecting={selecting}
+                    selected={selected.has(guest.id)}
+                    onSelect={() => toggleSelected(guest)}
+                    onEmail={(email) => setEmailing({ kind: "one", guest, email })}
+                    onDelete={() => setDeleting(guest)}
                     onEdit={() => setPanel({ guest })}
                     onCopy={() => void copyLink(guest)}
                     onShare={() => setSharing(guest)}
@@ -422,6 +657,60 @@ export function GuestsView({
           )}
         </>
       )}
+
+      {selecting && selected.size > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-surface px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:hidden">
+          <button
+            type="button"
+            onClick={() => setEmailing({ kind: "invitations", scope: "SELECTED" })}
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-medium text-on-primary"
+          >
+            <Icon name="mail" size={18} />
+            {`Email (${selected.size})`}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEmailing({ kind: "reminders", selectedOnly: true })}
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-control-border text-sm font-medium"
+          >
+            <Icon name="schedule" size={18} />
+            Remind
+          </button>
+          <button
+            type="button"
+            onClick={clearSelection}
+            className="min-h-11 px-3 text-sm font-medium text-primary"
+          >
+            Clear
+          </button>
+        </div>
+      ) : null}
+
+      {emailing?.kind === "invitations" && emailSummary ? (
+        <SendInvitationsDialog
+          summary={emailSummary}
+          selected={[...selected.values()]}
+          initialScope={emailing.scope === "SELECTED" && selected.size ? "SELECTED" : "ALL_UNSENT"}
+          onCancel={() => setEmailing(null)}
+          onSend={(request) => void runBulk(request)}
+        />
+      ) : null}
+      {emailing?.kind === "reminders" && emailSummary ? (
+        <RemindDialog
+          summary={emailSummary}
+          selected={emailing.selectedOnly ? [...selected.values()] : null}
+          onCancel={() => setEmailing(null)}
+          onSend={(request) => void runBulk(request)}
+        />
+      ) : null}
+      {emailing?.kind === "one" ? (
+        <SingleSendDialog
+          guest={emailing.guest}
+          kind={emailing.email}
+          onCancel={() => setEmailing(null)}
+          onConfirm={() => void runOne(emailing.guest, emailing.email)}
+        />
+      ) : null}
 
       <div
         aria-live="polite"
@@ -535,12 +824,22 @@ function Stat({
 function GuestRow({
   guest,
   activeEvents,
+  selecting,
+  selected,
+  onSelect,
+  onEmail,
+  onDelete,
   onEdit,
   onCopy,
   onShare,
 }: {
   guest: GuestView;
   activeEvents: number;
+  selecting: boolean;
+  selected: boolean;
+  onSelect: () => void;
+  onEmail: (kind: "invitation" | "reminder") => void;
+  onDelete: () => void;
   onEdit: () => void;
   onCopy: () => void;
   onShare: () => void;
@@ -549,71 +848,203 @@ function GuestRow({
   const contact = [guest.phone, guest.email].filter(Boolean).join(" · ");
   const allEvents = activeEvents > 1 && events.length === activeEvents;
   return (
-    <li className={cn("flex flex-col gap-3 px-4 py-4", GRID)}>
-      <div className="min-w-0">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="block w-full min-w-0 text-left font-medium hover:text-primary hover:underline"
-        >
-          <span className="sr-only">Edit </span>
-          {guest.name}
-        </button>
-        {contact ? <p className="truncate text-xs text-fg-secondary">{contact}</p> : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 lg:contents">
-        <span className="text-sm text-fg-secondary">
-          {guest.side ? SHORT_SIDE[guest.side] : "—"}
-        </span>
-        <span className="text-sm tabular-nums">
-          <span className="lg:hidden">Party: </span>
-          {partyText(guest)}
-        </span>
-        <div className="flex flex-wrap gap-1">
-          {events.length === 0 ? (
-            <span className="text-xs text-fg-secondary">No events yet</span>
-          ) : allEvents ? (
-            <EventChip>{`All ${events.length} events`}</EventChip>
-          ) : (
-            <>
-              {events.slice(0, 3).map((e) => (
-                <EventChip key={e.id}>{e.name}</EventChip>
-              ))}
-              {events.length > 3 ? <EventChip>{`+${events.length - 3}`}</EventChip> : null}
-            </>
-          )}
+    <li
+      className={cn(
+        "relative flex gap-3 px-4 py-4 last:rounded-b-xl",
+        selected && "bg-primary-tint/40",
+        GRID,
+      )}
+    >
+      <span className={cn("pt-0.5 lg:block lg:pt-0", selecting ? "block" : "hidden")}>
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onSelect}
+          aria-label={`Select ${guest.name}`}
+          className="size-5 accent-primary lg:size-4"
+        />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 lg:contents">
+        <div className="min-w-0 pr-10 lg:pr-0">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="block w-full min-w-0 text-left font-medium hover:text-primary hover:underline"
+          >
+            <span className="sr-only">Edit </span>
+            {guest.name}
+          </button>
+          {contact ? <p className="truncate text-xs text-fg-secondary">{contact}</p> : null}
         </div>
-        <span
-          className={cn(
-            "w-fit rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
-            RSVP_PILL[guest.rsvpStatus],
-          )}
-          title={guest.rsvpMessage ?? undefined}
-        >
-          {rsvpText(guest)}
-        </span>
-      </div>
-      <div className="flex gap-2 lg:justify-end">
-        <button
-          type="button"
-          onClick={onCopy}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium hover:bg-subtle"
-        >
-          <Icon name="copy" size={16} />
-          Copy link
-          <span className="sr-only">{` for ${guest.name}`}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onShare}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary-tint px-3 text-xs font-medium text-fg hover:bg-primary-tint/70"
-        >
-          <Icon name="chat" size={16} className="text-primary" />
-          Share on WhatsApp
-          <span className="sr-only">{` with ${guest.name}`}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 lg:contents">
+          <span className="text-sm text-fg-secondary">
+            {guest.side ? SHORT_SIDE[guest.side] : "—"}
+          </span>
+          <span className="text-sm tabular-nums">
+            <span className="lg:hidden">Party: </span>
+            {partyText(guest)}
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {events.length === 0 ? (
+              <span className="text-xs text-fg-secondary">No events yet</span>
+            ) : allEvents ? (
+              <EventChip>{`All ${events.length} events`}</EventChip>
+            ) : (
+              <>
+                {events.slice(0, 3).map((e) => (
+                  <EventChip key={e.id}>{e.name}</EventChip>
+                ))}
+                {events.length > 3 ? <EventChip>{`+${events.length - 3}`}</EventChip> : null}
+              </>
+            )}
+          </div>
+          <span
+            className={cn(
+              "w-fit rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+              RSVP_PILL[guest.rsvpStatus],
+            )}
+            title={guest.rsvpMessage ?? undefined}
+          >
+            {rsvpText(guest)}
+          </span>
+        </div>
+        <div className="lg:contents">
+          <span className="lg:hidden">
+            <InvitationStatus guest={guest} compact />
+          </span>
+          <span className="hidden lg:block">
+            <InvitationStatus guest={guest} />
+          </span>
+        </div>
+        <div className="flex items-center gap-2 lg:justify-end">
+          <button
+            type="button"
+            onClick={onCopy}
+            aria-label={`Copy link for ${guest.name}`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium hover:bg-subtle"
+          >
+            <Icon name="copy" size={16} />
+            <span className="lg:hidden xl:inline">Copy link</span>
+          </button>
+          <button
+            type="button"
+            onClick={onShare}
+            aria-label={`Share on WhatsApp with ${guest.name}`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary-tint px-3 text-xs font-medium text-fg hover:bg-primary-tint/70"
+          >
+            <Icon name="chat" size={16} className="text-primary" />
+            WhatsApp
+          </button>
+          <span className="absolute top-3 right-2 lg:static">
+            <GuestMenu guest={guest} onEmail={onEmail} onEdit={onEdit} onDelete={onDelete} />
+          </span>
+        </div>
       </div>
     </li>
+  );
+}
+
+const menuItem =
+  "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-subtle";
+
+/** The row's "⋯" menu: email, remind, edit, delete (Stitch "Guests — Invite Menus"). */
+function GuestMenu({
+  guest,
+  onEmail,
+  onEdit,
+  onDelete,
+}: {
+  guest: GuestView;
+  onEmail: (kind: "invitation" | "reminder") => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) setUp(window.innerHeight - rect.bottom < 230 && rect.top > 230);
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const act = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+  const canRemind = Boolean(guest.email) && guest.rsvpStatus === "PENDING";
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`More actions for ${guest.name}`}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex size-10 items-center justify-center rounded-full text-fg-secondary hover:bg-subtle hover:text-fg"
+      >
+        <Icon name="more" size={22} />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          aria-label={`Actions for ${guest.name}`}
+          className={cn(
+            "absolute right-0 z-30 flex w-56 flex-col rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5",
+            up ? "bottom-full mb-1" : "top-full mt-1",
+          )}
+        >
+          {guest.email ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={menuItem}
+              onClick={act(() => onEmail("invitation"))}
+            >
+              <Icon name="send" size={18} />
+              {guest.invitationSentAt ? "Resend invitation" : "Email invitation"}
+            </button>
+          ) : (
+            <span className="px-3 py-2 text-xs text-fg-secondary">
+              Add an email address to send an invitation.
+            </span>
+          )}
+          {canRemind ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={menuItem}
+              onClick={act(() => onEmail("reminder"))}
+            >
+              <Icon name="schedule" size={18} />
+              Send RSVP reminder
+            </button>
+          ) : null}
+          <button type="button" role="menuitem" className={menuItem} onClick={act(onEdit)}>
+            <Icon name="edit" size={18} />
+            Edit guest
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={cn(menuItem, "text-error-fg")}
+            onClick={act(onDelete)}
+          >
+            <Icon name="delete" size={18} />
+            Delete guest
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

@@ -17,6 +17,7 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
   confirmDisabled,
+  wide,
   children,
 }: {
   title: string;
@@ -27,6 +28,8 @@ export function ConfirmDialog({
   onConfirm: () => void;
   /** Greys out the confirm button, e.g. until a choice actually changes. */
   confirmDisabled?: boolean;
+  /** 560px instead of 440px, for dialogs with more content. */
+  wide?: boolean;
   /** Extra content under the body, such as a picker. */
   children?: ReactNode;
 }) {
@@ -70,7 +73,10 @@ export function ConfirmDialog({
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="flex w-full max-w-[440px] flex-col gap-6 rounded-xl border border-border bg-surface p-6"
+        className={cn(
+          "flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-6 overflow-y-auto rounded-xl border border-border bg-surface p-6",
+          wide ? "max-w-[560px]" : "max-w-[440px]",
+        )}
       >
         <div className="flex flex-col gap-1">
           <h2 id="confirm-title" className="text-xl font-semibold">

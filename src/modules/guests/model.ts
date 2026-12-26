@@ -22,6 +22,8 @@ const guestSchema = new Schema(
     invitationSentAt: Date,
     lastReminderSentAt: Date,
     reminderCount: { type: Number, required: true, default: 0 },
+    /** Set when the last emailed invitation or reminder failed for good (step 7). */
+    emailFailedAt: Date,
     rsvpStatus: { type: String, enum: RSVP_STATUSES, required: true, default: "PENDING" },
     attendingCount: { type: Number, default: null },
     /** The guest's optional note with their reply (DECISIONS #35). */
@@ -52,6 +54,7 @@ export type GuestDocument = {
   invitationSentAt?: Date;
   lastReminderSentAt?: Date;
   reminderCount: number;
+  emailFailedAt?: Date;
   rsvpStatus: RsvpStatus;
   attendingCount: number | null;
   rsvpMessage?: string;

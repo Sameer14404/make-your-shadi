@@ -115,6 +115,8 @@ export const listGuestsQuerySchema = z.strictObject({
   eventId: objectIdSchema.optional(),
   side: z.enum(GUEST_SIDES).optional(),
   invitationSent: booleanText.optional(),
+  /** Only guests whose last email failed (the "View guests" link, step 7). */
+  emailFailed: booleanText.optional(),
 });
 export type ListGuestsQuery = z.output<typeof listGuestsQuerySchema>;
 
@@ -166,6 +168,10 @@ export type GuestView = {
   rsvpMessage: string | null;
   rsvpUpdatedAt: string | null;
   invitationSentAt: string | null;
+  lastReminderSentAt: string | null;
+  reminderCount: number;
+  /** The last emailed invitation or reminder couldn't be delivered. */
+  emailFailedAt: string | null;
   createdAt: string;
   version: number;
 };

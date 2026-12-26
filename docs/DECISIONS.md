@@ -43,7 +43,7 @@ Passwords are hashed with **argon2id** (`argon2` package).
 
 ### 6. Vercel Cron frequency
 
-Vercel Hobby cron runs at most once a day. Check the Vercel plan before building bulk email (step 7). If it's still Hobby, choose between a paid plan and an alternative trigger before writing the worker.
+Vercel Hobby cron runs at most once a day. Check the Vercel plan before building bulk email (step 7). If it's still Hobby, choose between a paid plan and an alternative trigger before writing the worker. **Resolved by #38:** Hobby stays; a GitHub Actions schedule runs the worker every 10 minutes.
 
 ## Additional choices made in step 1
 
@@ -363,6 +363,23 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Who uploaded:** members' uploads carry their name; guests may give one. The members' page can filter Everyone / Our team / Guests.
 - **Pages:** `/photos`, `/photos/share` (switches, whole-wedding and per-event QR cards, Download PNG, Print), `/photos/print?event=…` (A5 card), and the public `/gallery/<token>?event=…`, whose header shows the album's newest photo (else the invitation's welcome photo). Gallery URLs are hidden from the dev request log and signed Cloudinary URLs are redacted in logs.
 - **Downloads of several photos** start one by one; there is still no ZIP.
+
+## Recorded before step 7 (email invitations and reminders), agreed with the user
+
+### 38. Email invitations and RSVP reminders: settled gaps
+
+- **Free plans only.** Vercel stays on Hobby and Resend on its free plan. This resolves decision 6.
+- **Batches.** The email worker sends at most **50 emails per run**, with runs **every 10 minutes**.
+- **Trigger.** Vercel Hobby cron runs only once a day, so the 10-minute runs come from a free **GitHub Actions scheduled workflow**. It calls `POST /api/internal/jobs/email` with `Authorization: Bearer CRON_SECRET`. The Vercel daily cron stays as a backstop. GitHub may delay scheduled runs by a few minutes, which is fine.
+- **Send immediately.** Pressing Send also processes the first batch straight away, so small sends finish without waiting for the scheduler.
+- **Daily quota.** Resend's free plan allows about 100 emails a day and 3,000 a month. The worker stops bulk sending for the day once **90** have gone out (UTC day), keeping headroom for password-reset and member-invite emails. The remaining jobs stay pending and continue the next day. The page says so ("Daily email limit reached; sending continues tomorrow").
+- **Reply-To** is the member who pressed Send. The From address is `RESEND_FROM_EMAIL`.
+- **Where it lives.** Sending is on the Guests & RSVP page. The sidebar "Invitations" item links there.
+- **RSVP deadline.** No new field: weddings already have an optional "RSVP by" date (Wedding details). The reminder mentions it only when it's set.
+- **Added endpoints** (not in API_DESIGN): `GET /api/guests/email-summary` (counts for the strip and dialogs), `GET /api/guests/email-preview?type=` (the email with sample details, shown in a sandboxed frame), `GET /api/email-batches/latest` (the progress banner), and an `emailFailed=true` filter on `GET /api/guests` ("View guests" after failures).
+- **Guest fields:** `emailFailedAt` marks a guest whose last email failed for good; a later successful send clears it. Bulk sends refuse with 409 while another batch is still sending.
+- **Daily counter** is one row per UTC day in `email_daily_usage`, shared by every wedding (one Resend account). Single sends count too, and get 429 once it's full.
+- Guests without an email are skipped, never failed. Copying a link or sharing on WhatsApp still doesn't mark an invitation sent. A guest reminded in the last 24 hours is skipped by bulk reminders.
 
 ## Open gaps (to resolve in the step named)
 

@@ -12,6 +12,8 @@ import { getServerEnv } from "@/config/env";
 import { AppError } from "@/server/http/app-error";
 import { pagePagination, type PagePagination } from "@/server/http/responses";
 
+import { cancelGuestJobs } from "@/modules/guest-emails/repository";
+
 import type { GuestDocument } from "./model";
 import {
   countWeddingGuests,
@@ -98,6 +100,9 @@ function toGuestView(guest: GuestDocument, events: Map<string, EventDocument>): 
     rsvpMessage: guest.rsvpMessage ?? null,
     rsvpUpdatedAt: guest.rsvpUpdatedAt ? guest.rsvpUpdatedAt.toISOString() : null,
     invitationSentAt: guest.invitationSentAt ? guest.invitationSentAt.toISOString() : null,
+    lastReminderSentAt: guest.lastReminderSentAt ? guest.lastReminderSentAt.toISOString() : null,
+    reminderCount: guest.reminderCount ?? 0,
+    emailFailedAt: guest.emailFailedAt ? guest.emailFailedAt.toISOString() : null,
     createdAt: guest.createdAt.toISOString(),
     version: guest.__v,
   };
@@ -120,6 +125,7 @@ export async function listGuests(
     side: query.side,
     eventId: query.eventId ? new Types.ObjectId(query.eventId) : undefined,
     invitationSent: query.invitationSent,
+    emailFailed: query.emailFailed,
   };
   const [guests, total] = await Promise.all([
     listWeddingGuests(weddingId, filter, {
@@ -278,6 +284,8 @@ export async function updateGuest(
 export async function deleteGuest(user: PublicUser, guestId: Types.ObjectId): Promise<void> {
   const weddingId = await weddingIdOf(user);
   if (!(await deleteWeddingGuest(guestId, weddingId))) throw guestNotFound();
+  // Queued emails for this guest are cancelled (DATABASE_DESIGN §45).
+  await cancelGuestJobs(guestId, weddingId, new Date());
 }
 
 /** GET /api/guests/:id/invitation-link (API_DESIGN §45). */

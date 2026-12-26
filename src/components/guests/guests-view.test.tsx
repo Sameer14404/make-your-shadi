@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { GuestEmailSummary } from "@/modules/guest-emails/schemas";
 import type { GuestView, RsvpSummary } from "@/modules/guests/schemas";
 
 import {
@@ -35,6 +36,9 @@ const guest = (fields: Partial<GuestView>): GuestView => ({
   rsvpMessage: null,
   rsvpUpdatedAt: null,
   invitationSentAt: null,
+  lastReminderSentAt: null,
+  reminderCount: 0,
+  emailFailedAt: null,
   createdAt: "2027-01-01T00:00:00.000Z",
   version: 0,
   ...fields,
@@ -295,5 +299,153 @@ describe("GuestsView", () => {
       `/api/guests/${rohan.id}`,
       expect.objectContaining({ method: "DELETE" }),
     );
+  });
+
+  it("shows each guest's invitation email status", () => {
+    show([
+      guest({ id: "1".repeat(24), name: "Kabir Singh", email: null }),
+      guest({ id: "2".repeat(24), name: "Vikram Rao" }),
+      guest({
+        id: "3".repeat(24),
+        name: "Ananya Iyer",
+        invitationSentAt: "2027-02-02T06:00:00.000Z",
+        lastReminderSentAt: "2027-02-09T06:00:00.000Z",
+        reminderCount: 1,
+      }),
+      guest({
+        id: "4".repeat(24),
+        name: "Sana Qureshi",
+        emailFailedAt: "2027-02-03T06:00:00.000Z",
+      }),
+    ]);
+    const rows = within(screen.getByRole("list", { name: "Guests" })).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("No email");
+    expect(rows[1]).toHaveTextContent("Not sent");
+    expect(rows[2]).toHaveTextContent("Emailed 2 Feb");
+    expect(rows[2]).toHaveTextContent("Reminded 9 Feb · 1×");
+    expect(rows[3]).toHaveTextContent("Failed — retry");
+  });
+
+  it("emails everyone not yet invited with a personal note", async () => {
+    const emails: GuestEmailSummary = {
+      totalGuests: 2,
+      emailed: 0,
+      notSent: 2,
+      noEmail: 0,
+      pending: 2,
+      pendingWithEmail: 2,
+      remindedRecently: 0,
+      dailyLimitReached: false,
+    };
+    fetchMock().mockImplementation((url, init) => {
+      const path = String(url);
+      if (path === "/api/guests/actions/send-invitations" && init?.method === "POST") {
+        return json(
+          {
+            data: {
+              batchId: "e".repeat(24),
+              jobsCreated: 2,
+              skippedNoEmail: 0,
+              skippedRecentlyReminded: 0,
+            },
+          },
+          201,
+        );
+      }
+      if (path === "/api/guests/email-summary") return json({ data: emails });
+      if (path === "/api/email-batches/latest") return json({ data: null });
+      if (path.startsWith("/api/guests/rsvp-summary")) return json({ data: summary });
+      return json(pageOf([ananya, rohan]));
+    });
+    show();
+    expect(await screen.findByText("Invitations emailed: 0 of 2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send invitations" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Email everyone not yet invited/ }));
+    const dialog = screen.getByRole("dialog", { name: "Email invitations" });
+    expect(within(dialog).getByRole("radio", { name: /Selected guests/ })).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText(/Personal note/), {
+      target: { value: "See you soon!" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send 2 emails" }));
+    expect(await screen.findByText("Sending 2 invitations…")).toBeInTheDocument();
+    const post = fetchMock().mock.calls.find(([, init]) => init?.method === "POST")!;
+    expect(JSON.parse(String(post[1]!.body))).toEqual({
+      scope: "ALL_UNSENT",
+      note: "See you soon!",
+    });
+  });
+
+  it("resends one invitation from the guest's menu and reports a refusal", async () => {
+    let fail = false;
+    const sent = guest({ ...rohan, invitationSentAt: "2027-02-02T06:00:00.000Z" });
+    fetchMock().mockImplementation((url, init) => {
+      if (init?.method === "POST") {
+        return fail
+          ? json(
+              {
+                error: {
+                  code: "RATE_LIMITED",
+                  message: "Today's email limit has been reached. Please try again tomorrow.",
+                },
+              },
+              429,
+            )
+          : json({ success: true });
+      }
+      if (String(url) === "/api/email-batches/latest") return json({ data: null });
+      if (String(url).startsWith("/api/guests/rsvp-summary")) return json({ data: summary });
+      if (String(url) === "/api/guests/email-summary") return json({ error: {} }, 500);
+      return json(pageOf([sent]));
+    });
+    show([sent]);
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Rohan Malhotra" }));
+    // Rohan has replied, so there's no reminder option.
+    expect(screen.queryByRole("menuitem", { name: "Send RSVP reminder" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Resend invitation" }));
+    const confirm = screen.getByRole("dialog", { name: "Resend invitation to Rohan Malhotra?" });
+    expect(confirm).toHaveTextContent("Last emailed 2 Feb");
+    fireEvent.click(within(confirm).getByRole("button", { name: "Resend" }));
+    expect(await screen.findByText("Invitation emailed to Rohan Malhotra")).toBeInTheDocument();
+    expect(fetchMock()).toHaveBeenCalledWith(
+      `/api/guests/${rohan.id}/send-invitation`,
+      expect.objectContaining({ method: "POST" }),
+    );
+
+    fail = true;
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Rohan Malhotra" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Resend invitation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    expect(
+      await screen.findByText("Today's email limit has been reached. Please try again tomorrow."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows sending progress and lets you retry failures", async () => {
+    let status = {
+      batchId: "e".repeat(24),
+      type: "GUEST_INVITATION",
+      total: 10,
+      sent: 3,
+      failed: 0,
+      pending: 7,
+      cancelled: 0,
+      done: false,
+      dailyLimitReached: false,
+      createdAt: "2027-02-01T00:00:00.000Z",
+    };
+    fetchMock().mockImplementation((url) => {
+      if (String(url) === "/api/email-batches/latest") return json({ data: status });
+      if (String(url).includes("retry-failed")) return json({ data: { retried: 2 } });
+      if (String(url).startsWith("/api/guests/rsvp-summary")) return json({ data: summary });
+      return json(pageOf([rohan]));
+    });
+    show([rohan]);
+    expect(await screen.findByText("Sending invitations… 3 of 10 sent")).toBeInTheDocument();
+    cleanup();
+    status = { ...status, sent: 8, failed: 2, pending: 0, done: true };
+    show([rohan]);
+    expect(await screen.findByText("8 sent · 2 couldn't be delivered.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry failed" }));
+    expect(await screen.findByText("Retrying the failed emails…")).toBeInTheDocument();
   });
 });

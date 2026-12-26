@@ -15,6 +15,7 @@ export type GuestFilter = {
   eventId?: Types.ObjectId;
   side?: GuestSide;
   invitationSent?: boolean;
+  emailFailed?: boolean;
 };
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -26,6 +27,9 @@ function matchOf(weddingId: Types.ObjectId, filter: GuestFilter): Record<string,
   if (filter.eventId) match.invitedEventIds = filter.eventId;
   if (filter.invitationSent !== undefined) {
     match.invitationSentAt = filter.invitationSent ? { $ne: null } : null;
+  }
+  if (filter.emailFailed !== undefined) {
+    match.emailFailedAt = filter.emailFailed ? { $ne: null } : null;
   }
   if (filter.search) {
     // Literal, case-insensitive match (API_DESIGN §39); never a user regex.

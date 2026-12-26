@@ -30,6 +30,7 @@ export class ResendEmailService implements EmailService {
           subject: message.subject,
           html: message.html,
           text: message.text,
+          ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         },
         message.idempotencyKey ? { idempotencyKey: message.idempotencyKey } : undefined,
       );

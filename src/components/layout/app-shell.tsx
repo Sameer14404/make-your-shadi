@@ -198,7 +198,7 @@ function NavEntry({ item, onNavigate }: { item: NavItem; onNavigate?: () => void
   }
 
   const href = item.href;
-  const active = isActive(href, pathname);
+  const active = !item.shortcut && isActive(href, pathname);
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     if (leaveBlocked(href)) {
       event.preventDefault();

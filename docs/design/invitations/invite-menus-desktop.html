@@ -1,0 +1,444 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akshay &amp; Princi — Guests &amp; RSVP (Invite Menus)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ea8a41b63e323aba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7D5A68',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFE3E7',
+        'on-primary-container': '#2B2224',
+        'secondary': '#6F4E43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9C2C6',
+        'on-secondary-container': '#2B2224',
+        'surface': '#FBF7F5',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F5EEEC',
+        'on-surface': '#2B2224',
+        'on-surface-variant': '#6B5E61',
+        'outline': '#E8DEDA',
+        'outline-strong': '#D1C1BC',
+        'status-done-bg': '#E6EFE8',
+        'status-done-text': '#3D6B4C',
+        'status-progress-bg': '#F3EAE0',
+        'status-progress-text': '#7A5A3E',
+        'status-pending-bg': '#E6EBF2',
+        'status-pending-text': '#4A5F7E',
+        'status-declined-bg': '#EFECEB',
+        'status-declined-text': '#5E5658',
+        'status-error-bg': '#F6ECEF',
+        'status-error-border': '#7D4856',
+        'status-error-text': '#5C2B38',
+        'event-haldi-bg': '#F4EFE6',
+        'event-haldi-text': '#6B5D4A',
+        'event-mehndi-bg': '#E6EFE8',
+        'event-mehndi-text': '#3D6B4C',
+        'event-sangeet-bg': '#EFEAF4',
+        'event-sangeet-text': '#5E4D75',
+        'event-wedding-bg': '#EFE3E7',
+        'event-wedding-text': '#7D5A68',
+        'event-reception-bg': '#E6EBF2',
+        'event-reception-text': '#4A5F7E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar (260px) -->
+    <aside class="w-[260px] shrink-0 min-h-screen bg-surface-card border-r border-outline flex flex-col py-lg px-md">
+      <div class="flex flex-col gap-lg">
+        <div class="px-sm pb-md border-b border-outline">
+          <p class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">Akshay ❤️ Princi</p>
+          <p class="font-body text-label-md text-on-surface-variant mt-xs" data-design-text-token="label-md">14 Feb 2027 · Dehradun</p>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Plan</p>
+            <a href="#events" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Events</span>
+            </a>
+            <a href="#tasks" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Tasks</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">People</p>
+            <a href="#guests" aria-current="page" class="flex items-center gap-sm min-h-[40px] px-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Guests &amp; RSVP</span>
+            </a>
+            <a href="#family" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">diversity_3</span>
+              <span data-design-text-token="label-lg">Family members</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Money</p>
+            <a href="#expenses" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+                <span data-design-text-token="label-lg">Expenses</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#vendors" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+                <span data-design-text-token="label-lg">Vendors</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Share</p>
+            <a href="#invitations" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+                <span data-design-text-token="label-lg">Invitations</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#website" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">language</span>
+                <span data-design-text-token="label-lg">Website</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#photos" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">photo_library</span>
+              <span data-design-text-token="label-lg">Photos</span>
+            </a>
+            <a href="#livestream" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+                <span data-design-text-token="label-lg">Live stream</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Settings</p>
+            <a href="#wedding-details" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-lg">Wedding details</span>
+            </a>
+            <a href="#wedding-members" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-lg">Wedding members</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface-card border-b border-outline px-xl flex items-center justify-end sticky top-0 z-10">
+        <div class="flex items-center -space-x-2">
+          <span class="w-9 h-9 rounded-full bg-primary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-primary-container" data-design-text-token="label-md">AS</span>
+          <span class="w-9 h-9 rounded-full bg-secondary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-secondary-container" data-design-text-token="label-md">PS</span>
+        </div>
+      </header>
+
+      <main class="max-w-[1120px] w-full mx-auto px-xl py-xl flex flex-col gap-lg">
+        <!-- Page Header with Open Send Invitations Menu -->
+        <div class="flex items-end justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Guests &amp; RSVP</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage your guest list, share personal invitation links, and track replies.</p>
+          </div>
+          <div class="flex items-center gap-sm shrink-0">
+            <div class="relative">
+              <button type="button" aria-expanded="true" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded bg-primary-container border border-primary text-on-primary-container font-body text-label-lg">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">mail</span>
+                <span data-design-text-token="label-lg">Send invitations</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_less</span>
+              </button>
+              <!-- Dropdown Menu -->
+              <div role="menu" aria-label="Send invitations options" class="absolute right-0 mt-xs w-[280px] bg-surface-card border border-outline rounded-md shadow-lg py-xs z-30">
+                <button type="button" role="menuitem" class="w-full px-md py-sm text-left hover:bg-surface-subtle flex items-center justify-between gap-sm">
+                  <span class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">outgoing_mail</span>
+                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Email everyone not yet invited</span>
+                  </span>
+                  <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">(38)</span>
+                </button>
+                <button type="button" role="menuitem" class="w-full px-md py-sm text-left hover:bg-surface-subtle flex items-center justify-between gap-sm">
+                  <span class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">notifications_active</span>
+                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Remind pending guests</span>
+                  </span>
+                  <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">(21)</span>
+                </button>
+                <div class="my-xs border-t border-outline"></div>
+                <button type="button" role="menuitem" class="w-full px-md py-sm text-left hover:bg-surface-subtle flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">checklist</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Email selected guests…</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-lg rounded bg-primary text-on-primary font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg">Add guest</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RSVP Summary Cards + Strip -->
+        <section aria-label="RSVP summary" class="flex flex-col gap-sm">
+          <div class="grid grid-cols-4 gap-md items-stretch">
+            <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col justify-between gap-xs h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Total invited</span>
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">group</span>
+              </div>
+              <div class="flex items-baseline gap-sm">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">150</span>
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">64 invites</span>
+              </div>
+            </div>
+            <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col justify-between gap-xs h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Attending</span>
+                <span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-done-bg font-body text-label-sm text-status-done-text" data-design-text-token="label-sm">Confirmed</span>
+              </div>
+              <div class="flex items-baseline gap-sm">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">88</span>
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">59%</span>
+              </div>
+            </div>
+            <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col justify-between gap-xs h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Pending</span>
+                <span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-progress-bg font-body text-label-sm text-status-progress-text" data-design-text-token="label-sm">Awaiting</span>
+              </div>
+              <div class="flex items-baseline gap-sm">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">46</span>
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">31%</span>
+              </div>
+            </div>
+            <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col justify-between gap-xs h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Declined</span>
+                <span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-declined-bg font-body text-label-sm text-status-declined-text" data-design-text-token="label-sm">Unable</span>
+              </div>
+              <div class="flex items-baseline gap-sm">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">16</span>
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">10%</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-card border border-outline rounded-md px-md py-sm flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">mark_email_read</span>
+              <p class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">
+                <span class="text-on-surface">Invitations emailed: 112 of 150</span> · 38 not sent · 6 have no email
+              </p>
+            </div>
+            <button type="button" class="font-body text-label-md text-primary hover:underline shrink-0" data-design-text-token="label-md">Email unsent (38)</button>
+          </div>
+        </section>
+
+        <!-- Guests Table with Row ⋯ Menu Open on Ananya Iyer -->
+        <section class="bg-surface-card border border-outline rounded-md overflow-visible">
+          <div class="overflow-x-visible">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline">
+                <tr>
+                  <th scope="col" class="pl-lg pr-xs py-md w-10">
+                    <input type="checkbox" aria-label="Select all guests on this page" class="w-4 h-4 rounded-sm border-outline-strong text-primary focus:ring-primary">
+                  </th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Guest</span></th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Side</span></th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Party</span></th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Events</span></th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">RSVP</span></th>
+                  <th scope="col" class="px-sm py-md font-body text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Invitation</span></th>
+                  <th scope="col" class="pl-sm pr-lg py-md font-body text-label-md text-on-surface-variant text-right"><span data-design-text-token="label-md">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
+                <tr class="hover:bg-surface">
+                  <td class="pl-lg pr-xs py-md"><input type="checkbox" aria-label="Select Rohan Malhotra" class="w-4 h-4 rounded-sm border-outline-strong text-primary"></td>
+                  <td class="px-sm py-md">
+                    <div class="flex flex-col">
+                      <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Rohan Malhotra</span>
+                      <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">+91 98110 44210 · rohan.m@gmail.com</span>
+                    </div>
+                  </td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface-variant whitespace-nowrap" data-design-text-token="body-md">Groom&#39;s side</td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-md">2 of 2</td>
+                  <td class="px-sm py-md"><div class="flex flex-wrap gap-xs"><span class="px-sm py-0.5 rounded-full bg-event-sangeet-bg text-event-sangeet-text font-body text-label-sm" data-design-text-token="label-sm">Sangeet</span><span class="px-sm py-0.5 rounded-full bg-event-wedding-bg text-event-wedding-text font-body text-label-sm" data-design-text-token="label-sm">Wedding</span></div></td>
+                  <td class="px-sm py-md"><span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-done-bg text-status-done-text font-body text-label-sm" data-design-text-token="label-sm">Attending</span></td>
+                  <td class="px-sm py-md"><div class="inline-flex items-center gap-xs whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-status-done-text" aria-hidden="true">mark_email_read</span><span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Emailed 2 Feb</span></div></td>
+                  <td class="pl-sm pr-lg py-md text-right">
+                    <div class="inline-flex items-center justify-end gap-xs">
+                      <button type="button" aria-label="Copy link" class="w-9 h-9 rounded bg-surface border border-outline inline-flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                      <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm rounded bg-primary-container font-body text-label-md text-on-primary-container"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span><span data-design-text-token="label-md">WhatsApp</span></button>
+                      <button type="button" aria-label="More actions" class="w-9 h-9 rounded hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Ananya Iyer with ⋯ Menu Open -->
+                <tr class="bg-surface">
+                  <td class="pl-lg pr-xs py-md"><input type="checkbox" aria-label="Select Ananya Iyer" class="w-4 h-4 rounded-sm border-outline-strong text-primary"></td>
+                  <td class="px-sm py-md">
+                    <div class="flex flex-col">
+                      <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Ananya Iyer</span>
+                      <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">+91 98201 77345 · ananya.iyer@yahoo.in</span>
+                    </div>
+                  </td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface-variant whitespace-nowrap" data-design-text-token="body-md">Bride&#39;s side</td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-md">1 of 3</td>
+                  <td class="px-sm py-md"><div class="flex flex-wrap gap-xs"><span class="px-sm py-0.5 rounded-full bg-event-haldi-bg text-event-haldi-text font-body text-label-sm" data-design-text-token="label-sm">Haldi</span><span class="px-sm py-0.5 rounded-full bg-event-mehndi-bg text-event-mehndi-text font-body text-label-sm" data-design-text-token="label-sm">Mehndi</span></div></td>
+                  <td class="px-sm py-md"><span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-progress-bg text-status-progress-text font-body text-label-sm" data-design-text-token="label-sm">Pending</span></td>
+                  <td class="px-sm py-md">
+                    <div class="flex flex-col">
+                      <span class="inline-flex items-center gap-xs whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-status-done-text" aria-hidden="true">mark_email_read</span><span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Emailed 2 Feb</span></span>
+                      <span class="font-body text-label-sm text-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Reminded 9 Feb · 1×</span>
+                    </div>
+                  </td>
+                  <td class="pl-sm pr-lg py-md text-right">
+                    <div class="inline-flex items-center justify-end gap-xs relative">
+                      <button type="button" aria-label="Copy link" class="w-9 h-9 rounded bg-surface border border-outline inline-flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                      <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm rounded bg-primary-container font-body text-label-md text-on-primary-container"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span><span data-design-text-token="label-md">WhatsApp</span></button>
+                      <button type="button" aria-expanded="true" aria-label="More actions for Ananya Iyer" class="w-9 h-9 rounded bg-primary-container inline-flex items-center justify-center text-on-primary-container"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button>
+                      <!-- Row Action Menu -->
+                      <div role="menu" aria-label="Actions for Ananya Iyer" class="absolute right-0 top-full mt-xs w-[220px] bg-surface-card border border-outline rounded-md shadow-lg py-xs text-left z-30">
+                        <button type="button" role="menuitem" class="w-full px-md py-sm hover:bg-surface-subtle flex items-center gap-sm font-body text-body-md text-on-surface">
+                          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">forward_to_inbox</span>
+                          <span data-design-text-token="body-md">Resend invitation</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full px-md py-sm hover:bg-surface-subtle flex items-center gap-sm font-body text-body-md text-on-surface">
+                          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">notifications_active</span>
+                          <span data-design-text-token="body-md">Send RSVP reminder</span>
+                        </button>
+                        <div class="my-xs border-t border-outline"></div>
+                        <button type="button" role="menuitem" class="w-full px-md py-sm hover:bg-surface-subtle flex items-center gap-sm font-body text-body-md text-on-surface">
+                          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">edit</span>
+                          <span data-design-text-token="body-md">Edit guest</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full px-md py-sm hover:bg-status-error-bg flex items-center gap-sm font-body text-body-md text-status-error-text">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                          <span data-design-text-token="body-md">Delete guest</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-surface">
+                  <td class="pl-lg pr-xs py-md"><input type="checkbox" aria-label="Select Vikram Rao" class="w-4 h-4 rounded-sm border-outline-strong text-primary"></td>
+                  <td class="px-sm py-md">
+                    <div class="flex flex-col">
+                      <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Vikram Rao</span>
+                      <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">+91 99104 33821 · vikram.rao@gmail.com</span>
+                    </div>
+                  </td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface-variant whitespace-nowrap" data-design-text-token="body-md">Groom&#39;s side</td>
+                  <td class="px-sm py-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-md">0 of 4</td>
+                  <td class="px-sm py-md"><div class="flex flex-wrap gap-xs"><span class="px-sm py-0.5 rounded-full bg-event-sangeet-bg text-event-sangeet-text font-body text-label-sm" data-design-text-token="label-sm">Sangeet</span><span class="px-sm py-0.5 rounded-full bg-event-wedding-bg text-event-wedding-text font-body text-label-sm" data-design-text-token="label-sm">Wedding</span></div></td>
+                  <td class="px-sm py-md"><span class="inline-flex items-center px-sm py-0.5 rounded-full bg-status-progress-bg text-status-progress-text font-body text-label-sm" data-design-text-token="label-sm">Pending</span></td>
+                  <td class="px-sm py-md"><span class="font-body text-label-md text-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Not sent</span></td>
+                  <td class="pl-sm pr-lg py-md text-right">
+                    <div class="inline-flex items-center justify-end gap-xs">
+                      <button type="button" aria-label="Copy link" class="w-9 h-9 rounded bg-surface border border-outline inline-flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                      <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm rounded bg-primary-container font-body text-label-md text-on-primary-container"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span><span data-design-text-token="label-md">WhatsApp</span></button>
+                      <button type="button" aria-label="More actions" class="w-9 h-9 rounded hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

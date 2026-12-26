@@ -19,6 +19,8 @@ export type NavItem = {
   href?: string;
   /** Roadmap step that delivers it. */
   step: number;
+  /** A shortcut into another item's page: never shown as the current page. */
+  shortcut?: boolean;
 };
 
 export type NavGroup = { label?: string; items: readonly NavItem[] };
@@ -48,7 +50,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Share",
     items: [
-      { label: "Invitations", icon: "mail", step: 6 },
+      // Emailing lives on the Guests page (DECISIONS #38).
+      { label: "Invitations", icon: "mail", href: GUESTS_HREF, step: 7, shortcut: true },
       { label: "Website", icon: "globe", step: 9 },
       { label: "Photos", icon: "image", href: PHOTOS_HREF, step: 10 },
       { label: "Live stream", icon: "video", step: 9 },

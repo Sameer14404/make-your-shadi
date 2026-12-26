@@ -8,9 +8,9 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 - **Last completed step:** 6, guests and RSVP (2026-12-26)
 - **Last completed step:** 10, photo gallery, guest uploads and QR codes (2026-12-26)
-- **Next step:** to be chosen: 7 email invitations & reminders, or 2b forgot password
+- **Next step:** 2b forgot and reset password (Resend is set up), then 8 expenses and vendors
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 537 tests and the production build all pass.
+- **Checks:** lint, typecheck, 582 tests and the production build all pass.
 
 ## How we work
 
@@ -43,10 +43,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)       |
 | 5b  | Tasks (from a Stitch design)                                    | ✅ Done (2026-12-26)       |
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | ✅ Done (2026-12-26)       |
-| 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started                |
+| 7   | Email jobs: single and bulk invitations, reminders, cron worker | ✅ Done (2026-12-26)       |
 | 8   | Expenses, vendors and vendor discovery                          | Not started                |
 | 9   | Wedding website, livestream and cover images                    | Not started                |
-| 10  | Gallery, guest uploads and QR code                              | Not started                |
+| 10  | Gallery, guest uploads and QR code                              | ✅ Done (2026-12-26)       |
 | 11  | Production readiness                                            | Not started                |
 
 ## Step 1: Scaffold (done)
@@ -155,6 +155,17 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 7: Email invitations and RSVP reminders (done)
+
+Built from the Stitch "Guests — …" and "Email — …" screens (`docs/design/invitations/`), following DECISIONS #38.
+
+- **Single sends:** "Email invitation" / "Resend invitation" and "Send RSVP reminder" in each guest's ⋯ menu send at once, with the sender as Reply-To.
+- **Bulk sends:** the "Send invitations" menu, the "Email unsent" shortcut and the selection bar queue one email job per guest; the first batch starts straight away.
+- **Worker:** `/api/internal/jobs/email` sends up to 50 per run, stops at 90 a day (Resend free plan), retries 3 times 10 minutes apart and re-claims stuck jobs. GitHub Actions calls it every 10 minutes (`.github/workflows/email-jobs.yml`); Vercel Cron once a day (`vercel.json`).
+- **Page:** email status per guest, the "Invitations emailed" strip, progress / sent / partly-failed banners with "Retry failed" and "View guests", a sandboxed email preview, and mobile select mode with a bottom bar. The sidebar "Invitations" item links to the Guests page.
+- **Checked in Chrome** against Atlas with real Resend sends to `delivered@resend.dev` (Resend's test inbox): bulk invitation, single resend and bulk reminder. The test guest was deleted afterwards.
+- **Setup still needed for production:** `CRON_SECRET` on Vercel and as a GitHub Actions secret, and the `APP_URL` GitHub Actions variable (the production address).
+
 ## Step 6: Guests, invitation page and RSVP (done)
 
 Built from the 28 Stitch screens (`docs/design/guests/`), adjusted as agreed (DECISIONS #34–35).
@@ -235,6 +246,7 @@ Verified:
 | 2026-12-25 | `868f1c1` | Steps 4a + 4b: member invitations, removing members and changing roles, tested and checked against Atlas.         |
 | 2026-12-26 | `5873a4d` | Step 3c: wedding dashboard (sample data clearly labelled) and app navigation, checked against Atlas.              |
 | 2026-12-26 | (step 5a) | Step 5a: wedding events from the Stitch design, reviewed (two fixes), tested and checked in Chrome against Atlas. |
+| 2026-12-26 | (step 7)  | Step 7: email invitations and reminders from the Stitch design, tested and sent for real to Resend's test inbox.  |
 
 ## Open questions
 
