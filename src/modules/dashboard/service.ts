@@ -3,18 +3,21 @@ import "server-only";
 import { Types } from "mongoose";
 
 import type { PublicUser } from "@/modules/auth/schemas";
+import { listWeddingEvents } from "@/modules/events/repository";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
 import type { WeddingDocument } from "@/modules/weddings/model";
 import { defaultWeddingTitle } from "@/modules/weddings/schemas";
 import { NO_WEDDING_MESSAGE, getCurrentWedding } from "@/modules/weddings/service";
-import { daysBetween, todayInTimeZone } from "@/lib/dates";
+import { daysBetween, todayInTimeZone, utcToZoned } from "@/lib/dates";
 import { AppError } from "@/server/http/app-error";
 
 import { sampleDashboard } from "./sample";
-import type { DashboardView } from "./schemas";
+import type { DashboardEvent, DashboardView } from "./schemas";
 
 /** Members shown as avatars on the dashboard. */
 export const MEMBER_PREVIEW = 4;
+/** Events shown in "Ceremonies & events". */
+export const EVENT_PREVIEW = 4;
 
 /**
  * Everything the dashboard shows, for the signed-in user's own wedding
@@ -26,9 +29,34 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
   const { wedding, role } = current;
 
   const today = todayInTimeZone(wedding.timeZone, now);
-  const members = (await listMembersWithUsers(new Types.ObjectId(wedding._id))).filter(
-    (m) => m.user !== null,
-  );
+  const weddingId = new Types.ObjectId(wedding._id);
+  const [allMembers, events] = await Promise.all([
+    listMembersWithUsers(weddingId),
+    listWeddingEvents(weddingId),
+  ]);
+  const members = allMembers.filter((m) => m.user !== null);
+  const sample = sampleDashboard({
+    weddingDate: wedding.weddingDate,
+    today,
+    brideName: wedding.brideName,
+    groomName: wedding.groomName,
+  });
+  // Once the couple adds an event, the events card shows theirs (DECISIONS #31).
+  const realEvents = events.length > 0;
+  const upcomingEvents: DashboardEvent[] = events
+    .filter((event) => (event.endsAt ?? event.startsAt) >= now)
+    .slice(0, EVENT_PREVIEW)
+    .map((event) => {
+      const local = utcToZoned(event.startsAt, wedding.timeZone);
+      return {
+        id: event._id.toString(),
+        name: event.name,
+        date: local.date,
+        time: local.time,
+        venue: event.venueName ?? null,
+        guestCount: null,
+      };
+    });
 
   return {
     role,
@@ -52,13 +80,15 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
         role: m.role,
       })),
     },
-    ...sampleDashboard({
-      weddingDate: wedding.weddingDate,
-      today,
-      brideName: wedding.brideName,
-      groomName: wedding.groomName,
-    }),
-    sample: { summary: true, upcomingEvents: true, upcomingTasks: true, upcomingPayments: true },
+    ...sample,
+    summary: { ...sample.summary, events: realEvents ? events.length : sample.summary.events },
+    upcomingEvents: realEvents ? upcomingEvents : sample.upcomingEvents,
+    sample: {
+      summary: true,
+      upcomingEvents: !realEvents,
+      upcomingTasks: true,
+      upcomingPayments: true,
+    },
   };
 }
 

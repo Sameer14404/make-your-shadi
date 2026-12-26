@@ -58,6 +58,14 @@ const MATERIAL = {
   linkOff: "link_off",
   video: "videocam",
   receipt: "receipt_long",
+  pin: "location_on",
+  dress: "checkroom",
+  florist: "local_florist",
+  more: "more_horiz",
+  edit: "edit",
+  archive: "archive",
+  external: "open_in_new",
+  search: "search",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

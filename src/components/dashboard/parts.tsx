@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/icons";
@@ -94,6 +95,18 @@ export function StatCard({
 }
 
 /** A link to a section that isn't built yet: shown, not clickable. */
+export function CardLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline"
+    >
+      {children}
+      <Icon name="arrowRight" size={16} />
+    </Link>
+  );
+}
+
 export function SoonLink({ children }: { children: ReactNode }) {
   return (
     <span aria-disabled="true" className="text-sm text-fg-secondary">

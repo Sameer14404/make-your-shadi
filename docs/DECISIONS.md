@@ -261,6 +261,23 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Unsaved changes:** a page can block menu navigation (`useLeaveGuard`); Wedding details uses it, so leaving through the menu asks "Discard unsaved changes?" like its back link.
 - The dashboard renders per request (countdown); a failure shows "We couldn't load your dashboard" with "Try again" (Next 16 `retry`).
 
+## Recorded at step 5a (wedding events)
+
+### 31. Wedding events
+
+- **Design:** the 26 Stitch "Events — …" screens (in `docs/design/events/`). Their look is followed; departures below were chosen by the user.
+- **Theme & decor (new field):** events get an optional `theme` (text, up to 200 characters), not in the PRD or DATABASE_DESIGN. The form offers four shortcuts from the design (Haldi & Marigold, Sage & Botanical, Lavender Night, Mauve & Roses) and free text. Shown on cards and the event page. Create and PATCH accept it like the other optional text fields.
+- **Event types:** the PRD's full list (Roka, Engagement, Mehendi, Haldi, Sangeet, Cocktail, Wedding, Reception, Custom), not the design's six. "Mehendi" uses the PRD spelling. Picking a type fills in the name until the person types their own.
+- **Search:** the page's search box filters the loaded events in the browser (name, type, venue, address, dress code, theme). No search API.
+- **Scope:** roadmap step 5 is split: **5a events** (this), **5b tasks** next with its own design.
+- **Who:** Admins and Managers can add, edit and archive events (API_DESIGN §30). Another wedding's event is a 404.
+- **Times:** the form takes a date and start/end time in the wedding's time zone and sends UTC instants with an offset. The end must be after the start on the same day in the form. The API accepts any later end (an event past midnight shows "7:00 PM – 1:00 AM (14 Feb)"). Opening such an event in the form leaves End time blank; saving without touching it keeps the stored end, and moving the date or start time moves that end by the same amount (the event keeps its length).
+- **Delete = archive:** `DELETE /api/events/:id` sets `archivedAt` and returns the event (`200 { data }`, the DELETE shape for this feature). Archiving again changes nothing. Archived events are read-only (`409 EVENT_ARCHIVED`) and there is no restore. The page lists them under "Show archived", marked "Archived · Read-only".
+- **Concurrent edits:** PATCH updates only if the event's version (`__v`) is unchanged since it was read; otherwise `409 CONFLICT` "Someone else changed this event", and the form asks the person to reopen it.
+- **Warnings (PRD §14), not errors:** a date after the wedding date, and no venue. The "deleted after guests were invited" warning comes with guests (step 6).
+- **Event page** (`/events/:id`): date and time, venue with an "Open in Google Maps" search link, dress code, theme, description; "Tasks for this event" and "Guests invited" say "Coming soon". Cover images stay deferred (API_DESIGN §30).
+- **Dashboard:** once a wedding has an active event, "Ceremonies & events" shows its next four (by start; those already over are left out) linking to each event, `summary.events` is the real count of active events, and `sample.upcomingEvents` is false. With no events, the sample cards stay. Guest counts appear only on samples until step 6.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

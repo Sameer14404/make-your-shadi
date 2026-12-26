@@ -14,8 +14,9 @@ export type DashboardEvent = {
   /** Local date and time in the wedding's time zone. */
   date: string;
   time: string;
-  venue: string;
-  guestCount: number;
+  venue: string | null;
+  /** Sample only until guests are built (step 6). */
+  guestCount: number | null;
 };
 
 export type DashboardTask = {

@@ -46,6 +46,7 @@ describe("AppShell", () => {
     const links = within(menu).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/dashboard",
+      "/events",
       "/settings/wedding",
       "/settings/members",
     ]);

@@ -36,6 +36,8 @@
   --status-done-bg: #e6efe8;
   --status-done-fg: #3d6b4c;
   --status-progress-bg: #f3eae0;
+  /* Event card tint (Sangeet), DECISIONS #31 */
+  --event-lavender: #ece7f3;
   --status-progress-fg: #7a5a3e;
   --status-pending-bg: #e6ebf2;
   --status-pending-fg: #4a5f7e;
@@ -69,6 +71,7 @@
     --status-done-bg: #1f3326;
     --status-done-fg: #a7d3b4;
     --status-progress-bg: #362b22;
+    --event-lavender: #2c2736;
     --status-progress-fg: #dcc3a8;
     --status-pending-bg: #222c3b;
     --status-pending-fg: #afc2de;
@@ -102,6 +105,7 @@
   --status-done-bg: #1f3326;
   --status-done-fg: #a7d3b4;
   --status-progress-bg: #362b22;
+  --event-lavender: #2c2736;
   --status-progress-fg: #dcc3a8;
   --status-pending-bg: #222c3b;
   --status-pending-fg: #afc2de;
@@ -127,6 +131,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-pressed: var(--primary-pressed);
   --color-primary-tint: var(--primary-tint);
+  --color-lavender: var(--event-lavender);
   --color-on-primary: var(--on-primary);
 
   --color-blush: var(--blush);

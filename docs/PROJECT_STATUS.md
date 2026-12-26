@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 3c, wedding dashboard and navigation (2026-12-26)
-- **Next step:** to be chosen: 5 events and tasks (makes the first dashboard cards real) or 2b forgot password
+- **Last completed step:** 5a, wedding events (2026-12-26)
+- **Next step:** 5b tasks (needs a Stitch design), or 2b forgot password
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 437 tests and the production build all pass.
+- **Checks:** lint, typecheck, 470 tests and the production build all pass.
 
 ## How we work
 
@@ -39,7 +39,8 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 3c  | Wedding dashboard (from a Stitch design)                        | ✅ Done (2026-12-26)       |
 | 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)       |
 | 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
-| 5   | Events and tasks                                                | Not started                |
+| 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)       |
+| 5b  | Tasks                                                           | Not started                |
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started                |
 | 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started                |
 | 8   | Expenses, vendors and vendor discovery                          | Not started                |
@@ -153,6 +154,17 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 5a: Wedding events (done)
+
+Built from the 26 Stitch "Events" screens (`docs/design/events/`), adjusted as agreed (DECISIONS #31).
+
+- **Events page** (`/events`, now in the menu): events grouped by day in the wedding's time zone, "Wedding day" badge, cards tinted per ceremony with time, venue, dress code and theme; search; "Show archived"; empty state with ceremony shortcuts; loading skeleton and error screen.
+- **Add / edit panel:** side panel on desktop, full screen on phones. Type chips (PRD list), name, date, start/end time, venue, address, dress code, theme & decor (with shortcuts), description. Inline errors, the two PRD warnings, saving state, offline and server banners, "someone else changed this event", and a discard dialog for unsaved changes.
+- **Archive** from the card menu or the event page, after a confirm dialog. **Event page** `/events/:id` with Edit and Archive; unknown or other-wedding events show "We couldn't find that event".
+- **API:** `GET/POST /api/events`, `GET/PATCH/DELETE /api/events/:eventId` (API_DESIGN §29–33), module `src/modules/events`. Time-zone helpers in `src/lib/dates.ts`.
+- **Dashboard:** "Ceremonies & events" and the event count use real events once there is one; "All events" links to the page.
+- **Verified:** lint, typecheck, 470 tests and the build pass. A code review of the step fixed two bugs: moving an event that ends after midnight now keeps its length, and an event that no longer exists is removed from the list. Tests cover validation, end after start (also after merging a PATCH), clearing fields, archive-only delete and read-only archived events, stale-version edits refused, Managers allowed, other weddings' events 404 for read/edit/archive and never listed (also on the dashboard), client-sent wedding ids rejected, 401/403/400/404 cases, time-zone conversion (also daylight saving), the form, search, grouping, discard and archive flows. Checked in Chrome against Atlas: empty state, adding through the form, grouping, archive and Show archived, event page, dashboard card, no console errors.
+
 ## Step 3c: Wedding dashboard and navigation (done)
 
 Built from the Stitch "Ashu & Priya — Home" screen (`docs/design/dashboard/`), adjusted as agreed (DECISIONS #30).
@@ -199,6 +211,7 @@ Verified:
 | 2026-12-25 | `0910ab4` | Step 3b wedding details built from Stitch, tested and checked in Chrome.                                          |
 | 2026-12-25 | `868f1c1` | Steps 4a + 4b: member invitations, removing members and changing roles, tested and checked against Atlas.         |
 | 2026-12-26 | `5873a4d` | Step 3c: wedding dashboard (sample data clearly labelled) and app navigation, checked against Atlas.              |
+| 2026-12-26 | (step 5a) | Step 5a: wedding events from the Stitch design, reviewed (two fixes), tested and checked in Chrome against Atlas. |
 
 ## Open questions
 
@@ -231,6 +244,6 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: to be chosen
+## Next step: 5b tasks
 
-Options: 5 events and tasks (replaces the dashboard's first sample cards with real data), 2b forgot/reset password (Resend is ready), or the remaining auth review findings before more users arrive.
+Tasks (PRD 9.6) can link to events now. Needs a Stitch design first. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.

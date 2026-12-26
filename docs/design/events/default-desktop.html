@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akshay &amp; Princi — Events</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ea8a41b63e323aba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7D5A68',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFE3E7',
+        'on-primary-container': '#2B2224',
+        'secondary': '#6F4E43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9C2C6',
+        'on-secondary-container': '#2B2224',
+        'surface': '#FBF7F5',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F5EEEC',
+        'on-surface': '#2B2224',
+        'on-surface-variant': '#6B5E61',
+        'outline': '#E8DEDA',
+        'outline-strong': '#D1C1BC',
+        'status-done-bg': '#E6EFE8',
+        'status-done-text': '#3D6B4C',
+        'status-progress-bg': '#F3EAE0',
+        'status-progress-text': '#7A5A3E',
+        'status-pending-bg': '#E6EBF2',
+        'status-pending-text': '#4A5F7E',
+        'status-declined-bg': '#EFECEB',
+        'status-declined-text': '#5E5658',
+        'status-error-bg': '#F6ECEF',
+        'status-error-border': '#7D4856',
+        'status-error-text': '#5C2B38',
+        'event-haldi-bg': '#F4EFE6',
+        'event-haldi-text': '#6B5D4A',
+        'event-mehndi-bg': '#E6EFE8',
+        'event-mehndi-text': '#3D6B4C',
+        'event-sangeet-bg': '#EFEAF4',
+        'event-sangeet-text': '#5E4D75',
+        'event-wedding-bg': '#EFE3E7',
+        'event-wedding-text': '#7D5A68',
+        'event-reception-bg': '#E6EBF2',
+        'event-reception-text': '#4A5F7E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 min-h-screen bg-surface-card border-r border-outline flex flex-col justify-between py-lg px-md">
+      <div class="flex flex-col gap-lg">
+        <div class="px-sm pb-md border-b border-outline">
+          <p class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Akshay &amp; Princi</p>
+          <p class="font-body text-label-md text-on-surface-variant mt-xs" data-design-text-token="label-md">14 Feb 2027 · Dehradun</p>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <a href="#home" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">home</span>
+              <span data-design-text-token="label-lg">Home</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Plan</p>
+            <a href="#events" aria-current="page" class="flex items-center gap-sm min-h-[40px] px-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Events</span>
+            </a>
+            <a href="#tasks" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Tasks</span>
+            </a>
+            <a href="#shopping" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">shopping_bag</span>
+              <span data-design-text-token="label-lg">Shopping</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">People</p>
+            <a href="#guests" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Guests &amp; RSVP</span>
+            </a>
+            <a href="#family" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">diversity_3</span>
+              <span data-design-text-token="label-lg">Family members</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Money</p>
+            <a href="#budget" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">account_balance_wallet</span>
+              <span data-design-text-token="label-lg">Budget</span>
+            </a>
+            <a href="#vendors" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg">Vendors</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Share</p>
+            <a href="#invitation" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">mail</span>
+              <span data-design-text-token="label-lg">Invitation</span>
+            </a>
+            <a href="#website" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">language</span>
+              <span data-design-text-token="label-lg">Website</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="h-16 bg-surface-card border-b border-outline px-xl flex items-center justify-between gap-lg sticky top-0 z-10">
+        <div class="w-full max-w-md">
+          <form role="search" class="relative flex items-center w-full">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-md pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search events" placeholder="Search events, venues, dress codes..." class="w-full min-h-[40px] pl-11 pr-md py-xs rounded bg-surface border border-outline font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+          </form>
+        </div>
+
+        <div class="flex items-center gap-lg shrink-0">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs min-h-[40px] px-md py-xs rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add event</span>
+          </button>
+
+          <div class="flex items-center -space-x-2">
+            <span class="w-9 h-9 rounded-full bg-primary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-primary-container" data-design-text-token="label-md">AS</span>
+            <span class="w-9 h-9 rounded-full bg-secondary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-secondary-container" data-design-text-token="label-md">PS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="max-w-[1200px] w-full mx-auto px-xl py-xl flex flex-col gap-xl">
+
+        <!-- Page Title & Show Archived Switch -->
+        <div class="flex items-end justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Events</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Your wedding timeline across ceremonies and celebrations. Times shown in IST (UTC+5:30).
+            </p>
+          </div>
+
+          <label class="inline-flex items-center gap-sm cursor-pointer select-none shrink-0 min-h-[40px]">
+            <span class="font-body text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Show archived</span>
+            <span class="relative inline-flex items-center w-11 h-6 rounded-full bg-surface-subtle border border-outline transition-colors">
+              <input type="checkbox" class="sr-only" aria-label="Show archived events">
+              <span class="w-4 h-4 rounded-full bg-on-surface-variant translate-x-1 transition-transform"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Day 1: Friday, 12 Feb 2027 -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Friday, 12 Feb 2027</h2>
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">· 2 events</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-lg items-stretch">
+            <!-- Haldi Card -->
+            <article class="col-span-6 h-full bg-event-haldi-bg border border-outline rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="inline-flex items-center self-start px-sm py-1 rounded-full bg-surface-card border border-outline font-body text-label-md text-event-haldi-text" data-design-text-token="label-md">Haldi</span>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Haldi Ceremony</h3>
+                </div>
+                <button type="button" aria-label="Event options for Haldi Ceremony" class="w-10 h-10 rounded-full hover:bg-surface-card inline-flex items-center justify-center text-on-surface-variant transition-colors">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">10:00 AM – 1:00 PM IST</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Lawn Courtyard, Seyfert Sarovar Premiere</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Dress code: Mustard &amp; Ivory</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">local_florist</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Theme: Marigold garlands &amp; yellow drapes</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Mehndi Card -->
+            <article class="col-span-6 h-full bg-event-mehndi-bg border border-outline rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="inline-flex items-center self-start px-sm py-1 rounded-full bg-surface-card border border-outline font-body text-label-md text-event-mehndi-text" data-design-text-token="label-md">Mehndi</span>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Mehndi &amp; Chooda</h3>
+                </div>
+                <button type="button" aria-label="Event options for Mehndi and Chooda" class="w-10 h-10 rounded-full hover:bg-surface-card inline-flex items-center justify-center text-on-surface-variant transition-colors">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">3:30 PM – 6:30 PM IST</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Poolside Terrace, Seyfert Sarovar Premiere</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Dress code: Emerald &amp; Sage</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">local_florist</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Theme: Sage botanical &amp; jasmine</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Day 2: Saturday, 13 Feb 2027 -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Saturday, 13 Feb 2027</h2>
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">· 1 event</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-lg items-stretch">
+            <!-- Sangeet Card with open ⋯ menu -->
+            <article class="col-span-6 h-full bg-event-sangeet-bg border border-outline rounded-md p-lg flex flex-col justify-between gap-md relative">
+              <div class="flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="inline-flex items-center self-start px-sm py-1 rounded-full bg-surface-card border border-outline font-body text-label-md text-event-sangeet-text" data-design-text-token="label-md">Sangeet</span>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sangeet Night</h3>
+                </div>
+                <div class="relative">
+                  <button type="button" aria-expanded="true" aria-label="Event options for Sangeet Night" class="w-10 h-10 rounded-full bg-surface-card border border-outline inline-flex items-center justify-center text-on-surface">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div role="menu" class="absolute right-0 mt-xs w-40 bg-surface-card border border-outline rounded-md py-xs z-20 flex flex-col">
+                    <button type="button" role="menuitem" class="w-full px-md py-sm text-left font-body text-body-md text-on-surface hover:bg-surface-subtle flex items-center gap-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">edit</span>
+                      <span data-design-text-token="body-md">Edit</span>
+                    </button>
+                    <button type="button" role="menuitem" class="w-full px-md py-sm text-left font-body text-body-md text-status-error-text hover:bg-status-error-bg flex items-center gap-sm">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_outline</span>
+                      <span data-design-text-token="body-md">Delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">7:00 PM – 11:30 PM IST</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Grand Ballroom, Seyfert Sarovar Premiere</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Dress code: Festive Glam</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Day 3: Sunday, 14 Feb 2027 (Wedding day badge) -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sunday, 14 Feb 2027</h2>
+            <span class="inline-flex items-center px-sm py-1 rounded-full bg-primary-container text-primary font-body text-label-md" data-design-text-token="label-md">Wedding day</span>
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">· 1 event</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-lg items-stretch">
+            <!-- Wedding Card -->
+            <article class="col-span-6 h-full bg-event-wedding-bg border border-outline rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="inline-flex items-center self-start px-sm py-1 rounded-full bg-surface-card border border-outline font-body text-label-md text-event-wedding-text" data-design-text-token="label-md">Wedding</span>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Wedding Ceremony &amp; Pheras</h3>
+                </div>
+                <button type="button" aria-label="Event options for Wedding Ceremony" class="w-10 h-10 rounded-full hover:bg-surface-card inline-flex items-center justify-center text-on-surface-variant transition-colors">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">4:30 PM – 9:30 PM IST</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Royal Mandap Garden, Rajpur Road</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Dress code: Traditional Indian</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Day 4: Monday, 15 Feb 2027 -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Monday, 15 Feb 2027</h2>
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">· 1 event</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-lg items-stretch">
+            <article class="col-span-6 h-full bg-event-reception-bg border border-outline rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="inline-flex items-center self-start px-sm py-1 rounded-full bg-surface-card border border-outline font-body text-label-md text-event-reception-text" data-design-text-token="label-md">Reception</span>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Evening Reception Dinner</h3>
+                </div>
+                <button type="button" aria-label="Event options for Evening Reception Dinner" class="w-10 h-10 rounded-full hover:bg-surface-card inline-flex items-center justify-center text-on-surface-variant transition-colors">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">7:30 PM – 11:00 PM IST</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">The Heritage Pavilion, Dehradun</span>
+                </div>
+                <div class="flex items-center gap-sm text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Dress code: Formal &amp; Sarees</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

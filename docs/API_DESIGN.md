@@ -1100,7 +1100,8 @@ to
       "endsAt": "...",
       "venueName": "Royal Garden",
       "address": "...",
-      "dressCode": "Green / Traditional"
+      "dressCode": "Green / Traditional",
+      "theme": "Haldi & Marigold"
     }
   ]
 }
@@ -1138,7 +1139,8 @@ present, the end must be strictly after the start. Cover uploads are deferred.
   "venueName": "Royal Garden",
   "address": "Dehradun",
   "description": "...",
-  "dressCode": "Green / Traditional"
+  "dressCode": "Green / Traditional",
+  "theme": "Haldi & Marigold"
 }
 ```
 

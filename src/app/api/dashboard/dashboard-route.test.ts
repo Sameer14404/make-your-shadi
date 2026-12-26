@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
 
 import { getDashboard } from "@/modules/dashboard/service";
+import { EventModel } from "@/modules/events/model";
 import { MembershipModel } from "@/modules/memberships/model";
 import { WeddingModel } from "@/modules/weddings/model";
 
@@ -144,5 +145,52 @@ describe("GET /api/dashboard", () => {
       {},
     );
     expect((await response.json()).data.wedding.brideName).toBe("Princi");
+  });
+
+  it("shows the wedding's own upcoming events once it has any", async () => {
+    const { cookie, weddingId } = await coupleWithWedding();
+    await WeddingModel.updateOne({ _id: weddingId }, { $set: { timeZone: "Asia/Kolkata" } });
+    const other = await coupleWithWedding("Riya");
+    await EventModel.create([
+      { weddingId, name: "Reception", startsAt: new Date("2099-02-15T13:30:00Z") },
+      {
+        weddingId,
+        name: "Mehendi",
+        startsAt: new Date("2099-02-12T05:30:00Z"),
+        venueName: "Courtyard",
+      },
+      { weddingId, name: "Roka", startsAt: new Date("2020-01-01T06:00:00Z") },
+      {
+        weddingId,
+        name: "Cancelled cocktail",
+        startsAt: new Date("2099-02-13T14:00:00Z"),
+        archivedAt: new Date(),
+      },
+      {
+        weddingId: other.weddingId,
+        name: "Their haldi",
+        startsAt: new Date("2099-02-11T05:00:00Z"),
+      },
+    ]);
+
+    const { data } = await (await dashboard(cookie)).json();
+    expect(data.sample.upcomingEvents).toBe(false);
+    expect(data.summary.events).toBe(3); // past counts, archived doesn't
+    expect(data.upcomingEvents).toEqual([
+      expect.objectContaining({
+        name: "Mehendi",
+        date: "2099-02-12",
+        time: "11:00",
+        venue: "Courtyard",
+        guestCount: null,
+      }),
+      expect.objectContaining({ name: "Reception", venue: null }),
+    ]);
+
+    // The other wedding still has only its own event.
+    const theirs = await (await dashboard(other.cookie)).json();
+    expect(theirs.data.upcomingEvents.map((e: { name: string }) => e.name)).toEqual([
+      "Their haldi",
+    ]);
   });
 });

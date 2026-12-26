@@ -1,13 +1,13 @@
 import Link from "next/link";
 
-import { WEDDING_DETAILS_HREF } from "@/components/auth/auth-routes";
+import { EVENTS_HREF, WEDDING_DETAILS_HREF } from "@/components/auth/auth-routes";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { formatInrFromPaise } from "@/lib/format/inr";
 import type { DashboardView } from "@/modules/dashboard/schemas";
 
 import { clockTime, countdownText, longDate, percent, shortDate } from "./format";
-import { ComingSoonNote, DashCard, SoonLink, StatCard } from "./parts";
+import { CardLink, ComingSoonNote, DashCard, StatCard } from "./parts";
 import { TasksCard } from "./tasks-card";
 
 /** Soft tints for ceremony cards, in order (Stitch "Home"). */
@@ -58,7 +58,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-subtle p-4 text-sm text-fg-secondary">
           <Icon name="info" size={20} className="shrink-0 text-primary" />
           <span>
-            Events, tasks, guests, expenses and vendors are coming soon. Cards marked{" "}
+            Tasks, guests, expenses and vendors are coming soon. Cards marked{" "}
             <span className="font-medium text-primary">Sample</span> show how your plan will look;
             they aren&apos;t your data.
           </span>
@@ -96,31 +96,57 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
           title="Ceremonies & events"
           icon="calendar"
           sample={data.sample.upcomingEvents}
-          action={<SoonLink>All events</SoonLink>}
+          action={<CardLink href={EVENTS_HREF}>All events</CardLink>}
         >
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {data.upcomingEvents.map((event, index) => (
-              <li
-                key={event.id}
-                className={cn(
-                  "flex flex-col gap-1 rounded-lg border p-4",
+          {data.upcomingEvents.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-fg-secondary">
+              No upcoming events.{" "}
+              <Link href={EVENTS_HREF} className="font-medium text-primary hover:underline">
+                Plan one
+              </Link>
+            </p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {data.upcomingEvents.map((event, index) => {
+                const body = (
+                  <>
+                    <div className="flex items-center justify-between gap-2 text-xs text-fg-secondary">
+                      <span>
+                        {shortDate(event.date)} · {clockTime(event.time)}
+                      </span>
+                      {event.guestCount !== null ? <span>{event.guestCount} guests</span> : null}
+                    </div>
+                    <p className="font-heading text-lg leading-6 font-semibold">{event.name}</p>
+                    <p className="text-sm text-fg-secondary">
+                      {event.venue ?? "Venue to be decided"}
+                    </p>
+                  </>
+                );
+                const box = cn(
+                  "flex h-full flex-col gap-1 rounded-lg border p-4",
                   EVENT_TINTS[index % EVENT_TINTS.length],
-                )}
-              >
-                <div className="flex items-center justify-between gap-2 text-xs text-fg-secondary">
-                  <span>
-                    {shortDate(event.date)} · {clockTime(event.time)}
-                  </span>
-                  <span>{event.guestCount} guests</span>
-                </div>
-                <p className="font-heading text-lg leading-6 font-semibold">{event.name}</p>
-                <p className="text-sm text-fg-secondary">{event.venue}</p>
-              </li>
-            ))}
-          </ul>
+                );
+                return (
+                  <li key={event.id}>
+                    {data.sample.upcomingEvents ? (
+                      <div className={box}>{body}</div>
+                    ) : (
+                      <Link
+                        href={`${EVENTS_HREF}/${event.id}`}
+                        className={cn(box, "transition-shadow hover:shadow-md")}
+                      >
+                        {body}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {data.sample.upcomingEvents ? (
             <ComingSoonNote>
-              Events are coming soon. {summary.events} ceremonies are shown as an example.
+              {summary.events} ceremonies are shown as an example. Add your first event and
+              they&apos;ll appear here.
             </ComingSoonNote>
           ) : null}
         </DashCard>

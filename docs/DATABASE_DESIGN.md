@@ -1017,6 +1017,7 @@ Event {
     description: String?,
 
     dressCode: String?,
+    theme: String?,           // "Theme & decor" (DECISIONS #31)
 
     coverImageObjectKey: String?,
 
