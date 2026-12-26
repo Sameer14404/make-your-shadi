@@ -3,6 +3,7 @@ import {
   MEMBERS_HREF,
   TASKS_HREF,
   GUESTS_HREF,
+  EXPENSES_HREF,
   PHOTOS_HREF,
   WEDDING_DETAILS_HREF,
 } from "@/components/auth/auth-routes";
@@ -43,7 +44,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Money",
     items: [
-      { label: "Expenses", icon: "wallet", step: 8 },
+      { label: "Expenses", icon: "wallet", href: EXPENSES_HREF, step: 8 },
       { label: "Vendors", icon: "store", step: 8 },
     ],
   },

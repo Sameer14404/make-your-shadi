@@ -182,7 +182,11 @@ function TickButton({
   );
 }
 
-function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
+export function useDismiss(
+  open: boolean,
+  close: () => void,
+  ref: React.RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: PointerEvent) => {
@@ -204,7 +208,7 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
  * Where a menu fits: above its button when there isn't room below (bottom
  * rows, phones), and right-aligned when it would run off the right edge.
  */
-function useMenuPlacement(
+export function useMenuPlacement(
   open: boolean,
   ref: React.RefObject<HTMLElement | null>,
   height: number,
@@ -222,10 +226,10 @@ function useMenuPlacement(
   return placement;
 }
 
-const menuPanel =
+export const menuPanel =
   "absolute z-30 flex w-44 flex-col rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5";
 
-const menuItem =
+export const menuItem =
   "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-subtle";
 
 function StatusMenu({

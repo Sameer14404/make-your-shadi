@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getDashboard } from "@/modules/dashboard/service";
 import { EventModel } from "@/modules/events/model";
+import { ExpenseModel } from "@/modules/expenses/model";
 import { GuestModel } from "@/modules/guests/model";
 import { TaskModel } from "@/modules/tasks/model";
 import { MembershipModel } from "@/modules/memberships/model";
@@ -234,6 +235,28 @@ describe("GET /api/dashboard", () => {
     expect(data.summary.guests).toBe(3);
     expect(data.summary.rsvps).toEqual({ pending: 1, attending: 1, notAttending: 1 });
     expect(data.upcomingEvents[0]).toMatchObject({ name: "Sangeet", guestCount: 6 });
+  });
+
+  it("shows the wedding's own expense total once it has any", async () => {
+    const { cookie, weddingId } = await coupleWithWedding();
+    const other = await coupleWithWedding("Riya");
+    const admin = await MembershipModel.findOne({ weddingId }).lean();
+    const otherAdmin = await MembershipModel.findOne({ weddingId: other.weddingId }).lean();
+    const expense = { title: "Advance", expenseDate: "2099-01-12", category: "VENUE" as const };
+    await ExpenseModel.create([
+      { ...expense, weddingId, amountPaise: 60_000_000, createdByMembershipId: admin!._id },
+      { ...expense, weddingId, amountPaise: 50, createdByMembershipId: admin!._id },
+      {
+        ...expense,
+        weddingId: other.weddingId,
+        amountPaise: 999,
+        createdByMembershipId: otherAdmin!._id,
+      },
+    ]);
+
+    const { data } = await (await dashboard(cookie)).json();
+    expect(data.sample).toMatchObject({ summary: false, upcomingPayments: true });
+    expect(data.summary).toMatchObject({ totalExpensePaise: 60_000_050, expenseEntries: 2 });
   });
 
   it("shows the wedding's own tasks once it has any", async () => {

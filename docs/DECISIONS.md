@@ -381,10 +381,23 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Daily counter** is one row per UTC day in `email_daily_usage`, shared by every wedding (one Resend account). Single sends count too, and get 429 once it's full.
 - Guests without an email are skipped, never failed. Copying a link or sharing on WhatsApp still doesn't mark an invitation sent. A guest reminded in the last 24 hours is skipped by bulk reminders.
 
+## Recorded at step 8a (expense tracker), agreed with the user
+
+### 39. Expense tracker: settled gaps
+
+- **Split step 8:** 8a is the expense tracker; 8b adds vendors, vendor discovery and the expense → vendor link. `vendorId` exists in the model (DATABASE_DESIGN §55) but the API refuses it until 8b.
+- **Categories:** the 13 from DATABASE_DESIGN §56 (PRD 9.15's list). The Stitch screens drew 6 merged ones; the user chose the docs' 13. `OTHER` is stored and labelled "Miscellaneous" (resolves the open gap below).
+- **Not a budget** (PRD 9.15): no budget, remaining amount or variance anywhere. The category breakdown shows each category's share of the total spent.
+- **Money:** `amountPaise` is a positive integer, at most ₹1,000 crore; currency is always `INR`. The form takes rupees with up to 2 decimals and converts with integer maths.
+- **Dates:** `expenseDate` is stored as a `YYYY-MM-DD` string (CLAUDE.md wedding-date rule), not the `Date` in DATABASE_DESIGN §55, so a day never shifts with time zones. "Last 7 days", "Last 30 days" and "This month" count from today in the wedding's zone.
+- **API:** `GET /api/expenses` also takes `search` (title or notes, literal and case-insensitive) and `eventId=none`; `from`/`to` are inclusive days. `GET /api/expenses/summary` takes the same filters, returns `count` and `lastAddedAt` too, and sorts `byCategory` largest first. Page size 20 (max 100).
+- **Rights and integrity:** Admins and Managers have the same rights. The creator comes from the membership. A new or changed event link must be a current (not archived) event of the same wedding; an unchanged link to an event archived since is kept. Edits carry the version the form loaded (409 on a clash). Deletes are hard and return `{ success: true }`.
+- **Added by** shows "Former member" when that member has left the wedding.
+- **Dashboard:** the "Total expenses" card shows the real total once the wedding has an expense; vendors and upcoming payments stay samples until 8b.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | DELETE response shape is inconsistent: §9 says 204, §33 says `{ success: true }`, photos say `{ data: { success: true } }`. Decide per feature and record it. | 3    |
-| Expense category: PRD "Miscellaneous" vs DB `OTHER`. Proposal: store `OTHER` and label it "Miscellaneous" in the UI.                                          | 8    |
 | Bulk email depends on decision 6 (cron frequency on the Vercel plan).                                                                                         | 7    |

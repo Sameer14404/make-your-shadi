@@ -58,7 +58,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-subtle p-4 text-sm text-fg-secondary">
           <Icon name="info" size={20} className="shrink-0 text-primary" />
           <span>
-            Expenses and vendors are coming soon. Cards marked{" "}
+            Vendors are coming soon. Cards marked{" "}
             <span className="font-medium text-primary">Sample</span> show how your plan will look;
             they aren&apos;t your data.
           </span>
@@ -70,7 +70,11 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
           label="Total expenses"
           icon="receipt"
           value={formatInrFromPaise(summary.totalExpensePaise)}
-          detail={`Across ${summary.expenseEntries} entries · ${summary.vendors} vendors`}
+          detail={
+            data.sample.summary
+              ? `Across ${summary.expenseEntries} entries · ${summary.vendors} vendors`
+              : `Across ${summary.expenseEntries} ${summary.expenseEntries === 1 ? "entry" : "entries"}`
+          }
           sample={data.sample.summary}
         />
         <StatCard
@@ -171,7 +175,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
             ))}
           </ul>
           {data.sample.upcomingPayments ? (
-            <ComingSoonNote>Expenses and vendors are coming soon.</ComingSoonNote>
+            <ComingSoonNote>Vendor payments are coming soon.</ComingSoonNote>
           ) : null}
         </DashCard>
       </div>

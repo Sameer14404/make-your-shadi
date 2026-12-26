@@ -6,6 +6,7 @@ import type { PublicUser } from "@/modules/auth/schemas";
 import type { EventDocument } from "@/modules/events/model";
 import { peopleInvitedPerEvent, rsvpCounts } from "@/modules/guests/repository";
 import { listWeddingEvents } from "@/modules/events/repository";
+import { summaryFor } from "@/modules/expenses/service";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
 import type { TaskDocument } from "@/modules/tasks/model";
 import { listWeddingTasks } from "@/modules/tasks/repository";
@@ -36,13 +37,16 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
 
   const today = todayInTimeZone(wedding.timeZone, now);
   const weddingId = new Types.ObjectId(wedding._id);
-  const [allMembers, events, tasks, guests, invitedPerEvent] = await Promise.all([
+  const [allMembers, events, tasks, guests, invitedPerEvent, expenses] = await Promise.all([
     listMembersWithUsers(weddingId),
     listWeddingEvents(weddingId),
     listWeddingTasks(weddingId),
     rsvpCounts(weddingId),
     peopleInvitedPerEvent(weddingId),
+    summaryFor(weddingId),
   ]);
+  // Real expense totals once there's at least one (DECISIONS #39).
+  const realExpenses = expenses.count > 0;
   // And for guests (DECISIONS #35).
   const realGuests = guests.totalGuests > 0;
   const members = allMembers.filter((m) => m.user !== null);
@@ -99,6 +103,10 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
       events: realEvents ? events.length : sample.summary.events,
       tasks: realTasks ? taskSummary(tasks, wedding.timeZone, today) : sample.summary.tasks,
       guests: realGuests ? guests.totalGuests : sample.summary.guests,
+      totalExpensePaise: realExpenses
+        ? expenses.totalExpensePaise
+        : sample.summary.totalExpensePaise,
+      expenseEntries: realExpenses ? expenses.count : sample.summary.expenseEntries,
       rsvps: realGuests
         ? {
             pending: guests.pending,
@@ -112,7 +120,7 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
       ? upcomingTasks(tasks, allMembers, events, wedding.timeZone)
       : sample.upcomingTasks,
     sample: {
-      summary: true,
+      summary: !realExpenses,
       guestSummary: !realGuests,
       taskSummary: !realTasks,
       upcomingEvents: !realEvents,
