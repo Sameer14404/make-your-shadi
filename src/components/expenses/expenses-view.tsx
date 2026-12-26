@@ -805,7 +805,7 @@ function DateInput({
         min={min}
         max={max}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 rounded-lg border border-control-border bg-surface px-3 text-base text-fg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none sm:text-sm"
+        className="min-h-tap w-full rounded-lg border border-control-border bg-surface px-3 text-base text-fg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none sm:text-sm"
       />
     </label>
   );

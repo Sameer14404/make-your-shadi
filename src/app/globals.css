@@ -268,14 +268,24 @@ input[type="datetime-local"] {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 3rem;
   text-align: left;
+  line-height: normal;
 }
 input[type="date"]::-webkit-date-and-time-value,
 input[type="time"]::-webkit-date-and-time-value,
 input[type="datetime-local"]::-webkit-date-and-time-value {
+  /* iOS pads the value differently from text fields: line it up with them. */
   text-align: left;
+  margin: 0;
+  padding: 0;
   min-height: 1.5em;
+  line-height: 1.5;
+}
+/* Chrome: keep the date parts on the same baseline as the picker icon. */
+input[type="date"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit {
+  padding: 0;
+  line-height: 1.5;
 }
 
 /* iOS only (Safari's own date control is what shrinks); other browsers keep their picker icon. */
@@ -285,6 +295,9 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   input[type="datetime-local"] {
     -webkit-appearance: none;
     appearance: none;
+    /* Safari sizes date fields by their content; pin them to the field height. */
+    height: var(--spacing-tap);
+    padding-block: 0;
   }
 }
 
