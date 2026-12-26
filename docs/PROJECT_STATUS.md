@@ -7,7 +7,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 ## Current state
 
 - **Last completed step:** 5a, wedding events (2026-12-26)
-- **Next step:** 5b tasks (needs a Stitch design), or 2b forgot password
+- **Next step:** 5b tasks: Stitch prompt written, waiting for the designs
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
 - **Checks:** lint, typecheck, 470 tests and the production build all pass.
 
@@ -246,4 +246,4 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 
 ## Next step: 5b tasks
 
-Tasks (PRD 9.6) can link to events now. Needs a Stitch design first. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.
+Tasks (PRD 9.6) can link to events now. The Stitch prompt is ready in `docs/design/tasks/STITCH_PROMPT.md` (three parts); the gaps are settled in DECISIONS #32. Waiting for the designs. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.

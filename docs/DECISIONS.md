@@ -278,12 +278,20 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Event page** (`/events/:id`): date and time, venue with an "Open in Google Maps" search link, dress code, theme, description; "Tasks for this event" and "Guests invited" say "Coming soon". Cover images stay deferred (API_DESIGN §30).
 - **Dashboard:** once a wedding has an active event, "Ceremonies & events" shows its next four (by start; those already over are left out) linking to each event, `summary.events` is the real count of active events, and `sample.upcomingEvents` is false. With no events, the sample cards stay. Guest counts appear only on samples until step 6.
 
+## Recorded before step 5b (tasks), agreed with the user
+
+### 32. Task management: settled gaps
+
+- **Default order:** due date ascending, tasks without a due date last, then newest first. This resolves the §92 vs §34 gap.
+- **Page size:** 50 by default, at most 100. A wedding rarely has more, so the page loads them in one request.
+- **Removed member:** when a member is removed from the wedding, their tasks become Unassigned (in the same operation as the removal).
+- **Archived event:** a task keeps its link to an archived event; the UI shows the event as "(archived)". New tasks can't be linked to an archived event.
+- **Design:** Stitch prompt in `docs/design/tasks/STITCH_PROMPT.md`.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | DELETE response shape is inconsistent: §9 says 204, §33 says `{ success: true }`, photos say `{ data: { success: true } }`. Decide per feature and record it. | 3    |
-| Task default sort: §92 says `dueDate ASC`, but the §34 implementation note says newest-created first.                                                         | 5    |
 | Expense category: PRD "Miscellaneous" vs DB `OTHER`. Proposal: store `OTHER` and label it "Miscellaneous" in the UI.                                          | 8    |
-| Page-size defaults: §89 example uses 50, implementation notes use 20 (max 100). Use the implementation notes.                                                 | 5    |
 | Bulk email depends on decision 6 (cron frequency on the Vercel plan).                                                                                         | 7    |
