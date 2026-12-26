@@ -409,6 +409,13 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Vendors:** archived, never deleted (DATABASE_DESIGN §54); archived vendors are listed with `includeArchived=true` and can be restored with `PATCH { archived: false }`. Events must be current events of the wedding. Agreed cost is optional integer paise and never a payment.
 - **Expenses → vendor:** expenses now accept `vendorId` (an active vendor of the same wedding); an unchanged link to a vendor archived since is kept. Each vendor shows "spent so far", the sum of its linked expenses.
 
+### 41. Google Places daily cap and reusing results
+
+- **Daily cap:** at most 30 Google calls per UTC day across all weddings (searches, each "load more" page, and "Add to my vendors"), so a month stays under Google's roughly 1,000 free calls per kind. Beyond it the API returns 429 `DISCOVERY_DAILY_LIMIT` "Vendor search has reached today's limit…". The per-member and per-wedding limits (#40) still apply. Counted in `rate_limits` (scope `discovery:all`), so it needs no new collection.
+- **No server cache of results:** the user asked for caching, but Google's Maps Platform terms don't allow storing Places content (names, ratings, phone numbers, addresses) beyond the place id, so results are never written to the database.
+- **Reuse within the page instead:** searches already run stay in the page's memory for 30 minutes (Google's next-page tokens expire), so switching back to a category or scrolling a list already loaded makes no new Google call. Reloading the page starts afresh.
+- **Also set in Google Cloud (user):** a daily quota on Places API (New) and a budget alert, as a second guard.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

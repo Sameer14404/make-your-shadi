@@ -74,6 +74,29 @@ export const DISCOVERY_RATE_LIMITS = {
   perMember: { scope: "discovery:member", limit: 20, windowSeconds: 60 },
 } satisfies Record<string, RateLimitRule>;
 
+/**
+ * Every Google call (searches, "load more" and adds) across all weddings, per
+ * UTC day, to stay inside Google's free monthly usage (DECISIONS #41).
+ */
+export const DISCOVERY_DAILY_LIMIT: RateLimitRule = {
+  scope: "discovery:all",
+  limit: 30,
+  windowSeconds: 24 * 60 * 60,
+};
+export const DAILY_LIMIT_MESSAGE =
+  "Vendor search has reached today's limit. Please try again tomorrow, or add vendors yourself.";
+
+/** Counts one Google call against the shared daily cap; 429 once it's used up. */
+async function spendDailyGoogleCall() {
+  const result = await consumeRateLimit(DISCOVERY_DAILY_LIMIT, "all");
+  if (!result.allowed) {
+    throw new AppError("DISCOVERY_DAILY_LIMIT", DAILY_LIMIT_MESSAGE, {
+      status: 429,
+      details: { retryAfterSeconds: String(result.retryAfterSeconds) },
+    });
+  }
+}
+
 /** Adding from Google fetches the place, so it shares the search allowance. */
 const FROM_PLACE_LIMIT: RateLimitRule = {
   scope: "discovery:add",
@@ -234,6 +257,7 @@ export async function createVendorFromPlace(user: PublicUser, input: VendorFromP
 
   const allowed = await consumeRateLimit(FROM_PLACE_LIMIT, weddingId.toString());
   if (!allowed.allowed) throw tooMany(allowed.retryAfterSeconds);
+  await spendDailyGoogleCall();
   const place = await getVendorDiscoveryService().getPlaceDetails(input.googlePlaceId);
   if (!place) throw invalid("googlePlaceId", "That place couldn't be found. Search again.");
 
@@ -389,6 +413,8 @@ export async function searchVendors(
     const result = await consumeRateLimit(rule, subject);
     if (!result.allowed) throw tooMany(result.retryAfterSeconds);
   }
+
+  await spendDailyGoogleCall();
 
   const what =
     query.query ||

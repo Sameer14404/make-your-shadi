@@ -607,6 +607,12 @@ type SearchState =
       moreFailed: boolean;
     };
 
+type ReadyState = Extract<SearchState, { status: "ready" }>;
+/** Google's "next page" tokens don't last long, so neither do remembered searches. */
+const REMEMBER_MS = 30 * 60 * 1000;
+/** Read only in event handlers, never while rendering. */
+const clock = () => Date.now();
+
 type SearchBody = {
   data?: { results: DiscoveryResult[]; nextPageToken: string | null; heading: string };
   error?: { code?: string; message?: string };
@@ -636,6 +642,11 @@ function Discover({
   const lastQuery = useRef("");
   const sentinel = useRef<HTMLDivElement>(null);
   const searchCategory = useRef<VendorCategory | undefined>(undefined);
+  /**
+   * Searches already run on this page, so going back to one costs no Google
+   * call. Kept only in this page's memory, never stored (DECISIONS #41).
+   */
+  const recent = useRef(new Map<string, { at: number; state: ReadyState }>());
 
   async function fetchPage(params: URLSearchParams): Promise<SearchBody | "signed-out" | null> {
     try {
@@ -660,6 +671,10 @@ function Discover({
     if (near.trim() && near.trim() !== weddingNear) params.set("near", near.trim());
     lastQuery.current = params.toString();
     searchCategory.current = (nextCategory || undefined) as VendorCategory | undefined;
+    const remembered = recent.current.get(params.toString());
+    if (remembered && clock() - remembered.at < REMEMBER_MS) {
+      return setState({ ...remembered.state, loadingMore: false, moreFailed: false });
+    }
     setState({ status: "loading" });
     const body = await fetchPage(params);
     if (lastQuery.current !== params.toString()) return;
@@ -673,14 +688,16 @@ function Discover({
         message: body.error?.message ?? "Something went wrong. Please try again.",
       });
     }
-    setState({
+    const ready: ReadyState = {
       status: "ready",
       heading: body.data.heading,
       results: body.data.results,
       nextPageToken: body.data.nextPageToken,
       loadingMore: false,
       moreFailed: false,
-    });
+    };
+    recent.current.set(params.toString(), { at: clock(), state: ready });
+    setState(ready);
   }
 
   const loadMore = useCallback(async () => {
@@ -692,19 +709,21 @@ function Discover({
     const body = await fetchPage(params);
     if (lastQuery.current !== query) return;
     if (body === "signed-out") return onSignedOut();
-    setState((s) => {
-      if (s.status !== "ready") return s;
-      if (!body || typeof body === "string" || !body.data) {
-        return { ...s, loadingMore: false, moreFailed: true };
-      }
-      const seen = new Set(s.results.map((r) => r.googlePlaceId));
-      return {
-        ...s,
-        results: [...s.results, ...body.data.results.filter((r) => !seen.has(r.googlePlaceId))],
-        nextPageToken: body.data.nextPageToken,
-        loadingMore: false,
-      };
-    });
+    if (!body || !body.data) {
+      setState({ ...state, loadingMore: false, moreFailed: true });
+      return;
+    }
+    const seen = new Set(state.results.map((r) => r.googlePlaceId));
+    const next: ReadyState = {
+      ...state,
+      results: [...state.results, ...body.data.results.filter((r) => !seen.has(r.googlePlaceId))],
+      nextPageToken: body.data.nextPageToken,
+      loadingMore: false,
+      moreFailed: false,
+    };
+    const remembered = recent.current.get(query);
+    recent.current.set(query, { at: remembered?.at ?? clock(), state: next });
+    setState(next);
   }, [state, onSignedOut]);
 
   // Load the next page as the end of the list scrolls into view.

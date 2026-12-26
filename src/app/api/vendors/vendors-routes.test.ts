@@ -272,6 +272,25 @@ describe("vendors API", () => {
     expect((await search(cookie, "category=DJ")).status).toBe(429);
   });
 
+  it("stops every Google call for the day once the shared daily cap is used", async () => {
+    const a = await withWedding();
+    const b = await withWedding("Other");
+    for (let i = 0; i < 15; i += 1) {
+      expect((await search(a.cookie, "category=DJ")).status).toBe(200);
+      expect((await search(b.cookie, "category=DJ")).status).toBe(200);
+    }
+    const over = await search(a.cookie, "category=DJ");
+    expect(over.status).toBe(429);
+    expect((await over.json()).error).toMatchObject({
+      code: "DISCOVERY_DAILY_LIMIT",
+      message: expect.stringContaining("today's limit"),
+    });
+    // Adding from Google is a Google call too.
+    const add = await fromPlace(b.cookie, { googlePlaceId: lens.googlePlaceId, category: "OTHER" });
+    expect(add.status).toBe(429);
+    expect(google.searches).toHaveLength(30);
+  });
+
   it("adds a Google place from the server's own lookup, once per wedding", async () => {
     const { cookie } = await withWedding();
     const response = await fromPlace(cookie, {

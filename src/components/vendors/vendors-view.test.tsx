@@ -140,6 +140,46 @@ describe("VendorsView", () => {
     expect(screen.getByText("In your vendors")).toBeInTheDocument();
   });
 
+  it("reuses a search already run on the page instead of calling Google again", async () => {
+    show([]);
+    fireEvent.click(screen.getByRole("tab", { name: /Discover nearby/ }));
+    fetchMock.mockImplementation(async (url: string) =>
+      json(200, {
+        data: {
+          results: [result],
+          nextPageToken: null,
+          heading: url.includes("DJ")
+            ? "Wedding DJs near Dehradun"
+            : "Wedding photographers near Dehradun",
+          near: "Dehradun",
+        },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Photographers/ }));
+    expect(await screen.findByText("Wedding photographers near Dehradun")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /DJs/ }));
+    expect(await screen.findByText("Wedding DJs near Dehradun")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Photographers/ }));
+    expect(await screen.findByText("Wedding photographers near Dehradun")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the daily limit message", async () => {
+    show([]);
+    fireEvent.click(screen.getByRole("tab", { name: /Discover nearby/ }));
+    fetchMock.mockImplementationOnce(async () =>
+      json(429, {
+        error: {
+          code: "DISCOVERY_DAILY_LIMIT",
+          message:
+            "Vendor search has reached today's limit. Please try again tomorrow, or add vendors yourself.",
+        },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /DJs/ }));
+    expect(await screen.findByText(/reached today's limit/)).toBeInTheDocument();
+  });
+
   it("says when vendor search is unavailable", async () => {
     show([caterer]);
     fireEvent.click(screen.getByRole("tab", { name: /Discover nearby/ }));
