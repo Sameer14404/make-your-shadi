@@ -185,6 +185,18 @@ describe("events API", () => {
     });
   });
 
+  it("refuses a form save based on a version someone else has since changed", async () => {
+    const { cookie } = await withWedding();
+    const id = await createdId(cookie);
+    expect((await (await get(cookie, id)).json()).data.version).toBe(0);
+    expect((await patch(cookie, id, { venueName: "Lawn", version: 0 })).status).toBe(200);
+    const stale = await patch(cookie, id, { venueName: "Terrace", version: 0 });
+    expect(stale.status).toBe(409);
+    expect((await stale.json()).error.code).toBe("CONFLICT");
+    expect((await EventModel.findById(id).lean())!.venueName).toBe("Lawn");
+    expect((await patch(cookie, id, { venueName: "Terrace", version: 1 })).status).toBe(200);
+  });
+
   it("archives instead of deleting; archived events are read-only", async () => {
     const { cookie } = await withWedding();
     const id = await createdId(cookie);

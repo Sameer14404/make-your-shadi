@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
+import { TASKS_HREF } from "@/components/auth/auth-routes";
 import { cn } from "@/lib/cn";
 import type { DashboardTask, TaskStatus } from "@/modules/dashboard/schemas";
 
 import { dueLabel, mediumDate } from "./format";
-import { ComingSoonNote, DashCard } from "./parts";
+import { CardLink, ComingSoonNote, DashCard } from "./parts";
 
 const STATUS: Record<TaskStatus, { label: string; className: string }> = {
   TODO: { label: "To do", className: "bg-pending-bg text-pending-fg" },
@@ -81,7 +82,9 @@ export function TasksCard({
                 <td className="px-3 py-3.5">{task.title}</td>
                 <td className="px-3 py-3.5 text-fg-secondary">{task.eventName ?? "—"}</td>
                 <td className="px-3 py-3.5">{task.assigneeName ?? "Unassigned"}</td>
-                <td className="px-3 py-3.5 text-fg-secondary">{mediumDate(task.dueDate)}</td>
+                <td className="px-3 py-3.5 text-fg-secondary">
+                  {task.dueDate ? mediumDate(task.dueDate) : "No date"}
+                </td>
                 <td className="px-3 py-3.5">
                   <StatusPill status={task.status} />
                 </td>
@@ -98,7 +101,9 @@ export function TasksCard({
             <div className="flex min-w-0 flex-col gap-0.5">
               <span>{task.title}</span>
               <span className="text-xs text-fg-secondary">
-                {[task.assigneeName, dueLabel(task.dueDate, today)].filter(Boolean).join(" · ")}
+                {[task.assigneeName, task.dueDate ? dueLabel(task.dueDate, today) : null]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
             <StatusPill status={task.status} />
@@ -107,11 +112,18 @@ export function TasksCard({
       </ul>
 
       {shown.length === 0 ? (
-        <p className="py-4 text-center text-sm text-fg-secondary">No tasks with this status.</p>
+        <p className="py-4 text-center text-sm text-fg-secondary">
+          {tasks.length === 0 ? "No open tasks. Everything is done!" : "No tasks with this status."}
+        </p>
       ) : null}
       {sample ? (
-        <ComingSoonNote>Tasks are coming soon. This is how yours will appear.</ComingSoonNote>
+        <ComingSoonNote>
+          These tasks are an example. Add your first task and yours will appear here.
+        </ComingSoonNote>
       ) : null}
+      <div className="mt-3 flex justify-end">
+        <CardLink href={TASKS_HREF}>{sample ? "Go to tasks" : "View all tasks"}</CardLink>
+      </div>
     </DashCard>
   );
 }

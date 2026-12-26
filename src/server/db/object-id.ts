@@ -1,21 +1,15 @@
 import { Types } from "mongoose";
-import { z } from "zod";
 
+import { isObjectId } from "@/lib/object-id";
 import { AppError } from "@/server/http/app-error";
 
 /**
  * ObjectId validation (API_DESIGN §95). Only canonical 24-character hex strings
  * are accepted. `mongoose.isValidObjectId` is deliberately not used: it also
- * accepts arbitrary 12-character strings and numbers.
+ * accepts arbitrary 12-character strings and numbers. The checks themselves
+ * live in `@/lib/object-id` so browser code can share them without Mongoose.
  */
-const OBJECT_ID = /^[a-f\d]{24}$/i;
-
-export function isObjectId(value: unknown): value is string {
-  return typeof value === "string" && OBJECT_ID.test(value);
-}
-
-/** Zod schema for ObjectId strings in bodies, queries and route params. */
-export const objectIdSchema = z.string().regex(OBJECT_ID, "Invalid ID");
+export { isObjectId, objectIdSchema } from "@/lib/object-id";
 
 /** Validates and converts, or throws 400 VALIDATION_ERROR naming the field. */
 export function parseObjectId(value: unknown, field = "id"): Types.ObjectId {

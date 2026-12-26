@@ -29,6 +29,7 @@ const event: EventView = {
   dressCode: "Festive glam",
   theme: "Lavender Night",
   archivedAt: null,
+  version: 0,
 };
 
 describe("event form", () => {

@@ -1,0 +1,545 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akshay &amp; Princi — Tasks</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ea8a41b63e323aba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7D5A68',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFE3E7',
+        'on-primary-container': '#2B2224',
+        'secondary': '#6F4E43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9C2C6',
+        'on-secondary-container': '#2B2224',
+        'surface': '#FBF7F5',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F5EEEC',
+        'on-surface': '#2B2224',
+        'on-surface-variant': '#6B5E61',
+        'outline': '#E8DEDA',
+        'outline-strong': '#D1C1BC',
+        'status-done-bg': '#E6EFE8',
+        'status-done-text': '#3D6B4C',
+        'status-progress-bg': '#F3EAE0',
+        'status-progress-text': '#7A5A3E',
+        'status-pending-bg': '#E6EBF2',
+        'status-pending-text': '#4A5F7E',
+        'status-declined-bg': '#EFECEB',
+        'status-declined-text': '#5E5658',
+        'status-error-bg': '#F6ECEF',
+        'status-error-border': '#7D4856',
+        'status-error-text': '#5C2B38',
+        'event-haldi-bg': '#F4EFE6',
+        'event-haldi-text': '#6B5D4A',
+        'event-mehndi-bg': '#E6EFE8',
+        'event-mehndi-text': '#3D6B4C',
+        'event-sangeet-bg': '#EFEAF4',
+        'event-sangeet-text': '#5E4D75',
+        'event-wedding-bg': '#EFE3E7',
+        'event-wedding-text': '#7D5A68',
+        'event-reception-bg': '#E6EBF2',
+        'event-reception-text': '#4A5F7E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar (260px) -->
+    <aside class="w-[260px] shrink-0 min-h-screen bg-surface-card border-r border-outline flex flex-col py-lg px-md">
+      <div class="flex flex-col gap-lg">
+        <div class="px-sm pb-md border-b border-outline">
+          <p class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">Akshay ❤️ Princi</p>
+          <p class="font-body text-label-md text-on-surface-variant mt-xs" data-design-text-token="label-md">14 Feb 2027 · Dehradun</p>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Plan</p>
+            <a href="#events" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Events</span>
+            </a>
+            <a href="#tasks" aria-current="page" class="flex items-center gap-sm min-h-[40px] px-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Tasks</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">People</p>
+            <a href="#guests" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+                <span data-design-text-token="label-lg">Guests &amp; RSVP</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#family" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">diversity_3</span>
+              <span data-design-text-token="label-lg">Family members</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Money</p>
+            <a href="#expenses" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+                <span data-design-text-token="label-lg">Expenses</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#vendors" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+                <span data-design-text-token="label-lg">Vendors</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Share</p>
+            <a href="#invitations" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+                <span data-design-text-token="label-lg">Invitations</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#website" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">language</span>
+                <span data-design-text-token="label-lg">Website</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#photos" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_library</span>
+                <span data-design-text-token="label-lg">Photos</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+            <a href="#livestream" class="flex items-center justify-between gap-sm min-h-[40px] px-sm rounded text-on-surface-variant hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+                <span data-design-text-token="label-lg">Live stream</span>
+              </span>
+              <span class="px-xs py-0.5 rounded-full bg-surface-subtle border border-outline font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Soon</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Settings</p>
+            <a href="#wedding-details" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-lg">Wedding details</span>
+            </a>
+            <a href="#wedding-members" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-lg">Wedding members</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="h-16 bg-surface-card border-b border-outline px-xl flex items-center justify-end gap-lg sticky top-0 z-10">
+        <div class="flex items-center -space-x-2">
+          <span class="w-9 h-9 rounded-full bg-primary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-primary-container" data-design-text-token="label-md">AS</span>
+          <span class="w-9 h-9 rounded-full bg-secondary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-secondary-container" data-design-text-token="label-md">PS</span>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="max-w-[1040px] w-full mx-auto px-xl py-xl flex flex-col gap-lg">
+
+        <!-- Page Header -->
+        <div class="flex items-end justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Tasks</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Everything to get done before the big day.
+            </p>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-xs rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add task</span>
+          </button>
+        </div>
+
+        <!-- Progress Strip -->
+        <section class="bg-surface-card border border-outline rounded-md px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex items-center gap-md flex-1 min-w-0">
+            <span class="font-body text-label-lg text-on-surface whitespace-nowrap tabular-nums" data-design-text-token="label-lg">18 of 32 done</span>
+            <div class="flex-1 max-w-[260px] h-2 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: 56.25%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-md shrink-0">
+            <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">5 due this week</span>
+            <span class="text-outline-strong" aria-hidden="true">·</span>
+            <span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-status-error-bg border border-status-error-border font-body text-label-md text-status-error-text tabular-nums" data-design-text-token="label-md">2 overdue</span>
+          </div>
+        </section>
+
+        <!-- View Tabs & Filter Row -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center gap-xs border-b border-outline" role="tablist" aria-label="Task views">
+            <button type="button" role="tab" aria-selected="true" class="min-h-[44px] px-md border-b-2 border-primary font-body text-label-lg text-primary" data-design-text-token="label-lg">
+              All tasks (32)
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="min-h-[44px] px-md border-b-2 border-transparent font-body text-label-lg text-on-surface-variant hover:text-on-surface" data-design-text-token="label-lg">
+              My tasks (9)
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="min-h-[44px] px-md border-b-2 border-transparent font-body text-label-lg text-on-surface-variant hover:text-on-surface" data-design-text-token="label-lg">
+              Completed (18)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-md flex-wrap">
+            <div class="relative flex-1 min-w-[240px] max-w-sm">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search tasks" placeholder="Search tasks…" class="w-full min-h-[40px] pl-11 pr-md py-xs rounded bg-surface-card border border-outline font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="flex items-center gap-sm flex-wrap">
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded bg-surface-card border border-outline font-body text-label-md text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-md">Status</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded bg-surface-card border border-outline font-body text-label-md text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-md">Event</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded bg-surface-card border border-outline font-body text-label-md text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-md">Assigned to</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md rounded bg-surface-card border border-outline font-body text-label-md text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-md">Priority</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tasks Table List -->
+        <section class="bg-surface-card border border-outline rounded-md overflow-hidden">
+          <!-- Column Headers -->
+          <div class="grid grid-cols-12 gap-md items-center px-lg py-sm bg-surface-subtle border-b border-outline">
+            <div class="col-span-4 pl-9 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Task</div>
+            <div class="col-span-2 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Event</div>
+            <div class="col-span-2 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Assigned to</div>
+            <div class="col-span-1 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Due</div>
+            <div class="col-span-1 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Priority</div>
+            <div class="col-span-2 font-body text-label-md text-on-surface-variant text-right pr-8" data-design-text-token="label-md">Status</div>
+          </div>
+
+          <div class="divide-y divide-outline">
+            <!-- Row 1 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Book mehendi artist as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Book mehendi artist</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Shortlist two artists for bridal and family mehendi</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-event-haldi-bg text-event-haldi-text font-body text-label-sm" data-design-text-token="label-sm">Haldi</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">PS</span>
+                <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Princi</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-status-error-text tabular-nums" data-design-text-token="label-md">Overdue · 3 Feb</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">High</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-progress-bg text-status-progress-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">In progress</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Confirm sangeet choreographer as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Confirm sangeet choreographer</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Lock evening practice slots for cousins’ medley</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-event-sangeet-bg text-event-sangeet-text font-body text-label-sm" data-design-text-token="label-sm">Sangeet</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">AS</span>
+                <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Akshay</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Tomorrow</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">High</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-pending-bg text-status-pending-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">To do</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Finalise reception menu tasting as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Finalise reception menu tasting</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Confirm vegetarian chaat and dessert counter with hotel chef</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-event-reception-bg text-event-reception-text font-body text-label-sm" data-design-text-token="label-sm">Reception</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">PS</span>
+                <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Princi</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">8 Feb</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Medium</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-pending-bg text-status-pending-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">To do</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Order haldi flowers as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Order haldi flowers (marigold)</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Fresh marigold strings and rose petals for morning ritual</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-event-haldi-bg text-event-haldi-text font-body text-label-sm" data-design-text-token="label-sm">Haldi</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline text-on-surface-variant font-body text-label-sm flex items-center justify-center shrink-0">–</span>
+                <span class="font-body text-body-md text-on-surface-variant truncate" data-design-text-token="body-md">Unassigned</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">10 Feb</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Medium</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-pending-bg text-status-pending-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">To do</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 5 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Collect wedding lehenga as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Collect wedding lehenga</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Final blouse fitting and dupatta steaming pickup</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-event-wedding-bg text-event-wedding-text font-body text-label-sm" data-design-text-token="label-sm">Wedding</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">PS</span>
+                <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Princi</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">11 Feb</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">High</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-pending-bg text-status-pending-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">To do</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 6 -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md hover:bg-surface transition-colors">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Mark Send thank-you notes as complete" class="mt-0.5 w-6 h-6 rounded-full border-2 border-outline-strong hover:border-primary shrink-0"></button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Send thank-you notes</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Prepare digital and printed cards for outstation guests</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-surface-subtle text-on-surface-variant font-body text-label-sm" data-design-text-token="label-sm">General</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">AS</span>
+                <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Akshay</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">No date</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline-strong shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Low</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-pending-bg text-status-pending-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">To do</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 7 (Completed) -->
+            <div class="grid grid-cols-12 gap-md items-center px-lg py-md bg-surface/60">
+              <div class="col-span-4 flex items-start gap-md min-w-0">
+                <button type="button" aria-label="Book photographer completed" class="mt-0.5 w-6 h-6 rounded-full bg-status-done-bg border border-status-done-text text-status-done-text flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                </button>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface-variant line-through truncate" data-design-text-token="label-lg">Book photographer</p>
+                  <p class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">Advance paid and 3-day candid + film team locked</p>
+                </div>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-surface-subtle text-on-surface-variant font-body text-label-sm" data-design-text-token="label-sm">General</span>
+              </div>
+              <div class="col-span-2 flex items-center gap-xs min-w-0">
+                <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-body text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">AS</span>
+                <span class="font-body text-body-md text-on-surface-variant truncate" data-design-text-token="body-md">Akshay</span>
+              </div>
+              <div class="col-span-1">
+                <span class="font-body text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">15 Jan</span>
+              </div>
+              <div class="col-span-1 flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-primary/60 shrink-0"></span>
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">High</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-xs">
+                <span class="inline-flex items-center px-sm py-1 rounded-full bg-status-done-bg text-status-done-text font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Completed</span>
+                <button type="button" aria-label="Task options" class="w-8 h-8 rounded-full hover:bg-surface-subtle inline-flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

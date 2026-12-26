@@ -24,7 +24,8 @@ export type DashboardTask = {
   title: string;
   eventName: string | null;
   assigneeName: string | null;
-  dueDate: string;
+  /** Local date in the wedding's time zone, or null. */
+  dueDate: string | null;
   status: TaskStatus;
 };
 
@@ -63,7 +64,10 @@ export type DashboardView = {
   upcomingPayments: DashboardPayment[];
   /** Which parts are examples, not the wedding's data. */
   sample: {
+    /** Expenses and guests cards. */
     summary: boolean;
+    /** The "Tasks completed" card. */
+    taskSummary: boolean;
     upcomingEvents: boolean;
     upcomingTasks: boolean;
     upcomingPayments: boolean;

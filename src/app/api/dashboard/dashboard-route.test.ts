@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getDashboard } from "@/modules/dashboard/service";
 import { EventModel } from "@/modules/events/model";
+import { TaskModel } from "@/modules/tasks/model";
 import { MembershipModel } from "@/modules/memberships/model";
 import { WeddingModel } from "@/modules/weddings/model";
 
@@ -80,6 +81,7 @@ describe("GET /api/dashboard", () => {
     // Not built yet: always flagged, so the page can't present them as real.
     expect(data.sample).toEqual({
       summary: true,
+      taskSummary: true,
       upcomingEvents: true,
       upcomingTasks: true,
       upcomingPayments: true,
@@ -191,6 +193,56 @@ describe("GET /api/dashboard", () => {
     const theirs = await (await dashboard(other.cookie)).json();
     expect(theirs.data.upcomingEvents.map((e: { name: string }) => e.name)).toEqual([
       "Their haldi",
+    ]);
+  });
+
+  it("shows the wedding's own tasks once it has any", async () => {
+    const { cookie, weddingId } = await coupleWithWedding();
+    await WeddingModel.updateOne({ _id: weddingId }, { $set: { timeZone: "Asia/Kolkata" } });
+    const other = await coupleWithWedding("Riya");
+    const admin = await MembershipModel.findOne({ weddingId }).lean();
+    const eventId = (
+      await EventModel.create({
+        weddingId,
+        name: "Haldi",
+        startsAt: new Date("2099-02-12T04:30:00Z"),
+      })
+    )._id;
+    await TaskModel.create([
+      { weddingId, title: "No date" },
+      { weddingId, title: "Done", status: "COMPLETED", completedAt: new Date() },
+      {
+        weddingId,
+        title: "Marigolds",
+        eventId,
+        assignedMembershipId: admin!._id,
+        dueDate: new Date("2099-02-09T18:30:00Z"), // 10 Feb in India
+      },
+      { weddingId: other.weddingId, title: "Their task" },
+    ]);
+
+    const { data } = await (await dashboard(cookie)).json();
+    expect(data.sample).toMatchObject({ taskSummary: false, upcomingTasks: false, summary: true });
+    expect(data.summary.tasks).toMatchObject({ total: 3, completed: 1 });
+    expect(data.upcomingTasks).toEqual([
+      expect.objectContaining({
+        title: "Marigolds",
+        eventName: "Haldi",
+        assigneeName: "Akshay Saini",
+        dueDate: "2099-02-10",
+        status: "TODO",
+      }),
+      expect.objectContaining({
+        title: "No date",
+        dueDate: null,
+        eventName: null,
+        assigneeName: null,
+      }),
+    ]);
+
+    const theirs = await (await dashboard(other.cookie)).json();
+    expect(theirs.data.upcomingTasks.map((t: { title: string }) => t.title)).toEqual([
+      "Their task",
     ]);
   });
 });

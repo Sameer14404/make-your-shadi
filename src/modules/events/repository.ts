@@ -81,3 +81,15 @@ export async function archiveWeddingEvent(
   ).exec();
   return findWeddingEvent(eventId, weddingId);
 }
+
+/** Events of this wedding among `ids` (archived too): for task summaries. */
+export async function findWeddingEventsByIds(
+  weddingId: Types.ObjectId,
+  ids: Types.ObjectId[],
+): Promise<EventDocument[]> {
+  if (ids.length === 0) return [];
+  await connectToDatabase();
+  return EventModel.find({ weddingId, _id: { $in: ids } })
+    .lean<EventDocument[]>()
+    .exec();
+}

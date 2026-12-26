@@ -1176,6 +1176,8 @@ Authentication required.
 
 Allows partial updates.
 
+Responses include `version`; an edit form may send back the `version` it
+loaded, and a newer stored version returns `CONFLICT` (DECISIONS #33).
 The resulting start/end pair is validated after merging changes. Archived events
 are read-only. A concurrent modification detected during the update returns
 CONFLICT; reload the event before retrying. Client-supplied wedding IDs are rejected.
@@ -1237,8 +1239,10 @@ GET /api/tasks?status=TODO&mine=true&page=1&limit=50
 - Admins and Managers have the same task permissions. Wedding scope comes from
   authenticated membership. Missing or cross-wedding resources return `NOT_FOUND`.
 - The list response uses `{ data, pagination: { page, limit, total, totalPages } }`.
-  Page defaults to 1 (maximum 100000); limit defaults to 20 (maximum 100).
-  Ordering is newest creation first, with ID as a stable tie-breaker.
+  Page defaults to 1 (maximum 100000); limit defaults to 50 (maximum 100).
+  Ordering (DECISIONS #32–33): open tasks by due date with undated ones last,
+  then completed tasks, most recently completed first; newest creation and ID
+  break ties.
 - `mine=true` means the caller's current membership ID; `mine=false` disables it.
   Filters combine with AND. A conflicting explicit assignee and `mine=true`
   produce no matches. `eventId=none` selects general wedding tasks, and
@@ -1279,7 +1283,7 @@ Title is required (trimmed, maximum 200 characters). Description is optional
 event, and due date can be omitted or set to null. New associations require a
 current member and an active event in the wedding. Existing archived-event or
 removed-member references remain visible and can be retained or cleared on edit.
-The UI labels a missing assignee as “Former member”.
+A removed member's tasks become unassigned (DECISIONS #32), so the UI shows "Unassigned".
 
 Due dates use ISO instants in the API and MongoDB. The date-only UI converts
 midnight in the wedding timezone to UTC; overdue means an incomplete task whose
@@ -1325,6 +1329,9 @@ Metadata edits to an already completed task preserve its completion timestamp.
 The body must contain at least one supported field; wedding ownership and
 `completedAt` cannot be supplied by callers. An atomic version check returns
 `CONFLICT` if another write occurs between the service read and update.
+Responses include `version`; an edit form sends back the `version` it loaded,
+and a newer stored version returns `CONFLICT` (DECISIONS #33). `version` alone
+is not a change.
 
 
 ---
@@ -1335,7 +1342,7 @@ The body must contain at least one supported field; wedding ownership and
 
 Authentication required.
 
-Hard deletion.
+Hard deletion. Returns `200 { "success": true }` (DECISIONS #33).
 
 ---
 
@@ -2019,7 +2026,7 @@ Cross-Wedding Event/Vendor references must be validated.
 
 Authentication required.
 
-Hard deletion.
+Hard deletion. Returns `200 { "success": true }` (DECISIONS #33).
 
 ---
 

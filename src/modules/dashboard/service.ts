@@ -3,8 +3,11 @@ import "server-only";
 import { Types } from "mongoose";
 
 import type { PublicUser } from "@/modules/auth/schemas";
+import type { EventDocument } from "@/modules/events/model";
 import { listWeddingEvents } from "@/modules/events/repository";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
+import type { TaskDocument } from "@/modules/tasks/model";
+import { listWeddingTasks } from "@/modules/tasks/repository";
 import type { WeddingDocument } from "@/modules/weddings/model";
 import { defaultWeddingTitle } from "@/modules/weddings/schemas";
 import { NO_WEDDING_MESSAGE, getCurrentWedding } from "@/modules/weddings/service";
@@ -12,12 +15,14 @@ import { daysBetween, todayInTimeZone, utcToZoned } from "@/lib/dates";
 import { AppError } from "@/server/http/app-error";
 
 import { sampleDashboard } from "./sample";
-import type { DashboardEvent, DashboardView } from "./schemas";
+import type { DashboardEvent, DashboardTask, DashboardView } from "./schemas";
 
 /** Members shown as avatars on the dashboard. */
 export const MEMBER_PREVIEW = 4;
 /** Events shown in "Ceremonies & events". */
 export const EVENT_PREVIEW = 4;
+/** Open tasks shown in "Upcoming tasks". */
+export const TASK_PREVIEW = 5;
 
 /**
  * Everything the dashboard shows, for the signed-in user's own wedding
@@ -30,9 +35,10 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
 
   const today = todayInTimeZone(wedding.timeZone, now);
   const weddingId = new Types.ObjectId(wedding._id);
-  const [allMembers, events] = await Promise.all([
+  const [allMembers, events, tasks] = await Promise.all([
     listMembersWithUsers(weddingId),
     listWeddingEvents(weddingId),
+    listWeddingTasks(weddingId),
   ]);
   const members = allMembers.filter((m) => m.user !== null);
   const sample = sampleDashboard({
@@ -41,6 +47,8 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
     brideName: wedding.brideName,
     groomName: wedding.groomName,
   });
+  // Likewise for tasks (DECISIONS #33).
+  const realTasks = tasks.length > 0;
   // Once the couple adds an event, the events card shows theirs (DECISIONS #31).
   const realEvents = events.length > 0;
   const upcomingEvents: DashboardEvent[] = events
@@ -81,12 +89,20 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
       })),
     },
     ...sample,
-    summary: { ...sample.summary, events: realEvents ? events.length : sample.summary.events },
+    summary: {
+      ...sample.summary,
+      events: realEvents ? events.length : sample.summary.events,
+      tasks: realTasks ? taskSummary(tasks, wedding.timeZone, today) : sample.summary.tasks,
+    },
     upcomingEvents: realEvents ? upcomingEvents : sample.upcomingEvents,
+    upcomingTasks: realTasks
+      ? upcomingTasks(tasks, allMembers, events, wedding.timeZone)
+      : sample.upcomingTasks,
     sample: {
       summary: true,
+      taskSummary: !realTasks,
       upcomingEvents: !realEvents,
-      upcomingTasks: true,
+      upcomingTasks: !realTasks,
       upcomingPayments: true,
     },
   };
@@ -126,4 +142,43 @@ export async function getShellData(wedding: WeddingDocument): Promise<ShellData>
 function placeOf(location: { city?: string; state?: string; formattedAddress?: string }) {
   const short = [location.city, location.state].filter(Boolean).join(", ");
   return short || location.formattedAddress || null;
+}
+
+/** Real "Tasks completed" numbers; "due this week" = open tasks due today through 6 days on. */
+function taskSummary(tasks: TaskDocument[], timeZone: string, today: string) {
+  let completed = 0;
+  let dueThisWeek = 0;
+  for (const task of tasks) {
+    if (task.status === "COMPLETED") completed += 1;
+    else if (task.dueDate) {
+      const days = daysBetween(today, utcToZoned(task.dueDate, timeZone).date);
+      if (days >= 0 && days <= 6) dueThisWeek += 1;
+    }
+  }
+  return { total: tasks.length, completed, dueThisWeek };
+}
+
+/** The next open tasks, already ordered by due date (undated last). */
+function upcomingTasks(
+  tasks: TaskDocument[],
+  members: Awaited<ReturnType<typeof listMembersWithUsers>>,
+  events: EventDocument[],
+  timeZone: string,
+): DashboardTask[] {
+  const names = new Map(members.map((m) => [m._id.toString(), m.user?.name ?? null]));
+  const eventNames = new Map(events.map((e) => [e._id.toString(), e.name]));
+  return tasks
+    .filter((task) => task.status !== "COMPLETED")
+    .slice(0, TASK_PREVIEW)
+    .map((task) => ({
+      id: task._id.toString(),
+      title: task.title,
+      // Archived events aren't in the active list; the task page still shows them.
+      eventName: task.eventId ? (eventNames.get(task.eventId.toString()) ?? null) : null,
+      assigneeName: task.assignedMembershipId
+        ? (names.get(task.assignedMembershipId.toString()) ?? null)
+        : null,
+      dueDate: task.dueDate ? utcToZoned(task.dueDate, timeZone).date : null,
+      status: task.status,
+    }));
 }

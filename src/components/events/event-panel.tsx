@@ -118,7 +118,10 @@ export function EventPanel({
         ? await submitAuth<EventView>("/api/events", createPayload(values, timeZone))
         : await submitAuth<EventView>(
             `/api/events/${eventId}`,
-            patchPayload(initial, values, timeZone, original),
+            {
+              ...patchPayload(initial, values, timeZone, original),
+              ...(original ? { version: original.version } : {}),
+            },
             fetch,
             "PATCH",
           );

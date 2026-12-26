@@ -66,6 +66,13 @@ const MATERIAL = {
   archive: "archive",
   external: "open_in_new",
   search: "search",
+  delete: "delete",
+  expand: "expand_more",
+  tune: "tune",
+  circle: "radio_button_unchecked",
+  taskDone: "task_alt",
+  filterOff: "filter_list_off",
+  undo: "undo",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

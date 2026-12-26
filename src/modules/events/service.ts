@@ -34,6 +34,9 @@ async function weddingIdOf(user: PublicUser): Promise<Types.ObjectId> {
   return new Types.ObjectId(current.wedding._id);
 }
 
+const eventConflict = () =>
+  new AppError("CONFLICT", "Someone else changed this event. Reload it and try again.");
+
 const OPTIONAL_TEXT = ["venueName", "address", "description", "dressCode", "theme"] as const;
 
 export function toEventView(event: EventDocument): EventView {
@@ -49,6 +52,7 @@ export function toEventView(event: EventDocument): EventView {
     dressCode: event.dressCode ?? null,
     theme: event.theme ?? null,
     archivedAt: event.archivedAt ? event.archivedAt.toISOString() : null,
+    version: event.__v,
   };
 }
 
@@ -98,6 +102,8 @@ export async function updateEvent(
   const weddingId = await weddingIdOf(user);
   const current = await requireEvent(weddingId, eventId);
   if (current.archivedAt) throw new AppError("EVENT_ARCHIVED", ARCHIVED_READ_ONLY, { status: 409 });
+  // The form sends the version it loaded: someone else's save since then is a clash.
+  if (input.version !== undefined && input.version !== current.__v) throw eventConflict();
 
   // Check the merged start/end pair, not just the fields sent.
   const startsAt = input.startsAt ? new Date(input.startsAt) : current.startsAt;
@@ -135,7 +141,7 @@ export async function updateEvent(
   const now = await findWeddingEvent(eventId, weddingId);
   if (!now) throw new AppError("NOT_FOUND", "Event not found");
   if (now.archivedAt) throw new AppError("EVENT_ARCHIVED", ARCHIVED_READ_ONLY, { status: 409 });
-  throw new AppError("CONFLICT", "Someone else changed this event. Reload it and try again.");
+  throw eventConflict();
 }
 
 export async function archiveEvent(

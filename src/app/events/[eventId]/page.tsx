@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { Types } from "mongoose";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { EventDetail, EventDetailSkeleton } from "@/components/events/event-detail";
 import { IconFont } from "@/components/icons";
 import { WeddingShell } from "@/components/layout/wedding-shell";
+import { EventTasksCard } from "@/components/tasks/event-tasks-card";
+import { todayInTimeZone } from "@/lib/dates";
 import { getEvent } from "@/modules/events/service";
+import { listEventTasks } from "@/modules/tasks/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
 import { isObjectId } from "@/server/db/object-id";
@@ -50,12 +54,25 @@ async function EventLoader({ params }: { params: Params }) {
   });
   if (!event) notFound();
 
+  // Due dates ("Overdue", "Tomorrow") depend on today's date.
+  await connection();
+  const tasks = await listEventTasks(user, new Types.ObjectId(eventId));
+  const { timeZone } = current.wedding;
   return (
     <WeddingShell user={user} current={current}>
       <EventDetail
         initialEvent={event}
         timeZone={current.wedding.timeZone}
         weddingDate={current.wedding.weddingDate}
+        tasksCard={
+          <EventTasksCard
+            eventId={event.id}
+            initialTasks={tasks}
+            archived={event.archivedAt !== null}
+            timeZone={timeZone}
+            today={todayInTimeZone(timeZone)}
+          />
+        }
       />
     </WeddingShell>
   );

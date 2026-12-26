@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 5a, wedding events (2026-12-26)
-- **Next step:** 5b tasks: Stitch prompt written, waiting for the designs
+- **Last completed step:** 5b, task management (2026-12-26, not yet committed)
+- **Next step:** to be chosen: 6 guests & RSVP, or 2b forgot password
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 470 tests and the production build all pass.
+- **Checks:** lint, typecheck, 503 tests and the production build all pass.
 
 ## How we work
 
@@ -40,7 +40,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)       |
 | 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
 | 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)       |
-| 5b  | Tasks                                                           | Not started                |
+| 5b  | Tasks (from a Stitch design)                                    | ✅ Done (2026-12-26)       |
 | 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started                |
 | 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started                |
 | 8   | Expenses, vendors and vendor discovery                          | Not started                |
@@ -154,6 +154,17 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 5b: Task management (done)
+
+Built from the 35 Stitch "Tasks" screens (`docs/design/tasks/`), adjusted as agreed (DECISIONS #32–33).
+
+- **Tasks page** (`/tasks`, now in the menu): progress strip (done, due this week, overdue), All / My / Completed views, search, Status / Event / Assigned to / Priority filters (a filter sheet on phones), a table on desktop and cards on phones, empty state with starter tasks, "no matches" state, skeleton and error page.
+- **Quick actions:** tick to complete, change status from the pill, "Marked as completed · Undo" toast; Edit / Delete from each row's menu; delete asks first.
+- **Add / edit panel:** task, description, event, assignee (with "Assign to me"), due date with quick dates (Today, Tomorrow, Next week, Before the wedding), priority, status; note when due after the wedding or linked to an archived event; saving, offline and server banners; "Someone else updated this task" with Reload latest version; discard dialog; Delete task.
+- **Event page:** "Tasks for this event" with progress, tick boxes and "+ Add task for this event". **Dashboard:** "Tasks completed" and "Upcoming tasks" use real tasks once there is one.
+- **API:** `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:taskId` (API_DESIGN §34–38), module `src/modules/tasks`. Removing a member unassigns their tasks.
+- **Verified:** lint, typecheck, 503 tests and the build pass. Tests cover validation, defaults, completedAt following the status, ordering and paging, every filter including "none" and "mine", links only to current members and active events of the same wedding, archived-event links kept, stale-version edits refused, real delete, Managers allowed, removed members' tasks unassigned, other weddings' tasks 404 and never listed (also on the dashboard), the form, views, filters, Undo, rollback on failure, reload after a clash and delete. Checked in Chrome against Atlas: empty state, adding through the form with quick date and "Assign to me", list with overdue and completed rows, tick and Undo, the event page card and its "Add task" link, the dashboard cards, no console errors. Found and fixed in Chrome: the task schema pulled the database library into the browser bundle. The code review fixed the API order of completed tasks, and found that edit clashes went undetected (tasks and events); edit forms now send the version they loaded, and a stale save gets the clash message.
+
 ## Step 5a: Wedding events (done)
 
 Built from the 26 Stitch "Events" screens (`docs/design/events/`), adjusted as agreed (DECISIONS #31).
@@ -244,6 +255,6 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: 5b tasks
+## Next step: to be chosen
 
-Tasks (PRD 9.6) can link to events now. The Stitch prompt is ready in `docs/design/tasks/STITCH_PROMPT.md` (three parts); the gaps are settled in DECISIONS #32. Waiting for the designs. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.
+Options: 6 guests & RSVP (fills the "Guests invited" box on event pages and the dashboard's guest card), 2b forgot/reset password (Resend is ready), or the remaining auth review findings. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.

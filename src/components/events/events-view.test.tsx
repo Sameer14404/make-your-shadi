@@ -19,6 +19,7 @@ const base: Omit<EventView, "id" | "name" | "startsAt"> = {
   dressCode: null,
   theme: null,
   archivedAt: null,
+  version: 0,
 };
 const haldi: EventView = {
   ...base,

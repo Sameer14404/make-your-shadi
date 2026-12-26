@@ -92,6 +92,8 @@ export type CreateEventData = z.output<typeof createEventSchema>;
 
 export const updateEventSchema = z
   .strictObject({
+    /** The version the form loaded; a newer saved version means a clash (409 CONFLICT). */
+    version: z.number().int().min(0).optional(),
     name: eventName.optional(),
     type: z.enum(EVENT_TYPES, { error: "Choose an event type" }).nullable().optional(),
     startsAt: instant.optional(),
@@ -102,9 +104,13 @@ export const updateEventSchema = z
     dressCode: clearable(EVENT_TEXT_MAX),
     theme: clearable(EVENT_TEXT_MAX),
   })
-  .refine((input) => Object.values(input).some((value) => value !== undefined), {
-    message: "Change at least one detail",
-  })
+  .refine(
+    (input) =>
+      Object.entries(input).some(([key, value]) => key !== "version" && value !== undefined),
+    {
+      message: "Change at least one detail",
+    },
+  )
   .refine(endAfterStart, { message: END_AFTER_START, path: ["endsAt"] });
 export type UpdateEventInput = z.input<typeof updateEventSchema>;
 export type UpdateEventData = z.output<typeof updateEventSchema>;
@@ -131,4 +137,6 @@ export type EventView = {
   dressCode: string | null;
   theme: string | null;
   archivedAt: string | null;
+  /** Changes on every save; sent back with edits to catch clashes. */
+  version: number;
 };

@@ -12,6 +12,7 @@ export const ONBOARDING_HREF = "/onboarding";
 /** Settings → Wedding details (PRD 9.25). */
 export const WEDDING_DETAILS_HREF = "/settings/wedding";
 export const EVENTS_HREF = "/events";
+export const TASKS_HREF = "/tasks";
 
 /** Settings → Wedding members (PRD 9.4). */
 export const MEMBERS_HREF = "/settings/members";

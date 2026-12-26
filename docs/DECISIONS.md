@@ -288,6 +288,25 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Archived event:** a task keeps its link to an archived event; the UI shows the event as "(archived)". New tasks can't be linked to an archived event.
 - **Design:** Stitch prompt in `docs/design/tasks/STITCH_PROMPT.md`.
 
+## Recorded at step 5b (tasks)
+
+### 33. Task management
+
+- **Design:** the 35 Stitch "Tasks — …" screens (in `docs/design/tasks/`). Their look is followed; the sidebar keeps our menu (no "Family members").
+- **Chosen by the user while building:**
+  - **Edit clash:** "Someone else updated this task" offers only **Reload latest version** (the form reloads with their save; you re-apply yours). No "keep my changes / overwrite", so nobody's work is silently lost.
+  - **No designs for the event page and dashboard:** built in the Tasks style. The event page's "Tasks for this event" lists its tasks with tick boxes, "N of M done" and "+ Add task for this event" (opens Tasks with that event chosen). The dashboard's "Tasks completed" card and "Upcoming tasks" (next 5 open) use real tasks once the wedding has one, with "View all tasks".
+  - **Order:** open tasks first by due date (undated last), then completed ones, most recently done first (with #32).
+- **Removed members:** DECISIONS #32 (their tasks become Unassigned, in the removal transaction) is followed over API_DESIGN's "Former member" note.
+- **Linking rules:** a new or changed assignee must be a current member, and a new or changed event an active event, of the same wedding. Otherwise `400 VALIDATION_ERROR` on that field (`assignedMembershipId` / `eventId`), the same for missing and other-wedding ids so nothing leaks. An existing link to an archived event is kept (shown "(archived)") until changed.
+- **Due dates:** sent and stored as midnight of the due day in the wedding's time zone (API_DESIGN §35). "Overdue" = not completed and due before today there; "due this week" = open and due today through six days on.
+- **Delete** is a real delete and returns `200 { success: true }`; the browser helper now accepts that answer.
+- **Quick status:** ticking a task or picking a status from its pill saves at once, shows "Marked as completed · Undo", and is put back if the save fails.
+- **Page loads everything:** the Tasks page loads all of the wedding's tasks once and filters in the browser (views, search, the four filters; phones use a filter sheet). `GET /api/tasks` keeps paging (50 by default, at most 100) for other uses.
+- **"My tasks"** uses the caller's membership, now part of `getCurrentWedding`.
+- **Edit clashes, for tasks and events:** responses carry a `version`, and the edit forms send back the version they loaded (`PATCH … { …changes, version }`). If someone saved since, the answer is `409 CONFLICT`: tasks offer "Reload latest version", events ask to reopen. Without `version` (e.g. one-tap status changes) only the server's own read-then-write check applies. Found by the step 5b code review; it fixes the same gap in events (#31).
+- **Shared ObjectId check** moved to `src/lib/object-id.ts` so browser code can validate ids without loading Mongoose; `src/server/db/object-id.ts` re-exports it.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

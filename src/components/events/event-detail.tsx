@@ -20,10 +20,13 @@ export function EventDetail({
   initialEvent,
   timeZone,
   weddingDate,
+  tasksCard,
 }: {
   initialEvent: EventView;
   timeZone: string;
   weddingDate: string;
+  /** "Tasks for this event", rendered by the page. */
+  tasksCard?: React.ReactNode;
 }) {
   const [event, setEvent] = useState(initialEvent);
   const actions = useEventActions({
@@ -160,8 +163,8 @@ export function EventDetail({
         )}
       </InfoCard>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <SoonCard icon="check" title="Tasks for this event" />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        {tasksCard ?? <SoonCard icon="check" title="Tasks for this event" />}
         <SoonCard icon="users" title="Guests invited" />
       </div>
 

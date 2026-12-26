@@ -30,14 +30,21 @@ import { baseSlug, nextFreeSlug } from "./slug";
 export const ALREADY_HAS_WEDDING_MESSAGE = "You already have a wedding.";
 const SLUG_ATTEMPTS = 5;
 
-export type CurrentWedding = { wedding: WeddingDocument; role: "ADMIN" | "MANAGER" };
+export type CurrentWedding = {
+  wedding: WeddingDocument;
+  role: "ADMIN" | "MANAGER";
+  /** The caller's own membership (e.g. for "My tasks"). */
+  membershipId: string;
+};
 
 /** The signed-in user's wedding via their membership, or null if they have none. */
 export async function getCurrentWedding(user: PublicUser): Promise<CurrentWedding | null> {
   const membership = await findMembershipByUserId(new Types.ObjectId(user.id));
   if (!membership) return null;
   const wedding = await findWeddingById(membership.weddingId);
-  return wedding ? { wedding, role: membership.role } : null;
+  return wedding
+    ? { wedding, role: membership.role, membershipId: membership._id.toString() }
+    : null;
 }
 
 export async function hasWedding(user: PublicUser): Promise<boolean> {

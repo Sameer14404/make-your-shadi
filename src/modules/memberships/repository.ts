@@ -2,6 +2,7 @@ import "server-only";
 
 import mongoose, { type ClientSession, type Types } from "mongoose";
 
+import { unassignMemberTasks } from "@/modules/tasks/repository";
 import { WeddingModel } from "@/modules/weddings/model";
 import { connectToDatabase } from "@/server/db/mongoose";
 
@@ -106,6 +107,7 @@ export async function removeMembershipKeepingAnAdmin(
       }
     }
     await MembershipModel.deleteOne({ _id: membershipId, weddingId }, { session }).exec();
+    await unassignMemberTasks(membershipId, weddingId, session);
     result = "removed";
   });
   return result;

@@ -48,8 +48,11 @@ export async function submitAuth<T>(
   }
 
   if (response.ok) {
-    const data = (json as { data?: T } | null)?.data;
-    return data === undefined ? { ok: false, kind: "server" } : { ok: true, data };
+    const body = json as { data?: T; success?: boolean } | null;
+    // `{ success: true }` answers a delete (API_DESIGN §9); there's no data to return.
+    if (body?.data === undefined && body?.success === true)
+      return { ok: true, data: undefined as T };
+    return body?.data === undefined ? { ok: false, kind: "server" } : { ok: true, data: body.data };
   }
 
   const error = (json as ErrorBody | null)?.error;

@@ -47,6 +47,7 @@ describe("AppShell", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/dashboard",
       "/events",
+      "/tasks",
       "/settings/wedding",
       "/settings/members",
     ]);

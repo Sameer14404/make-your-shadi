@@ -20,7 +20,7 @@ describe("sampleDashboard", () => {
   });
 
   it("dates sample tasks and payments after today, assigned to the couple", () => {
-    for (const task of sample.upcomingTasks) expect(task.dueDate > "2026-12-26").toBe(true);
+    for (const task of sample.upcomingTasks) expect(task.dueDate! > "2026-12-26").toBe(true);
     for (const p of sample.upcomingPayments) expect(p.dueDate > "2026-12-26").toBe(true);
     expect(new Set(sample.upcomingTasks.map((t) => t.assigneeName))).toEqual(
       new Set(["Princi", "Akshay"]),

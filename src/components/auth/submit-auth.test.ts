@@ -22,6 +22,14 @@ describe("submitAuth", () => {
     );
   });
 
+  it("accepts a delete's { success: true }, but not an empty success", async () => {
+    expect(await submitAuth("/x", {}, respond(200, { success: true }), "DELETE")).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(await submitAuth("/x", {}, respond(200, {}))).toEqual({ ok: false, kind: "server" });
+  });
+
   it("maps validation and duplicate-email errors to field errors", async () => {
     const details = { email: "Enter a valid email address" };
     expect(
