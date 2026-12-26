@@ -50,11 +50,10 @@ export const serverEnvSchema = publicEnvSchema.extend({
   PASSWORD_RESET_TTL_MINUTES: positiveInt(60),
   MEMBER_INVITE_TTL_DAYS: positiveInt(7),
 
-  // Steps 9–10: Cloudflare R2
-  R2_ACCOUNT_ID: optionalString,
-  R2_ACCESS_KEY_ID: optionalString,
-  R2_SECRET_ACCESS_KEY: optionalString,
-  R2_BUCKET_NAME: optionalString,
+  // Steps 9–10: Cloudinary photo storage (DECISIONS #37, replaces R2)
+  CLOUDINARY_CLOUD_NAME: optionalString,
+  CLOUDINARY_API_KEY: optionalString,
+  CLOUDINARY_API_SECRET: optionalString,
 
   // Steps 2, 4, 6–7: Resend
   RESEND_API_KEY: optionalString,

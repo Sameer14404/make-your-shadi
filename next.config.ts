@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // Invitation links carry a secret: keep them out of the dev request log (API_DESIGN §50).
   logging: {
     incomingRequests: {
-      ignore: [/\/(invite|join)\//, /\/api\/public\/(invitations|member-invitations)\//],
+      ignore: [/\/(invite|join|gallery)\//, /\/api\/public\/(invitations|member-invitations|galleries)\//],
     },
   },
   // No page may be shown inside another site's frame (clickjacking, review finding #3).

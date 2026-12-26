@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akshay &amp; Princi — Share Gallery &amp; QR Codes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ea8a41b63e323aba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7D5A68',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFE3E7',
+        'on-primary-container': '#2B2224',
+        'secondary': '#6F4E43',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9C2C6',
+        'on-secondary-container': '#2B2224',
+        'surface': '#FBF7F5',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F5EEEC',
+        'on-surface': '#2B2224',
+        'on-surface-variant': '#6B5E61',
+        'outline': '#E8DEDA',
+        'outline-strong': '#D1C1BC',
+        'status-done-bg': '#E6EFE8',
+        'status-done-text': '#3D6B4C',
+        'status-progress-bg': '#F3EAE0',
+        'status-progress-text': '#7A5A3E',
+        'status-pending-bg': '#E6EBF2',
+        'status-pending-text': '#4A5F7E',
+        'status-declined-bg': '#EFECEB',
+        'status-declined-text': '#5E5658',
+        'status-error-bg': '#F6ECEF',
+        'status-error-border': '#7D4856',
+        'status-error-text': '#5C2B38',
+        'event-haldi-bg': '#F4EFE6',
+        'event-haldi-text': '#6B5D4A',
+        'event-mehndi-bg': '#E6EFE8',
+        'event-mehndi-text': '#3D6B4C',
+        'event-sangeet-bg': '#EFEAF4',
+        'event-sangeet-text': '#5E4D75',
+        'event-wedding-bg': '#EFE3E7',
+        'event-wedding-text': '#7D5A68',
+        'event-reception-bg': '#E6EBF2',
+        'event-reception-text': '#4A5F7E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar (260px) -->
+    <aside class="w-[260px] shrink-0 min-h-screen bg-surface-card border-r border-outline flex flex-col py-lg px-md">
+      <div class="flex flex-col gap-lg">
+        <div class="px-sm pb-md border-b border-outline">
+          <p class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">Akshay ❤️ Princi</p>
+          <p class="font-body text-label-md text-on-surface-variant mt-xs" data-design-text-token="label-md">14 Feb 2027 · Dehradun</p>
+        </div>
+        <nav aria-label="Primary navigation" class="flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Plan</p>
+            <a href="#events" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Events</span>
+            </a>
+            <a href="#tasks" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Tasks</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">People</p>
+            <a href="#guests" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Guests &amp; RSVP</span>
+            </a>
+            <a href="#family" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">diversity_3</span>
+              <span data-design-text-token="label-lg">Family members</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Share</p>
+            <a href="#photos" aria-current="page" class="flex items-center gap-sm min-h-[40px] px-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_library</span>
+              <span data-design-text-token="label-lg">Photos</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <p class="px-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Settings</p>
+            <a href="#wedding-details" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-lg">Wedding details</span>
+            </a>
+            <a href="#wedding-members" class="flex items-center gap-sm min-h-[40px] px-sm rounded text-on-surface hover:bg-surface-subtle font-body text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-lg">Wedding members</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 px-xl flex items-center justify-between border-b border-outline bg-surface">
+        <a href="#photos" class="inline-flex items-center gap-xs font-body text-label-lg text-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to photos</span>
+        </a>
+        <div class="flex items-center -space-x-2">
+          <span class="w-9 h-9 rounded-full bg-primary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-primary-container" data-design-text-token="label-md">AS</span>
+          <span class="w-9 h-9 rounded-full bg-secondary-container border-2 border-surface-card flex items-center justify-center font-body text-label-md text-on-secondary-container" data-design-text-token="label-md">PS</span>
+        </div>
+      </header>
+
+      <main class="max-w-[1040px] w-full mx-auto px-xl py-xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Share gallery &amp; QR codes</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Let guests view and upload photos by scanning a QR code at your celebrations.</p>
+        </div>
+
+        <!-- Guest Access Switches -->
+        <section aria-label="Guest access settings" class="bg-surface-card border border-outline rounded-md p-lg grid grid-cols-2 gap-lg">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Gallery open to guests</span>
+              <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="body-sm">Anyone with the link or QR can browse photos.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Gallery open to guests" class="w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-on-primary"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-md border-l border-outline pl-lg">
+            <div class="flex flex-col gap-xs">
+              <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Guests can upload</span>
+              <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="body-sm">Guests can add photos directly to event albums.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Guests can upload" class="w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-on-primary"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tabs: Whole wedding / By event -->
+        <div class="flex items-center gap-sm border-b border-outline" role="tablist" aria-label="QR code scope">
+          <button type="button" role="tab" aria-selected="true" class="min-h-[44px] px-lg border-b-2 border-primary font-body text-label-lg text-primary">
+            <span data-design-text-token="label-lg">Whole wedding</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[44px] px-lg border-b-2 border-transparent font-body text-label-lg text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-lg">By event</span>
+          </button>
+        </div>
+
+        <!-- Whole Wedding QR + Printable Card -->
+        <section class="grid grid-cols-2 gap-xl items-stretch">
+          <!-- Main QR & Link Controls -->
+          <div class="bg-surface-card border border-outline rounded-md p-xl flex flex-col justify-between gap-lg">
+            <div class="flex flex-col gap-sm">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Main wedding QR code</h2>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Guests can view all albums and pick which celebration they are uploading to.
+              </p>
+            </div>
+
+            <div class="flex items-center justify-center py-md">
+              <div class="p-md bg-surface-card border border-outline rounded-md">
+                <svg width="160" height="160" viewBox="0 0 160 160" fill="none" aria-label="Main wedding QR code" class="text-on-surface">
+                  <rect width="160" height="160" fill="#FFFFFF"></rect>
+                  <rect x="12" y="12" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="24" y="24" width="16" height="16" fill="currentColor"></rect>
+                  <rect x="108" y="12" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="120" y="24" width="16" height="16" fill="currentColor"></rect>
+                  <rect x="12" y="108" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="24" y="120" width="16" height="16" fill="currentColor"></rect>
+                  <path d="M68 16h12v12H68zM84 28h12v12H84zM68 44h24v12H68zM16 68h12v12H16zM36 68h20v12H36zM68 68h12v24H68zM92 68h20v12H92zM124 68h20v20h-20zM68 104h24v12H68zM104 96h12v24h-12zM124 104h20v12h-20zM68 128h16v16H68zM96 128h20v16H96zM128 128h16v16h-16z" fill="currentColor"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center gap-sm bg-surface border border-outline rounded px-md py-xs">
+                <span class="font-body text-label-md text-on-surface-variant truncate flex-1" data-design-text-token="body-sm">makemymarriage.app/g/akshay-princi</span>
+                <button type="button" class="inline-flex items-center gap-xs min-h-[36px] px-sm rounded text-primary font-body text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                  <span data-design-text-token="label-md">Copy</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-sm">
+                <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                  <span data-design-text-token="label-lg">Download QR</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded bg-primary text-on-primary font-body text-label-lg">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                  <span data-design-text-token="label-lg">Print QR</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Card Preview -->
+          <div class="bg-surface-card border border-outline rounded-md p-xl flex flex-col justify-between gap-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Printable table card</span>
+              <span class="px-sm py-xs rounded-full bg-surface-subtle font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">A5 / 5×7 in</span>
+            </div>
+
+            <div class="bg-surface border border-outline-strong rounded-md p-xl flex flex-col items-center text-center gap-md">
+              <span class="font-body text-label-sm text-primary uppercase tracking-wider" data-design-text-token="label-sm">Akshay &amp; Princi · 14 Feb 2027</span>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Share the Memories 📸</h3>
+              <div class="p-sm bg-surface-card border border-outline rounded-md">
+                <svg width="112" height="112" viewBox="0 0 160 160" fill="none" aria-label="Printable card QR code" class="text-on-surface">
+                  <rect width="160" height="160" fill="#FFFFFF"></rect>
+                  <rect x="12" y="12" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="24" y="24" width="16" height="16" fill="currentColor"></rect>
+                  <rect x="108" y="12" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="120" y="24" width="16" height="16" fill="currentColor"></rect>
+                  <rect x="12" y="108" width="40" height="40" rx="4" stroke="currentColor" stroke-width="8"></rect>
+                  <rect x="24" y="120" width="16" height="16" fill="currentColor"></rect>
+                  <path d="M68 16h12v12H68zM84 28h12v12H84zM68 44h24v12H68zM16 68h12v12H16zM36 68h20v12H36zM68 68h12v24H68zM92 68h20v12H92zM124 68h20v20h-20zM68 104h24v12H68zM104 96h12v24h-12zM124 104h20v12h-20zM68 128h16v16H68zM96 128h20v16H96zM128 128h16v16h-16z" fill="currentColor"></path>
+                </svg>
+              </div>
+              <p class="font-body text-label-md text-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+                Scan with your phone camera to view photos and upload your favourites.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-sm">
+              <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                <span data-design-text-token="label-lg">Download card</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded bg-primary text-on-primary font-body text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                <span data-design-text-token="label-lg">Print card</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

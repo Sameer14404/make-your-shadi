@@ -3,6 +3,7 @@ import {
   MEMBERS_HREF,
   TASKS_HREF,
   GUESTS_HREF,
+  PHOTOS_HREF,
   WEDDING_DETAILS_HREF,
 } from "@/components/auth/auth-routes";
 import type { IconName } from "@/components/icons";
@@ -49,7 +50,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: "Invitations", icon: "mail", step: 6 },
       { label: "Website", icon: "globe", step: 9 },
-      { label: "Photos", icon: "image", step: 10 },
+      { label: "Photos", icon: "image", href: PHOTOS_HREF, step: 10 },
       { label: "Live stream", icon: "video", step: 9 },
     ],
   },

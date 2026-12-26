@@ -336,6 +336,34 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Counts:** "Total invited" is people (sum of party sizes) with the number of invitations under it; Attending shows people, Pending and Declined show invitations. The dashboard's guest card and each event card's "N guests" (people invited) use real data once the wedding has a guest (`sample.guestSummary`). Event pages show "Guests invited" for that event.
 - **Shared form controls** (`Select`, `Segmented`, `Note`) moved to `src/components/forms/choice-fields.tsx`.
 
+## Recorded before step 10 (gallery), agreed with the user
+
+### 36. Photo gallery, guest uploads and QR codes: settled gaps
+
+- **Order:** the gallery (roadmap step 10) is built before step 7 (email). Cloudflare R2 (bucket, keys, CORS) is set up by the user at the end of the step; the code waits on it.
+- **Guests can download** photos as well as view and upload (PRD 9.20 lists only view and upload). They can never delete.
+- **Albums by event:** each photo belongs to one active event of the wedding or to "Other memories" (no event).
+- **Per-event QR codes** (user request): besides the stable wedding QR code (PRD 9.23), each event has its own code: the gallery link with the event, e.g. `/gallery/<token>?event=<eventId>`. It opens the guest gallery on that album and pre-selects it for uploads (the guest may change it). The event id is checked against the wedding; an unknown or archived event falls back to "Other memories" with a note. The gallery token stays the only secret.
+- **Optional guest name** on uploads ("So the couple knows who shared them"), stored on the photo; not in DATABASE_DESIGN §60.
+- **Move to album:** members can change a photo's event (not in API_DESIGN; added for the selection bar).
+- **Previews made in the browser:** before uploading, the browser makes a smaller preview (about 1600 px, JPEG) next to the original, so the grid loads fast without a server image library. Download gives the original.
+- **Limits:** JPG, PNG or WebP; up to 20 MB each; up to 50 per batch; short-lived signed upload URLs; per-gallery and per-IP rate limits on guest uploads.
+- **No ZIP "download all"** in V1 (needs a new dependency and server work); members can select several photos to download.
+- **Couple controls:** "Gallery open to guests" and "Guests can upload" switches (API_DESIGN §73–74).
+
+### 37. Photo storage on Cloudinary, and how the gallery is built
+
+- **Cloudinary replaces Cloudflare R2** (user's choice) for gallery photos and, later, cover images. It is called through its plain HTTP APIs from `src/server/storage/cloudinary-adapter.ts`; no SDK is added. Business code uses the `PhotoStorage` interface only. The unused `@aws-sdk/*` packages and `R2_*` settings were removed; `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are server-only.
+- **Private photos:** images are stored as `type=authenticated` and shown only through URLs signed with the API secret. Those URLs can't be guessed or altered, but Cloudinary's free plan has no expiry on them, so anyone given a photo's URL can keep opening it. The gallery link is the real secret, as for invitations.
+- **Uploads:** the server returns a signed Cloudinary upload (one hour, `overwrite=false`, `allowed_formats=jpg,png,webp,heic,heif`) plus our own `uploadToken` (HMAC with `AUTH_TOKEN_PEPPER`, naming the wedding, object key, album, uploader and expiry). The browser posts the file to Cloudinary, then confirms with the token and Cloudinary's signed upload response; the server checks Cloudinary's signature (no Admin API call, whose free quota is ~500/hour). Confirming twice is harmless. This replaces API_DESIGN §77/§82's `{objectKey, filename, mimeType, sizeBytes}` body.
+- **Limits:** 10 MB per photo (the free plan's limit; the design said 20 MB), 50 per batch, three uploads at a time. A file that breaks the rules after upload is deleted again. Guests: 400 upload calls per hour per IP and 4000 per wedding; gallery views 240 per minute per IP.
+- **Sizes** are made by Cloudinary: a 480 px square thumbnail, an up to 1800 px view, and the original as a download (`fl_attachment`). HEIC photos are converted for viewing. Turn on "Strict transformations" in Cloudinary; signed URLs still work.
+- **Albums:** active events plus "Other memories" (no event, or an archived event). Photos are listed newest first in cursor pages of 30.
+- **Extra endpoints:** `GET /api/photos/albums` (counts), `POST /api/photos/bulk` (delete or move up to 100). Delete removes the Cloudinary image first; a photo whose image couldn't be removed stays listed (503).
+- **Who uploaded:** members' uploads carry their name; guests may give one. The members' page can filter Everyone / Our team / Guests.
+- **Pages:** `/photos`, `/photos/share` (switches, whole-wedding and per-event QR cards, Download PNG, Print), `/photos/print?event=…` (A5 card), and the public `/gallery/<token>?event=…`, whose header shows the album's newest photo (else the invitation's welcome photo). Gallery URLs are hidden from the dev request log and signed Cloudinary URLs are redacted in logs.
+- **Downloads of several photos** start one by one; there is still no ZIP.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

@@ -81,6 +81,18 @@ const MATERIAL = {
   cloudOff: "cloud_off",
   decline: "cancel",
   share: "share",
+  // Photo gallery
+  upload: "cloud_upload",
+  download: "download",
+  chevronLeft: "chevron_left",
+  chevronRight: "chevron_right",
+  moveAlbum: "drive_file_move",
+  print: "print",
+  addPhoto: "add_a_photo",
+  camera: "photo_camera",
+  pause: "pause_circle",
+  selectBox: "check_box",
+  tick: "check",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

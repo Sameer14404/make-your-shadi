@@ -20,6 +20,14 @@ export async function findWeddingById(weddingId: Types.ObjectId): Promise<Weddin
     .exec();
 }
 
+/** The wedding behind a gallery link or QR code (not deleted). */
+export async function findWeddingByGalleryToken(token: string): Promise<WeddingDocument | null> {
+  await connectToDatabase();
+  return WeddingModel.findOne({ "gallery.token": token, deletedAt: { $exists: false } })
+    .lean<WeddingDocument>()
+    .exec();
+}
+
 /** Slugs already used that start with `base` (for the collision suffix). */
 export async function findSlugsStartingWith(base: string): Promise<string[]> {
   await connectToDatabase();

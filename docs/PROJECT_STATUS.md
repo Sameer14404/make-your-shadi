@@ -7,6 +7,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 ## Current state
 
 - **Last completed step:** 6, guests and RSVP (2026-12-26)
+- **Last completed step:** 10, photo gallery, guest uploads and QR codes (2026-12-26)
 - **Next step:** to be chosen: 7 email invitations & reminders, or 2b forgot password
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
 - **Checks:** lint, typecheck, 537 tests and the production build all pass.
@@ -266,6 +267,10 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 - Log failed sign-ins and rate-limit hits (without email or password) so attacks are visible.
 - Consider creating indexes with a one-off script instead of Mongoose `autoIndex` at server start.
 
-## Next step: to be chosen
+## Step 10: Photo gallery, guest uploads and QR codes (done)
 
-Options: 7 email invitations, resends and RSVP reminders (Resend is ready; adds "Send invitation" and "Remind pending guests"), or 2b forgot/reset password. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.
+Built from the 27 Stitch screens (`docs/design/gallery/`), DECISIONS #36–37. Photos page with albums, uploader filter, viewer, multi-select download/move/delete and the upload panel; Share & QR codes page with switches and per-event QR cards; printable A5 cards; the guest gallery from a link or QR code with a three-step phone upload. Lint, typecheck, 557 tests and the build pass. Checked in Chrome with real Cloudinary uploads: member upload, viewer, move, the Haldi QR link, a guest upload with a name, and delete; fixed in Chrome: switch knobs, dropdown arrows, a stuck Upload button and "1 photos". The code review fixed missing status colours, a load-more race, the gallery page's error handling and refused guest uploads left in Cloudinary.
+
+## Previous plan: 10 photo gallery (before 7)
+
+Members' Photos page, guest gallery from a stable link and QR codes (one for the wedding, one per event), direct-to-R2 uploads. The Stitch prompt is ready in `docs/design/gallery/STITCH_PROMPT.md` (three parts); the gaps are settled in DECISIONS #36. Needs Cloudflare R2 set up by the user at the end of the step. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.

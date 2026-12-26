@@ -19,8 +19,8 @@ export const REDACTED = "[REDACTED]";
 const SENSITIVE_KEY =
   /pass(word|wd)?|secret|token|cookie|authorization|signature|pepper|api[-_]?key|credential|session|^otp$/i;
 
-/** Signed object-storage URLs (S3/R2 presigned query parameters). */
-const SIGNED_URL = /x-amz-(signature|credential|security-token)=|[?&]signature=/i;
+/** Signed storage URLs: S3-style presigned queries and Cloudinary `/s--abcd1234--/` paths. */
+const SIGNED_URL = /x-amz-(signature|credential|security-token)=|[?&]signature=|\/s--[\w-]{8}--\//i;
 
 /** Path segments that carry a secret token: `/invite/<token>`, `/join/<token>`, `/api/public/galleries/<token>/…`. */
 const TOKEN_PATH =
