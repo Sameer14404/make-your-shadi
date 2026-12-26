@@ -11,7 +11,6 @@ import {
   createUser,
   deleteUserById,
   findUserByEmail,
-  findUserById,
   isDuplicateKeyError,
 } from "@/modules/users/repository";
 
@@ -23,7 +22,7 @@ import {
   type SignupInput,
   normalizeEmail,
 } from "./schemas";
-import { createSession, deleteSession, findActiveSession } from "./session-repository";
+import { createSession, deleteSession, findActiveSessionUser } from "./session-repository";
 
 /**
  * Accounts and sessions (API_DESIGN §11–§14, SYSTEM_DESIGN §8–§11).
@@ -130,9 +129,7 @@ export async function getSessionUser(
   now = new Date(),
 ): Promise<PublicUser | null> {
   if (!token || !TOKEN_SHAPE.test(token)) return null;
-  const session = await findActiveSession(hashToken(token), now);
-  if (!session) return null;
-  const user = await findUserById(session.userId);
+  const user = await findActiveSessionUser(hashToken(token), now);
   return user ? toPublicUser(user) : null;
 }
 

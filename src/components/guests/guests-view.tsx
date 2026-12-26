@@ -591,7 +591,7 @@ export function GuestsView({
               aria-busy={loading}
               className={cn(
                 "rounded-xl border border-border bg-surface transition-opacity",
-                loading && "opacity-60",
+                loading ? "opacity-60 delay-200" : "delay-0",
               )}
             >
               <div

@@ -77,7 +77,7 @@ export const DATE_RANGE_OPTIONS: { value: Exclude<DateRange, "">; label: string 
   { value: "7d", label: "Last 7 days" },
   { value: "30d", label: "Last 30 days" },
   { value: "month", label: "This month" },
-  { value: "custom", label: "Custom range…" },
+  { value: "custom", label: "Custom" },
 ];
 
 /** The from/to days a date range means, counted from the wedding's today. */

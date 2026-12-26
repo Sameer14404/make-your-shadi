@@ -3,7 +3,7 @@ import "server-only";
 import mongoose, { type ClientSession, type Types } from "mongoose";
 
 import { unassignMemberTasks } from "@/modules/tasks/repository";
-import { WeddingModel } from "@/modules/weddings/model";
+import { WeddingModel, type WeddingDocument } from "@/modules/weddings/model";
 import { connectToDatabase } from "@/server/db/mongoose";
 
 import { MembershipModel, type MembershipDocument, type Role } from "./model";
@@ -14,6 +14,34 @@ export async function findMembershipByUserId(
 ): Promise<MembershipDocument | null> {
   await connectToDatabase();
   return MembershipModel.findOne({ userId }).lean<MembershipDocument>().exec();
+}
+
+/**
+ * The user's membership and its (not deleted) wedding in one database round
+ * trip. The wedding comes only from the user's own membership.
+ */
+export async function findMembershipWithWedding(
+  userId: Types.ObjectId,
+): Promise<{ membership: MembershipDocument; wedding: WeddingDocument } | null> {
+  await connectToDatabase();
+  const [row] = await MembershipModel.aggregate<MembershipDocument & { wedding: WeddingDocument }>([
+    { $match: { userId } },
+    { $limit: 1 },
+    {
+      $lookup: {
+        from: "weddings",
+        let: { weddingId: "$weddingId" },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$_id", "$$weddingId"] }, deletedAt: { $exists: false } } },
+        ],
+        as: "wedding",
+      },
+    },
+    { $unwind: "$wedding" },
+  ]).exec();
+  if (!row) return null;
+  const { wedding, ...membership } = row;
+  return { membership, wedding };
 }
 
 export async function createMembership(

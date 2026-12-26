@@ -134,7 +134,8 @@ export function FilterDropdown({
         <span className="min-w-0 flex-1 truncate">
           {selected ? (
             <>
-              <span className="text-fg-secondary">{label}:</span> {selected.label}
+              <span className="hidden text-fg-secondary sm:inline">{label}: </span>
+              {selected.label}
             </>
           ) : (
             label

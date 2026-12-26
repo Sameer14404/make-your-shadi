@@ -1,21 +1,20 @@
 import "server-only";
 
 import { Types } from "mongoose";
+import { cache } from "react";
 
 import { todayInTimeZone } from "@/lib/dates";
 import type { PublicUser } from "@/modules/auth/schemas";
-import { findMembershipByUserId } from "@/modules/memberships/repository";
+import {
+  findMembershipByUserId,
+  findMembershipWithWedding,
+} from "@/modules/memberships/repository";
 import { generateToken } from "@/server/auth/tokens";
 import { AppError } from "@/server/http/app-error";
 import { isDuplicateKeyError } from "@/modules/users/repository";
 
 import type { WeddingDocument } from "./model";
-import {
-  createWeddingWithAdmin,
-  findSlugsStartingWith,
-  findWeddingById,
-  updateWeddingFields,
-} from "./repository";
+import { createWeddingWithAdmin, findSlugsStartingWith, updateWeddingFields } from "./repository";
 import {
   type CreateWeddingData,
   type CreatedWedding,
@@ -38,14 +37,19 @@ export type CurrentWedding = {
 };
 
 /** The signed-in user's wedding via their membership, or null if they have none. */
-export async function getCurrentWedding(user: PublicUser): Promise<CurrentWedding | null> {
-  const membership = await findMembershipByUserId(new Types.ObjectId(user.id));
-  if (!membership) return null;
-  const wedding = await findWeddingById(membership.weddingId);
-  return wedding
-    ? { wedding, role: membership.role, membershipId: membership._id.toString() }
+export const getCurrentWedding = cache(async function getCurrentWedding(
+  user: PublicUser,
+): Promise<CurrentWedding | null> {
+  // One round trip; cached per request so the frame and the page share it.
+  const found = await findMembershipWithWedding(new Types.ObjectId(user.id));
+  return found
+    ? {
+        wedding: found.wedding,
+        role: found.membership.role,
+        membershipId: found.membership._id.toString(),
+      }
     : null;
-}
+});
 
 export async function hasWedding(user: PublicUser): Promise<boolean> {
   return (await getCurrentWedding(user)) !== null;

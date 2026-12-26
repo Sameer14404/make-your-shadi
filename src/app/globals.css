@@ -256,3 +256,54 @@
     font-size: max(16px, 1em);
   }
 }
+
+/*
+ * Date and time fields: iOS Safari shrinks them to their text, centres the
+ * value and collapses empty ones. Make them full width, left-aligned and the
+ * same height as other fields everywhere.
+ */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}
+
+/* iOS only (Safari's own date control is what shrinks); other browsers keep their picker icon. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/*
+ * Phones: the page never slides sideways (nothing can make it wider than the
+ * screen), taps don't wait for a double-tap zoom, and pulling past the end of
+ * a page doesn't drag the whole app around. Pinch-zoom stays available.
+ */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}

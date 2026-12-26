@@ -563,13 +563,13 @@ export function WebsiteSettingsView({
                   return (
                     <li
                       key={photo.id}
-                      className="flex items-center gap-2 rounded-xl border border-border bg-surface p-2"
+                      className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-2 sm:flex-nowrap"
                     >
                       {view && (
                         <img
                           src={view.thumbUrl}
                           alt=""
-                          className="h-12 w-14 shrink-0 rounded-lg object-cover"
+                          className="mr-auto h-12 w-14 shrink-0 rounded-lg object-cover sm:mr-0"
                         />
                       )}
                       <input
@@ -590,7 +590,7 @@ export function WebsiteSettingsView({
                             ),
                           })
                         }
-                        className="min-h-10 min-w-0 flex-1 rounded-lg border border-fg-muted bg-surface px-3 text-[15px]"
+                        className="order-last min-h-11 w-full min-w-0 rounded-lg border border-fg-muted bg-surface px-3 text-base sm:order-none sm:w-auto sm:flex-1"
                       />
                       <IconButton
                         label={`Move photo ${index + 1} up`}

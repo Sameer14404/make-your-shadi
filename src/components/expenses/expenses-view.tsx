@@ -283,7 +283,7 @@ export function ExpensesView({
                 className="min-h-11 w-full rounded-lg border border-control-border bg-surface pr-3 pl-10 text-base placeholder:text-fg-secondary focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none sm:text-sm"
               />
             </div>
-            <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 sm:flex-wrap sm:overflow-visible [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:[mask-image:none]">
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <FilterDropdown
                 label="Category"
                 any="All"
@@ -300,7 +300,7 @@ export function ExpensesView({
                 onChange={(eventId) => changeFilters({ ...filters, eventId })}
                 options={[
                   ...events.map((e) => ({ value: e.id, label: e.name })),
-                  { value: "none", label: "Not tied to an event" },
+                  { value: "none", label: "No event" },
                 ]}
               />
               <FilterDropdown
@@ -310,18 +310,9 @@ export function ExpensesView({
                 onChange={(range) => changeFilters({ ...filters, range: range as DateRange })}
                 options={DATE_RANGE_OPTIONS}
               />
-              {activeFilterCount(filters) || search ? (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="min-h-11 shrink-0 px-2 text-sm font-medium text-primary hover:underline"
-                >
-                  Clear filters
-                </button>
-              ) : null}
             </div>
             {filters.range === "custom" ? (
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
                 <DateInput
                   label="From"
                   value={filters.from}
@@ -335,6 +326,15 @@ export function ExpensesView({
                   onChange={(to) => changeFilters({ ...filters, to })}
                 />
               </div>
+            ) : null}
+            {activeFilterCount(filters) || search ? (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="min-h-11 self-start px-1 text-sm font-medium text-primary hover:underline sm:px-2"
+              >
+                Clear filters
+              </button>
             ) : null}
           </div>
 
@@ -392,7 +392,7 @@ export function ExpensesView({
               aria-busy={loading}
               className={cn(
                 "rounded-xl border border-border bg-surface transition-opacity",
-                loading ? "opacity-60" : null,
+                loading ? "opacity-60 delay-200" : "delay-0",
               )}
             >
               <div
@@ -553,7 +553,7 @@ function CategoryCard({
         <h2 id="by-category" className="text-sm font-medium">
           By category
         </h2>
-        <span className="text-xs text-fg-secondary">Click a category to filter</span>
+        <span className="text-xs text-fg-secondary">Tap a category to filter</span>
       </div>
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
@@ -641,7 +641,9 @@ function ExpenseRow({
         <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:contents">
           <span className="flex min-w-0 items-start justify-between gap-3 lg:block">
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">{expense.title}</span>
+              <span className="line-clamp-2 text-sm font-medium break-words sm:line-clamp-1">
+                {expense.title}
+              </span>
               {expense.vendor || expense.notes ? (
                 <span className="truncate text-xs text-fg-secondary">
                   {[expense.vendor?.name, expense.notes].filter(Boolean).join(" · ")}
@@ -795,7 +797,7 @@ function DateInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-fg-secondary">
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-fg-secondary">
       {label}
       <input
         type="date"
