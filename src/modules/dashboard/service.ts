@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 
 import type { PublicUser } from "@/modules/auth/schemas";
 import type { EventDocument } from "@/modules/events/model";
+import { peopleInvitedPerEvent, rsvpCounts } from "@/modules/guests/repository";
 import { listWeddingEvents } from "@/modules/events/repository";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
 import type { TaskDocument } from "@/modules/tasks/model";
@@ -35,11 +36,15 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
 
   const today = todayInTimeZone(wedding.timeZone, now);
   const weddingId = new Types.ObjectId(wedding._id);
-  const [allMembers, events, tasks] = await Promise.all([
+  const [allMembers, events, tasks, guests, invitedPerEvent] = await Promise.all([
     listMembersWithUsers(weddingId),
     listWeddingEvents(weddingId),
     listWeddingTasks(weddingId),
+    rsvpCounts(weddingId),
+    peopleInvitedPerEvent(weddingId),
   ]);
+  // And for guests (DECISIONS #35).
+  const realGuests = guests.totalGuests > 0;
   const members = allMembers.filter((m) => m.user !== null);
   const sample = sampleDashboard({
     weddingDate: wedding.weddingDate,
@@ -62,7 +67,7 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
         date: local.date,
         time: local.time,
         venue: event.venueName ?? null,
-        guestCount: null,
+        guestCount: realGuests ? (invitedPerEvent.get(event._id.toString()) ?? 0) : null,
       };
     });
 
@@ -93,6 +98,14 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
       ...sample.summary,
       events: realEvents ? events.length : sample.summary.events,
       tasks: realTasks ? taskSummary(tasks, wedding.timeZone, today) : sample.summary.tasks,
+      guests: realGuests ? guests.totalGuests : sample.summary.guests,
+      rsvps: realGuests
+        ? {
+            pending: guests.pending,
+            attending: guests.attending,
+            notAttending: guests.notAttending,
+          }
+        : sample.summary.rsvps,
     },
     upcomingEvents: realEvents ? upcomingEvents : sample.upcomingEvents,
     upcomingTasks: realTasks
@@ -100,6 +113,7 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
       : sample.upcomingTasks,
     sample: {
       summary: true,
+      guestSummary: !realGuests,
       taskSummary: !realTasks,
       upcomingEvents: !realEvents,
       upcomingTasks: !realTasks,

@@ -58,7 +58,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-subtle p-4 text-sm text-fg-secondary">
           <Icon name="info" size={20} className="shrink-0 text-primary" />
           <span>
-            Guests, expenses and vendors are coming soon. Cards marked{" "}
+            Expenses and vendors are coming soon. Cards marked{" "}
             <span className="font-medium text-primary">Sample</span> show how your plan will look;
             they aren&apos;t your data.
           </span>
@@ -79,7 +79,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
           value={`${replied} / ${summary.guests}`}
           progress={percent(replied, summary.guests)}
           detail={`${summary.rsvps.pending} awaiting reply · ${summary.rsvps.attending} attending`}
-          sample={data.sample.summary}
+          sample={data.sample.guestSummary}
         />
         <StatCard
           label="Tasks completed"

@@ -127,7 +127,7 @@ export async function updateWedding(
   if (input.weddingDate !== undefined) set.weddingDate = input.weddingDate;
   // The location is replaced whole, so stale map data never outlives a new address.
   if (input.location !== undefined) set.location = withCity(input.location);
-  for (const key of ["title", "description"] as const) {
+  for (const key of ["title", "description", "rsvpBy"] as const) {
     if (input[key] === null) unset.push(key);
     else if (input[key] !== undefined) set[key] = input[key];
   }
@@ -190,6 +190,7 @@ export function toWeddingDetails(wedding: WeddingDocument): WeddingDetails {
     title: wedding.title ?? null,
     description: wedding.description ?? null,
     weddingDate: wedding.weddingDate,
+    rsvpBy: wedding.rsvpBy ?? null,
     timeZone: wedding.timeZone,
     location,
     website: {

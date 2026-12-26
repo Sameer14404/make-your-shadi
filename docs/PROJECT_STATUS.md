@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 5b, task management (2026-12-26, not yet committed)
-- **Next step:** to be chosen: 6 guests & RSVP, or 2b forgot password
+- **Last completed step:** 6, guests and RSVP (2026-12-26)
+- **Next step:** to be chosen: 7 email invitations & reminders, or 2b forgot password
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 503 tests and the production build all pass.
+- **Checks:** lint, typecheck, 537 tests and the production build all pass.
 
 ## How we work
 
@@ -41,7 +41,7 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 | 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
 | 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)       |
 | 5b  | Tasks (from a Stitch design)                                    | ✅ Done (2026-12-26)       |
-| 6   | Guests, public invitation and RSVP, WhatsApp share              | Not started                |
+| 6   | Guests, public invitation and RSVP, WhatsApp share              | ✅ Done (2026-12-26)       |
 | 7   | Email jobs: single and bulk invitations, reminders, cron worker | Not started                |
 | 8   | Expenses, vendors and vendor discovery                          | Not started                |
 | 9   | Wedding website, livestream and cover images                    | Not started                |
@@ -154,6 +154,17 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 6: Guests, invitation page and RSVP (done)
+
+Built from the 28 Stitch screens (`docs/design/guests/`), adjusted as agreed (DECISIONS #34–35).
+
+- **Guests & RSVP page** (`/guests`, now in the menu): RSVP summary, search, RSVP / Event / Side filters (a sheet on phones), server-side pages ("Showing 1–20 of 146"), Copy link and Share on WhatsApp per guest, empty, no-results, loading and error states.
+- **Add / edit panel:** name, email, phone, side, party size, events (with Select all; none is fine), private notes; the guest's reply and message when editing; Share invitation; Remove with a confirmation; discard dialog; clash reload.
+- **Invitation page** (`/invite/<token>`, no login): welcoming photo with the couple's names, greeting and the couple's note, only the guest's active events (time in the wedding's zone, venue with Maps, dress code), one RSVP for all of them with a count up to the party size and an optional message, thank-you and change-reply states, optional reply-by date, "Invitation unavailable".
+- **Elsewhere:** event pages show "Guests invited"; the dashboard's guest card and event cards use real numbers; Wedding details has "Please reply by".
+- **API:** `GET/POST /api/guests`, `GET/PATCH/DELETE /api/guests/:id`, `GET /api/guests/:id/invitation-link`, `GET /api/guests/rsvp-summary`, `GET /api/public/invitations/:token`, `POST /api/public/invitations/:token/rsvp`.
+- **Verified:** lint, typecheck, all tests and the build pass. Tests cover validation, search that can't inject patterns, filters and pages, event links only to the wedding's active events, stable secret links never in guest data, what the public page reveals (no contacts, notes or ids), RSVP rules and party-size changes, rate limits, cross-site posts refused, summaries, real delete killing the link, Managers allowed, other weddings 404, plus the page, panel, sharing, invitation and reply flows. Checked in Chrome: empty state, adding a guest, the share dialog, opening the link, sending an RSVP with a message, and the updated Guests list, dashboard and event card. Found and fixed in Chrome: the invitation page read data during prerendering, and the couple's names in the photo were dark on dark. The code review fixed the "too many replies" message (it showed a bare number), made reply limits per wedding instead of platform-wide, and added the page view limit.
+
 ## Step 5b: Task management (done)
 
 Built from the 35 Stitch "Tasks" screens (`docs/design/tasks/`), adjusted as agreed (DECISIONS #32–33).
@@ -257,4 +268,4 @@ A review of step 2a before committing found these. #3, #4 and #8 were fixed in s
 
 ## Next step: to be chosen
 
-Options: 6 guests & RSVP (fills the "Guests invited" box on event pages and the dashboard's guest card), 2b forgot/reset password (Resend is ready), or the remaining auth review findings. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.
+Options: 7 email invitations, resends and RSVP reminders (Resend is ready; adds "Send invitation" and "Remind pending guests"), or 2b forgot/reset password. Other options: 2b forgot/reset password (Resend is ready), or the remaining auth review findings.

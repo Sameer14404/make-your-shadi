@@ -27,6 +27,8 @@ const weddingSchema = new Schema(
     title: String,
     description: String,
     weddingDate: { type: String, required: true },
+    /** Soft "please reply by" date for RSVPs, YYYY-MM-DD (DECISIONS #35). */
+    rsvpBy: String,
     timeZone: { type: String, required: true },
     coverImageObjectKey: String,
     location: { type: locationSchema, default: {} },
@@ -67,6 +69,7 @@ export type WeddingDocument = {
   title?: string;
   description?: string;
   weddingDate: string;
+  rsvpBy?: string;
   timeZone: string;
   coverImageObjectKey?: string;
   location: {

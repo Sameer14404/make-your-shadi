@@ -1392,7 +1392,8 @@ Do not introduce Elasticsearch.
   comes from authenticated membership; missing/cross-wedding resources return
   `NOT_FOUND`. IDs, bodies, and query parameters use strict validation.
 - Lists return `{ data, pagination: { page, limit, total, totalPages } }`.
-  Page defaults to 1 (maximum 100000), limit to 20 (maximum 100). Order by name,
+  Page defaults to 1 (maximum 100000), limit to 20 (maximum 100). `side`
+  (BRIDE/GROOM/BOTH) is an extra filter and field (DECISIONS #34). Order by name,
   then ID for stable pagination. Search is a literal, case-insensitive match on
   name/email/phone, up to 120 characters; regex metacharacters are escaped.
 - RSVP/event filters and `invitationSent=true|false` combine with AND. The current
@@ -1819,8 +1820,9 @@ or cross-tab signals. No response deadline or invitation expiry is introduced.
 
 No authentication.
 
-Rate limited: a shared ceiling of 300 submissions/minute and 20 submissions per
-invitation per 15-minute fixed window. Counters reuse the existing MongoDB rate
+Rate limited: 20 submissions per invitation per 15-minute fixed window, 60 per
+minute per IP, and 300 per minute per wedding (DECISIONS #35 replaces the earlier
+platform-wide ceiling, so one wedding cannot block another's guests). Counters reuse the existing MongoDB rate
 limit mechanism with HMAC-derived keys; raw invitation secrets are not stored in
 counter IDs. Malformed input and disallowed origins are rejected before counters.
 The invitation service resolves an existing guest and active wedding and validates

@@ -15,7 +15,7 @@ export type DashboardEvent = {
   date: string;
   time: string;
   venue: string | null;
-  /** Sample only until guests are built (step 6). */
+  /** People invited to it; null on samples' real events before any guest exists. */
   guestCount: number | null;
 };
 
@@ -64,8 +64,10 @@ export type DashboardView = {
   upcomingPayments: DashboardPayment[];
   /** Which parts are examples, not the wedding's data. */
   sample: {
-    /** Expenses and guests cards. */
+    /** The expenses card. */
     summary: boolean;
+    /** The "Guests & RSVP" card. */
+    guestSummary: boolean;
     /** The "Tasks completed" card. */
     taskSummary: boolean;
     upcomingEvents: boolean;

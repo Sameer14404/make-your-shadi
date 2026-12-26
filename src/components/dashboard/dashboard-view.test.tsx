@@ -27,6 +27,7 @@ function view(overrides: Partial<DashboardView> = {}): DashboardView {
     }),
     sample: {
       summary: true,
+      guestSummary: true,
       taskSummary: true,
       upcomingEvents: true,
       upcomingTasks: true,
@@ -69,6 +70,7 @@ describe("WeddingDashboard", () => {
         data={view({
           sample: {
             summary: false,
+            guestSummary: false,
             taskSummary: false,
             upcomingEvents: false,
             upcomingTasks: false,

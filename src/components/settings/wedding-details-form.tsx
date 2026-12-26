@@ -43,7 +43,8 @@ import {
  * unsaved changes asks first.
  */
 
-type Field = "brideName" | "groomName" | "weddingDate" | "city" | "title" | "description";
+type Field =
+  "brideName" | "groomName" | "weddingDate" | "rsvpBy" | "city" | "title" | "description";
 type Values = Record<Field, string>;
 type Errors = Partial<Record<Field, string>>;
 
@@ -51,6 +52,7 @@ const FIELD_ORDER: Field[] = [
   "brideName",
   "groomName",
   "weddingDate",
+  "rsvpBy",
   "city",
   "title",
   "description",
@@ -63,6 +65,7 @@ const formSchema = z.object({
   brideName: createWeddingSchema.shape.brideName,
   groomName: createWeddingSchema.shape.groomName,
   weddingDate: weddingDateSchema,
+  rsvpBy: z.string(),
   city: locationSchema.shape.formattedAddress,
   title: lengthLimit(TITLE_MAX),
   description: lengthLimit(DESCRIPTION_MAX),
@@ -73,6 +76,7 @@ function toValues(wedding: WeddingDetails): Values {
     brideName: wedding.brideName,
     groomName: wedding.groomName,
     weddingDate: wedding.weddingDate,
+    rsvpBy: wedding.rsvpBy ?? "",
     city: wedding.location.formattedAddress ?? "",
     // No stored title shows the default one (DECISIONS #23).
     title: wedding.title ?? defaultWeddingTitle(wedding.brideName, wedding.groomName),
@@ -88,6 +92,7 @@ function toPayload(values: Values, fields: Field[]): UpdateWeddingInput {
   const payload: UpdateWeddingInput = {};
   for (const field of fields) {
     if (field === "city") payload.location = { formattedAddress: values.city };
+    else if (field === "rsvpBy") payload.rsvpBy = values.rsvpBy || null;
     else payload[field] = values[field];
   }
   return payload;
@@ -332,6 +337,16 @@ export function WeddingDetailsForm({
                 </span>
               ) : null}
             </div>
+            <AuthField
+              label="Please reply by (optional)"
+              name="rsvpBy"
+              type="date"
+              readOnly={saving}
+              hint="Shown on guests' invitations. Guests can still reply or change their answer after it."
+              value={values.rsvpBy}
+              onChange={(e) => update("rsvpBy", e.target.value)}
+              error={errors.rsvpBy}
+            />
             <AuthField
               label="City"
               name="city"

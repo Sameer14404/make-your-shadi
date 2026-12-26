@@ -19,6 +19,7 @@ const wedding: WeddingDetails = {
   title: "Akshay ❤️ Princi",
   description: "See you in Dehradun!",
   weddingDate: "2027-02-14",
+  rsvpBy: null,
   timeZone: "Asia/Kolkata",
   location: { formattedAddress: "Dehradun, Uttarakhand", city: "Dehradun" },
   website: {

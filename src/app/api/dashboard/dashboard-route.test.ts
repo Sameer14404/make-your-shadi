@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getDashboard } from "@/modules/dashboard/service";
 import { EventModel } from "@/modules/events/model";
+import { GuestModel } from "@/modules/guests/model";
 import { TaskModel } from "@/modules/tasks/model";
 import { MembershipModel } from "@/modules/memberships/model";
 import { WeddingModel } from "@/modules/weddings/model";
@@ -81,6 +82,7 @@ describe("GET /api/dashboard", () => {
     // Not built yet: always flagged, so the page can't present them as real.
     expect(data.sample).toEqual({
       summary: true,
+      guestSummary: true,
       taskSummary: true,
       upcomingEvents: true,
       upcomingTasks: true,
@@ -194,6 +196,44 @@ describe("GET /api/dashboard", () => {
     expect(theirs.data.upcomingEvents.map((e: { name: string }) => e.name)).toEqual([
       "Their haldi",
     ]);
+  });
+
+  it("shows the wedding's own guests and RSVPs once it has any", async () => {
+    const { cookie, weddingId } = await coupleWithWedding();
+    const other = await coupleWithWedding("Riya");
+    const eventId = (
+      await EventModel.create({
+        weddingId,
+        name: "Sangeet",
+        startsAt: new Date("2099-02-13T13:30:00Z"),
+      })
+    )._id;
+    const token = () => new Types.ObjectId().toString().padEnd(43, "x");
+    await GuestModel.create([
+      {
+        weddingId,
+        name: "A",
+        maxGuests: 4,
+        invitedEventIds: [eventId],
+        invitationToken: token(),
+        rsvpStatus: "ATTENDING",
+        attendingCount: 3,
+      },
+      { weddingId, name: "B", maxGuests: 2, invitedEventIds: [eventId], invitationToken: token() },
+      {
+        weddingId,
+        name: "C",
+        invitationToken: token(),
+        rsvpStatus: "NOT_ATTENDING",
+        attendingCount: 0,
+      },
+      { weddingId: other.weddingId, name: "Theirs", invitationToken: token() },
+    ]);
+    const { data } = await (await dashboard(cookie)).json();
+    expect(data.sample).toMatchObject({ guestSummary: false, summary: true });
+    expect(data.summary.guests).toBe(3);
+    expect(data.summary.rsvps).toEqual({ pending: 1, attending: 1, notAttending: 1 });
+    expect(data.upcomingEvents[0]).toMatchObject({ name: "Sangeet", guestCount: 6 });
   });
 
   it("shows the wedding's own tasks once it has any", async () => {

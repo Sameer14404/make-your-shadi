@@ -91,6 +91,8 @@ export const updateWeddingSchema = z
     location: locationSchema.optional(),
     title: clearableText(TITLE_MAX),
     description: clearableText(DESCRIPTION_MAX),
+    /** Soft RSVP date shown on invitations; null clears (DECISIONS #35). */
+    rsvpBy: z.string().refine(isDateOnly, "Choose a valid date").nullable().optional(),
   })
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
     message: "Change at least one detail",
@@ -123,6 +125,7 @@ export type WeddingDetails = {
   title: string | null;
   description: string | null;
   weddingDate: string;
+  rsvpBy: string | null;
   timeZone: string;
   /** Only the parts that are set; `{}` if none. */
   location: Partial<z.output<typeof locationSchema>>;

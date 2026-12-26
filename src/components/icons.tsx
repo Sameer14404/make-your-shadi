@@ -73,6 +73,14 @@ const MATERIAL = {
   taskDone: "task_alt",
   filterOff: "filter_list_off",
   undo: "undo",
+  personAdd: "person_add",
+  personRemove: "person_remove",
+  personSearch: "person_search",
+  groupAdd: "group_add",
+  copy: "content_copy",
+  cloudOff: "cloud_off",
+  decline: "cancel",
+  share: "share",
 } as const;
 
 export type IconName = keyof typeof MATERIAL;

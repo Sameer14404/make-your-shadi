@@ -6,12 +6,14 @@ import { Suspense } from "react";
 
 import { ONBOARDING_HREF, loginHref } from "@/components/auth/auth-routes";
 import { EventDetail, EventDetailSkeleton } from "@/components/events/event-detail";
+import { EventGuestsCard } from "@/components/guests/event-guests-card";
 import { IconFont } from "@/components/icons";
 import { WeddingShell } from "@/components/layout/wedding-shell";
 import { EventTasksCard } from "@/components/tasks/event-tasks-card";
 import { todayInTimeZone } from "@/lib/dates";
 import { getEvent } from "@/modules/events/service";
 import { listEventTasks } from "@/modules/tasks/service";
+import { getRsvpSummary } from "@/modules/guests/service";
 import { getCurrentWedding } from "@/modules/weddings/service";
 import { readServerSession } from "@/server/auth/server-session";
 import { isObjectId } from "@/server/db/object-id";
@@ -56,7 +58,10 @@ async function EventLoader({ params }: { params: Params }) {
 
   // Due dates ("Overdue", "Tomorrow") depend on today's date.
   await connection();
-  const tasks = await listEventTasks(user, new Types.ObjectId(eventId));
+  const [tasks, guests] = await Promise.all([
+    listEventTasks(user, new Types.ObjectId(eventId)),
+    getRsvpSummary(user, new Types.ObjectId(eventId)),
+  ]);
   const { timeZone } = current.wedding;
   return (
     <WeddingShell user={user} current={current}>
@@ -64,6 +69,7 @@ async function EventLoader({ params }: { params: Params }) {
         initialEvent={event}
         timeZone={current.wedding.timeZone}
         weddingDate={current.wedding.weddingDate}
+        guestsCard={<EventGuestsCard summary={guests} />}
         tasksCard={
           <EventTasksCard
             eventId={event.id}

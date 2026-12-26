@@ -307,6 +307,35 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Edit clashes, for tasks and events:** responses carry a `version`, and the edit forms send back the version they loaded (`PATCH … { …changes, version }`). If someone saved since, the answer is `409 CONFLICT`: tasks offer "Reload latest version", events ask to reopen. Without `version` (e.g. one-tap status changes) only the server's own read-then-write check applies. Found by the step 5b code review; it fixes the same gap in events (#31).
 - **Shared ObjectId check** moved to `src/lib/object-id.ts` so browser code can validate ids without loading Mongoose; `src/server/db/object-id.ts` re-exports it.
 
+## Recorded before step 6 (guests and RSVP), agreed with the user
+
+### 34. Guests, invitation page and RSVP: settled gaps
+
+- **One RSVP for the whole invitation** (PRD 9.11), not one per event. The guest answers once for every event they're invited to.
+- **Side** (Bride's / Groom's / Both): an optional guest field with a filter. Not in the PRD or DATABASE_DESIGN §41; added at the user's request because Indian guest lists are split this way.
+- **Invitation page look:** romantic and festive, with a welcoming photo at the top, in our mauve palette. Until cover uploads (step 9) the photo is a fixed local image chosen from the Stitch design (API_DESIGN §50 already allows "a local decorative asset").
+- **Guest list is paginated** on the server (API_DESIGN §39: 20 per page by default, at most 100), with search and filters sent to the API.
+- **Bulk import** (spreadsheet/CSV) is left out for now.
+- **Email invitations and reminders** stay in step 7; step 6 shares by copying the link and "Share on WhatsApp" (a `wa.me` link with a pre-filled message, no WhatsApp API).
+
+## Recorded at step 6 (guests and RSVP)
+
+### 35. Guests, invitation page and RSVP
+
+- **Design:** the 28 Stitch "Guests & RSVP — …" and "Guest Invitation — …" screens (`docs/design/guests/`). The sidebar keeps our menu (no "Family members"); links use `/invite/<token>`, not the design's `/i/…`.
+- **Chosen by the user while building:**
+  - **RSVP message:** guests may add an optional note (up to 500 characters) with their reply. It is stored on the guest (`rsvpMessage`), shown to the team in the edit panel and on hover over the RSVP pill, and cleared when a later reply has none.
+  - **Reply-by date:** an optional, soft "Please reply by" date (`wedding.rsvpBy`, YYYY-MM-DD) set in Wedding details and shown on invitations. Guests can still reply or change their answer after it.
+  - **Events not required:** a guest can be saved with no events (the design's "Select at least one event" error is not used). The form then explains that events can be ticked later, and the invitation says the celebrations are still being finalised; RSVP still works.
+- **Hero photo:** the welcoming photo from the Stitch design is a fixed local image (`public/invite/welcome.jpg`) until cover uploads (step 9).
+- **Party size:** includes the named guest. It can't be set below a saved "attending" count (`400` with the reason). A reply larger than the current party size is refused with "Your invitation is now for up to N…", and the page lowers its counter.
+- **Public RSVP:** same-origin only, limited to 20 replies per invitation per 15 minutes, 60 per minute per IP, and 300 per minute per wedding (not one platform-wide ceiling, so one wedding can't block another's guests; this replaces API_DESIGN §51's shared ceiling, found by the step 6 code review). The link is checked before any limit is used. A repeat of the same reply changes nothing. Views of the page and the API are limited to 120 per minute per IP. Responses and the page send `no-referrer` and `noindex`, and invite URLs are left out of the dev request log.
+- **Unavailable links** (malformed, unknown, deleted guest or wedding) all show the same "Invitation unavailable" page; the API answers `404`.
+- **Sharing:** "Copy link" copies the stable URL built from `NEXT_PUBLIC_APP_URL`. "Share on WhatsApp" opens a dialog with the link and a pre-filled message; "Open WhatsApp" goes to `wa.me`, straight to the guest's chat only when the phone has a country code (we never guess one). Copying or sharing does not mark the invitation as sent (that is email, step 7).
+- **Edit clashes** work as for tasks and events (#33): the form sends `version`; a stale save offers "Reload latest version".
+- **Counts:** "Total invited" is people (sum of party sizes) with the number of invitations under it; Attending shows people, Pending and Declined show invitations. The dashboard's guest card and each event card's "N guests" (people invited) use real data once the wedding has a guest (`sample.guestSummary`). Event pages show "Guests invited" for that event.
+- **Shared form controls** (`Select`, `Segmented`, `Note`) moved to `src/components/forms/choice-fields.tsx`.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |
