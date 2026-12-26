@@ -10,6 +10,7 @@ import type { BannerFailure } from "@/components/auth/use-auth-form";
 import { Icon } from "@/components/icons";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import { cn } from "@/lib/cn";
+import { FilterDropdown } from "@/components/ui/filter-dropdown";
 import {
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -28,7 +29,7 @@ import {
   type TaskTab,
   activeFilterCount,
   eventDay,
-  firstName,
+  memberLabels,
   taskStats,
   visibleTasks,
 } from "./task-format";
@@ -68,6 +69,7 @@ export function TasksView({
   startWith?: { eventId: string };
 }) {
   const router = useRouter();
+  const labels = memberLabels(members);
   const [tasks, setTasks] = useState(initialTasks);
   const [tab, setTab] = useState<TaskTab>("all");
   const [filters, setFilters] = useState<TaskFilters>(NO_FILTERS);
@@ -279,6 +281,7 @@ export function TasksView({
             <div className="hidden flex-wrap items-center gap-2 lg:flex">
               <FilterSelect
                 label="Status"
+                any="All"
                 value={filters.status}
                 onChange={(status) =>
                   setFilters((f) => ({ ...f, status: status as TaskFilters["status"] }))
@@ -287,6 +290,7 @@ export function TasksView({
               />
               <FilterSelect
                 label="Event"
+                any="All events"
                 value={filters.eventId}
                 onChange={(eventId) => setFilters((f) => ({ ...f, eventId }))}
                 options={[
@@ -296,15 +300,20 @@ export function TasksView({
               />
               <FilterSelect
                 label="Assigned to"
+                any="Anyone"
                 value={filters.assignee}
                 onChange={(assignee) => setFilters((f) => ({ ...f, assignee }))}
                 options={[
-                  ...members.map((m) => ({ value: m.membershipId, label: firstName(m.name) })),
+                  ...members.map((m) => ({
+                    value: m.membershipId,
+                    label: labels.get(m.membershipId) ?? m.name,
+                  })),
                   { value: "none", label: "Unassigned" },
                 ]}
               />
               <FilterSelect
                 label="Priority"
+                any="Any"
                 value={filters.priority}
                 onChange={(priority) =>
                   setFilters((f) => ({ ...f, priority: priority as TaskFilters["priority"] }))
@@ -350,11 +359,11 @@ export function TasksView({
               </p>
             )
           ) : (
-            <div className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="rounded-xl border border-border bg-surface">
               <div
                 aria-hidden="true"
                 className={cn(
-                  "hidden border-b border-border bg-subtle/60 px-4 py-2 text-xs font-medium text-fg-secondary",
+                  "hidden rounded-t-xl border-b border-border bg-subtle/60 px-4 py-2 text-xs font-medium text-fg-secondary",
                   TASK_GRID,
                 )}
               >
@@ -372,6 +381,11 @@ export function TasksView({
                   <TaskRow
                     key={task.id}
                     task={task}
+                    assigneeLabel={
+                      task.assignee
+                        ? (labels.get(task.assignee.membershipId) ?? task.assignee.name)
+                        : null
+                    }
                     timeZone={timeZone}
                     today={today}
                     busy={busy.has(task.id)}
@@ -519,41 +533,26 @@ function ProgressStrip({ stats }: { stats: ReturnType<typeof taskStats> }) {
 
 function FilterSelect({
   label,
+  any,
   value,
   onChange,
   options,
 }: {
   label: string;
+  any: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="relative">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "min-h-11 w-36 appearance-none truncate rounded-lg border pr-8 pl-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none",
-          value
-            ? "border-primary bg-primary-tint text-fg"
-            : "border-control-border bg-surface text-fg-secondary",
-        )}
-      >
-        <option value="">{label}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {`${label}: ${option.label}`}
-          </option>
-        ))}
-      </select>
-      <Icon
-        name="expand"
-        size={18}
-        className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-fg-secondary"
-      />
-    </label>
+    <FilterDropdown
+      label={label}
+      any={any}
+      value={value}
+      onChange={onChange}
+      options={options}
+      className="w-44"
+    />
   );
 }
 
@@ -602,7 +601,10 @@ function FilterSheet({
       label: "Assigned to",
       any: "Anyone",
       options: [
-        ...members.map((m) => ({ value: m.membershipId, label: firstName(m.name) })),
+        ...members.map((m) => ({
+          value: m.membershipId,
+          label: memberLabels(members).get(m.membershipId) ?? m.name,
+        })),
         { value: "none", label: "Unassigned" },
       ],
     },

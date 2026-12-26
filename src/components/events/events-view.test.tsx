@@ -141,7 +141,7 @@ describe("EventsView", () => {
   it("asks before throwing away unsaved changes", () => {
     show([haldi]);
     fireEvent.click(screen.getByRole("button", { name: "Actions for Haldi Ceremony" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     const panel = screen.getByRole("dialog", { name: /Edit event/ });
     expect(within(panel).getByLabelText("Start time")).toHaveValue("10:00");
     fireEvent.change(within(panel).getByLabelText("Dress code"), { target: { value: "Yellow" } });
@@ -155,7 +155,7 @@ describe("EventsView", () => {
     vi.mocked(fetch).mockResolvedValue(json(409, { error: { code: "CONFLICT", message: "x" } }));
     show([haldi]);
     fireEvent.click(screen.getByRole("button", { name: "Actions for Haldi Ceremony" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     const panel = screen.getByRole("dialog", { name: /Edit event/ });
     fireEvent.change(within(panel).getByLabelText("Event name"), { target: { value: "Haldi" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Save event" }));
@@ -168,7 +168,7 @@ describe("EventsView", () => {
     );
     show([haldi, wedding]);
     fireEvent.click(screen.getByRole("button", { name: "Actions for Haldi Ceremony" }));
-    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
     const confirm = screen.getByRole("dialog", { name: "Archive Haldi Ceremony?" });
     fireEvent.click(within(confirm).getByRole("button", { name: "Archive event" }));
     expect(await screen.findByText("Haldi Ceremony was archived")).toBeInTheDocument();

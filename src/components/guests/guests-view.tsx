@@ -11,6 +11,7 @@ import { Icon } from "@/components/icons";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
+import { FilterDropdown } from "@/components/ui/filter-dropdown";
 import {
   GUEST_SIDES,
   RSVP_STATUSES,
@@ -254,21 +255,21 @@ export function GuestsView({
               chip="Confirmed"
               chipClass={RSVP_PILL.ATTENDING}
               value={summary.totalPeopleAttending}
-              note={`${summary.attendingInvitations} invites · ${pct(summary.attendingInvitations)}`}
+              note={`${summary.attendingInvitations} ${summary.attendingInvitations === 1 ? "invite" : "invites"} · ${pct(summary.attendingInvitations)}`}
             />
             <Stat
               label="Pending"
               chip="Awaiting"
               chipClass={RSVP_PILL.PENDING}
               value={summary.pendingInvitations}
-              note={`invites · ${pct(summary.pendingInvitations)}`}
+              note={`${summary.pendingInvitations === 1 ? "invite" : "invites"} · ${pct(summary.pendingInvitations)}`}
             />
             <Stat
               label="Declined"
               chip="Unable"
               chipClass={RSVP_PILL.NOT_ATTENDING}
               value={summary.notAttendingInvitations}
-              note={`invites · ${pct(summary.notAttendingInvitations)}`}
+              note={`${summary.notAttendingInvitations === 1 ? "invite" : "invites"} · ${pct(summary.notAttendingInvitations)}`}
             />
           </section>
 
@@ -708,31 +709,15 @@ function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="relative">
-      <span className="sr-only">{`Filter by ${label}`}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "min-h-11 w-40 appearance-none truncate rounded-lg border pr-8 pl-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none",
-          value
-            ? "border-primary bg-primary-tint text-fg"
-            : "border-control-border bg-surface text-fg-secondary",
-        )}
-      >
-        <option value="">{`${label}: ${any}`}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {`${label}: ${option.label}`}
-          </option>
-        ))}
-      </select>
-      <Icon
-        name="expand"
-        size={18}
-        className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-fg-secondary"
-      />
-    </label>
+    <FilterDropdown
+      label={label}
+      ariaLabel={`Filter by ${label}`}
+      any={any}
+      value={value}
+      onChange={onChange}
+      options={options}
+      className="w-44"
+    />
   );
 }
 

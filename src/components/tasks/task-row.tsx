@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useLayoutEffect } from "react";
 
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
@@ -8,6 +8,7 @@ import { TASK_STATUSES, type TaskStatus, type TaskView } from "@/modules/tasks/s
 
 import {
   PRIORITY_DOT,
+  STATUS_DOT,
   STATUS_PILL,
   dueText,
   firstName,
@@ -23,6 +24,7 @@ export const TASK_GRID =
 
 export function TaskRow({
   task,
+  assigneeLabel,
   timeZone,
   today,
   busy,
@@ -33,6 +35,8 @@ export function TaskRow({
   onDelete,
 }: {
   task: TaskView;
+  /** Short name; full name when two members share a first name. */
+  assigneeLabel?: string | null;
   timeZone: string;
   today: string;
   busy: boolean;
@@ -50,7 +54,8 @@ export function TaskRow({
     <li
       aria-label={task.title}
       className={cn(
-        "relative flex gap-3 px-4 py-3 transition-colors",
+        // The list box doesn't clip (menus must show), so the rows round its corners.
+        "relative flex gap-3 px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl lg:first:rounded-t-none",
         TASK_GRID,
         done ? "bg-subtle/40" : null,
         highlighted ? "bg-primary-tint/50" : null,
@@ -111,7 +116,7 @@ export function TaskRow({
                 >
                   {initials(task.assignee.name)}
                 </span>
-                <span className="truncate">{firstName(task.assignee.name)}</span>
+                <span className="truncate">{assigneeLabel ?? firstName(task.assignee.name)}</span>
               </>
             ) : (
               <span className="text-fg-secondary">Unassigned</span>
@@ -195,6 +200,31 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
   }, [open, close, ref]);
 }
 
+/**
+ * Where a menu fits: above its button when there isn't room below (bottom
+ * rows, phones), and right-aligned when it would run off the right edge.
+ */
+function useMenuPlacement(
+  open: boolean,
+  ref: React.RefObject<HTMLElement | null>,
+  height: number,
+  width = 176,
+) {
+  const [placement, setPlacement] = useState({ up: false, alignRight: false });
+  useLayoutEffect(() => {
+    if (!open || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    setPlacement({
+      up: window.innerHeight - rect.bottom < height + 16 && rect.top > height + 16,
+      alignRight: rect.left + width > window.innerWidth - 8,
+    });
+  }, [open, ref, height, width]);
+  return placement;
+}
+
+const menuPanel =
+  "absolute z-30 flex w-44 flex-col rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5";
+
 const menuItem =
   "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-subtle";
 
@@ -210,6 +240,7 @@ function StatusMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useDismiss(open, () => setOpen(false), ref);
+  const { up, alignRight } = useMenuPlacement(open, ref, 150);
   return (
     <span ref={ref} className="relative lg:justify-self-start">
       <button
@@ -228,11 +259,20 @@ function StatusMenu({
         <Icon name="expand" size={16} />
       </button>
       {open ? (
-        <span className="absolute top-9 right-0 z-20 flex w-40 flex-col rounded-lg border border-border bg-surface p-1 shadow-lg lg:left-0">
+        <span
+          role="menu"
+          aria-label="Change status"
+          className={cn(
+            menuPanel,
+            up ? "bottom-full mb-1" : "top-full mt-1",
+            alignRight ? "right-0" : "left-0",
+          )}
+        >
           {TASK_STATUSES.map((status) => (
             <button
               key={status}
               type="button"
+              role="menuitem"
               aria-current={status === task.status ? "true" : undefined}
               className={cn(menuItem, status === task.status ? "font-medium" : null)}
               onClick={() => {
@@ -240,7 +280,7 @@ function StatusMenu({
                 if (status !== task.status) onStatus(task, status);
               }}
             >
-              <span aria-hidden="true" className={cn("size-2 rounded-full", STATUS_PILL[status])} />
+              <span aria-hidden="true" className={cn("size-2 rounded-full", STATUS_DOT[status])} />
               {statusLabel(status)}
             </button>
           ))}
@@ -262,6 +302,7 @@ function RowMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), ref);
+  const { up } = useMenuPlacement(open, ref, 110);
   return (
     <div ref={ref} className="relative -my-1.5 -mr-2">
       <button
@@ -275,9 +316,14 @@ function RowMenu({
         <Icon name="more" size={22} />
       </button>
       {open ? (
-        <div className="absolute top-11 right-0 z-20 flex w-40 flex-col rounded-lg border border-border bg-surface p-1 shadow-lg">
+        <div
+          role="menu"
+          aria-label={`Actions for ${task.title}`}
+          className={cn(menuPanel, up ? "bottom-full mb-1" : "top-full mt-1", "right-0")}
+        >
           <button
             type="button"
+            role="menuitem"
             className={menuItem}
             onClick={() => {
               setOpen(false);
@@ -289,7 +335,8 @@ function RowMenu({
           </button>
           <button
             type="button"
-            className={menuItem}
+            role="menuitem"
+            className={cn(menuItem, "text-error-fg")}
             onClick={() => {
               setOpen(false);
               onDelete(task);

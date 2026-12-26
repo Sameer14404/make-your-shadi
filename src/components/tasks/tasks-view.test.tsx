@@ -210,7 +210,7 @@ describe("TasksView", () => {
       .mockResolvedValueOnce(json(200, { data: theirs }));
     show([notes]);
     fireEvent.click(screen.getByRole("button", { name: "Actions for Send thank-you notes" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     const panel = screen.getByRole("dialog", { name: /Edit task/ });
     fireEvent.click(within(panel).getByRole("radio", { name: "High" }));
     fireEvent.click(within(panel).getByRole("button", { name: "Save changes" }));
@@ -229,7 +229,7 @@ describe("TasksView", () => {
     vi.mocked(fetch).mockResolvedValue(json(200, { success: true }));
     show([mehendi, notes]);
     fireEvent.click(screen.getByRole("button", { name: "Actions for Book mehendi artist" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
     const dialog = screen.getByRole("dialog", { name: "Delete “Book mehendi artist”?" });
     expect(dialog).toHaveTextContent("and from Haldi");
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete task" }));

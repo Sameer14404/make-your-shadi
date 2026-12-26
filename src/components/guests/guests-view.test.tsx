@@ -185,9 +185,8 @@ describe("GuestsView", () => {
     await waitFor(() =>
       expect(fetchMock()).toHaveBeenCalledWith("/api/guests?page=2&limit=20", expect.anything()),
     );
-    fireEvent.change(screen.getByRole("combobox", { name: "Filter by RSVP" }), {
-      target: { value: "NOT_ATTENDING" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /^Filter by RSVP:/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Declined" }));
     await waitFor(() =>
       expect(fetchMock()).toHaveBeenCalledWith(
         "/api/guests?page=1&limit=20&rsvpStatus=NOT_ATTENDING",

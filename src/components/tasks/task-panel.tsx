@@ -401,24 +401,24 @@ export function TaskPanel({
                 <button
                   type="button"
                   onClick={() => onDelete(current)}
-                  className="mr-auto inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-fg-secondary hover:bg-subtle hover:text-fg"
+                  className="mr-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium text-fg-secondary hover:bg-subtle hover:text-fg"
                 >
-                  <Icon name="delete" size={18} />
-                  <span className="hidden sm:inline">Delete task</span>
-                  <span className="sm:hidden">Delete</span>
+                  <Icon name="delete" size={20} />
+                  {/* Phones show the icon only, so Cancel and Save fit on one line. */}
+                  <span className="sr-only sm:not-sr-only">Delete task</span>
                 </button>
               ) : null}
               <div className="flex flex-1 gap-3 lg:flex-none">
                 <button
                   type="button"
                   onClick={requestClose}
-                  className={cn(secondaryClass, "lg:w-auto lg:px-6")}
+                  className={cn(secondaryClass, "whitespace-nowrap lg:w-auto lg:px-6")}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className={cn(primaryClass, "lg:w-auto lg:px-6")}
+                  className={cn(primaryClass, "whitespace-nowrap lg:w-auto lg:px-6")}
                   aria-disabled={saving}
                 >
                   {saving ? <Spinner size="sm" label={null} /> : null}

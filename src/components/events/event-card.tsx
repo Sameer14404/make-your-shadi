@@ -137,9 +137,13 @@ function CardMenu({
         <Icon name="more" size={22} />
       </button>
       {open ? (
-        <div className="absolute top-11 right-0 z-20 flex w-40 flex-col rounded-lg border border-border bg-surface p-1 shadow-lg">
+        <div
+          role="menu"
+          className="absolute top-11 right-0 z-30 flex w-44 flex-col rounded-lg border border-control-border bg-surface p-1 shadow-xl ring-1 ring-fg/5"
+        >
           <button
             type="button"
+            role="menuitem"
             className={item}
             onClick={() => {
               setOpen(false);
@@ -151,6 +155,7 @@ function CardMenu({
           </button>
           <button
             type="button"
+            role="menuitem"
             className={item}
             onClick={() => {
               setOpen(false);

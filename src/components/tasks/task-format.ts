@@ -13,6 +13,12 @@ export const STATUS_PILL: Record<TaskStatus, string> = {
   IN_PROGRESS: "bg-progress-bg text-progress-fg",
   COMPLETED: "bg-done-bg text-done-fg",
 };
+/** Solid status colours for small dots, which the pale pill backgrounds are too light for. */
+export const STATUS_DOT: Record<TaskStatus, string> = {
+  TODO: "bg-pending-fg",
+  IN_PROGRESS: "bg-progress-fg",
+  COMPLETED: "bg-done-fg",
+};
 export const PRIORITY_DOT: Record<TaskPriority, string> = {
   HIGH: "bg-primary",
   MEDIUM: "bg-primary/60",
@@ -166,3 +172,25 @@ export const initials = (name: string) =>
 /** "12 Feb" from an event start, in the wedding's time zone. */
 export const eventDay = (startsAt: string, timeZone: string) =>
   dayMonth(utcToZoned(startsAt, timeZone).date);
+
+/**
+ * A short name for each member: the first name, or the full name when two
+ * members share a first name, so filters never show "Claude" twice.
+ */
+export function memberLabels(
+  members: { membershipId: string; name: string }[],
+): Map<string, string> {
+  const counts = new Map<string, number>();
+  for (const member of members) {
+    const first = firstName(member.name).toLowerCase();
+    counts.set(first, (counts.get(first) ?? 0) + 1);
+  }
+  return new Map(
+    members.map((member) => [
+      member.membershipId,
+      (counts.get(firstName(member.name).toLowerCase()) ?? 0) > 1
+        ? member.name.trim()
+        : firstName(member.name),
+    ]),
+  );
+}

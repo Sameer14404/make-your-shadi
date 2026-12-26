@@ -87,7 +87,7 @@ export function EventsView({
 
         {events.length > 0 ? (
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-0 flex-1 sm:max-w-sm">
+            <div className="relative w-full min-w-0 sm:w-auto sm:flex-1 sm:max-w-sm">
               <Icon
                 name="search"
                 size={20}
