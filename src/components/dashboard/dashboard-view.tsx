@@ -58,7 +58,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-subtle p-4 text-sm text-fg-secondary">
           <Icon name="info" size={20} className="shrink-0 text-primary" />
           <span>
-            Vendors are coming soon. Cards marked{" "}
+            Some features are still coming. Cards marked{" "}
             <span className="font-medium text-primary">Sample</span> show how your plan will look;
             they aren&apos;t your data.
           </span>
@@ -73,7 +73,7 @@ export function WeddingDashboard({ data }: { data: DashboardView }) {
           detail={
             data.sample.summary
               ? `Across ${summary.expenseEntries} entries · ${summary.vendors} vendors`
-              : `Across ${summary.expenseEntries} ${summary.expenseEntries === 1 ? "entry" : "entries"}`
+              : `Across ${summary.expenseEntries} ${summary.expenseEntries === 1 ? "entry" : "entries"} · ${summary.vendors} ${summary.vendors === 1 ? "vendor" : "vendors"}`
           }
           sample={data.sample.summary}
         />

@@ -4,13 +4,14 @@
  */
 
 export type VendorSearchInput = {
-  category: string;
-  query?: string;
-  latitude: number;
-  longitude: number;
+  /** Free text, e.g. "wedding photographers near Dehradun, Uttarakhand". */
+  textQuery: string;
+  /** Biases results towards this point when known (DECISIONS #40). */
+  near?: { latitude: number; longitude: number; radiusMeters: number };
+  pageToken?: string;
 };
 
-/** Only the fields the UI needs (API_DESIGN §66). */
+/** Only the fields the UI needs (API_DESIGN §66, DECISIONS #40). */
 export type DiscoveredVendor = {
   googlePlaceId: string;
   name: string;
@@ -19,14 +20,17 @@ export type DiscoveredVendor = {
   address: string | null;
   latitude: number | null;
   longitude: number | null;
-};
-
-export type PlaceDetails = DiscoveredVendor & {
   phone: string | null;
   website: string | null;
+  mapsUrl: string | null;
 };
 
+export type VendorSearchResult = { places: DiscoveredVendor[]; nextPageToken: string | null };
+
+export type PlaceDetails = DiscoveredVendor;
+
 export interface VendorDiscoveryService {
-  search(input: VendorSearchInput): Promise<DiscoveredVendor[]>;
+  search(input: VendorSearchInput): Promise<VendorSearchResult>;
+  /** null when Google doesn't know the place. */
   getPlaceDetails(googlePlaceId: string): Promise<PlaceDetails | null>;
 }

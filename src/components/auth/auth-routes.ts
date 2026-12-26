@@ -15,6 +15,7 @@ export const EVENTS_HREF = "/events";
 export const TASKS_HREF = "/tasks";
 export const GUESTS_HREF = "/guests";
 export const EXPENSES_HREF = "/expenses";
+export const VENDORS_HREF = "/vendors";
 export const PHOTOS_HREF = "/photos";
 
 /** Settings → Wedding members (PRD 9.4). */

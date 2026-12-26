@@ -49,6 +49,7 @@ async function Expenses() {
         initialList={board.list}
         initialSummary={board.summary}
         events={board.events}
+        vendors={board.vendors}
         timeZone={timeZone}
         today={todayInTimeZone(timeZone)}
       />

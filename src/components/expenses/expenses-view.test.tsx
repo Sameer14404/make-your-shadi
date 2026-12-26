@@ -18,6 +18,7 @@ const advance: ExpenseView = {
   expenseDate: "2027-01-12",
   category: "PHOTOGRAPHY",
   event: { id: haldi.id, name: "Haldi" },
+  vendor: null,
   notes: "50% advance",
   addedBy: { membershipId: "m1", name: "Princi Sharma" },
   createdAt: "2027-01-12T06:00:00.000Z",
@@ -57,6 +58,7 @@ const show = (list: ExpenseView[]) =>
       initialList={{ data: list, total: list.length }}
       initialSummary={summaryOf(list)}
       events={[haldi]}
+      vendors={[]}
       timeZone="Asia/Kolkata"
       today="2027-01-14"
     />,

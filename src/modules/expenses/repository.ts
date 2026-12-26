@@ -13,6 +13,7 @@ export type ExpenseFilter = {
   category?: ExpenseCategory;
   /** null = not tied to an event. */
   eventId?: Types.ObjectId | null;
+  vendorId?: Types.ObjectId;
   from?: string;
   to?: string;
   search?: string;
@@ -24,6 +25,7 @@ function matchOf(weddingId: Types.ObjectId, filter: ExpenseFilter): Record<strin
   const match: Record<string, unknown> = { weddingId };
   if (filter.category) match.category = filter.category;
   if (filter.eventId !== undefined) match.eventId = filter.eventId ?? null;
+  if (filter.vendorId) match.vendorId = filter.vendorId;
   if (filter.from || filter.to) {
     match.expenseDate = {
       ...(filter.from ? { $gte: filter.from } : {}),

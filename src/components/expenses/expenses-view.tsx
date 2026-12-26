@@ -18,6 +18,7 @@ import {
   EXPENSE_PAGE_DEFAULT,
   type ExpenseCategory,
   type ExpenseEventOption,
+  type ExpenseVendorOption,
   type ExpenseSummary,
   type ExpenseView,
 } from "@/modules/expenses/schemas";
@@ -56,12 +57,14 @@ export function ExpensesView({
   initialList,
   initialSummary,
   events,
+  vendors,
   timeZone,
   today,
 }: {
   initialList: ListPage;
   initialSummary: ExpenseSummary;
   events: ExpenseEventOption[];
+  vendors: ExpenseVendorOption[];
   timeZone: string;
   today: string;
 }) {
@@ -472,6 +475,7 @@ export function ExpensesView({
           key={panel.expense?.id ?? "add"}
           expense={panel.expense}
           events={events}
+          vendors={vendors}
           timeZone={timeZone}
           today={today}
           onClose={() => setPanel(null)}
@@ -638,8 +642,10 @@ function ExpenseRow({
           <span className="flex min-w-0 items-start justify-between gap-3 lg:block">
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">{expense.title}</span>
-              {expense.notes ? (
-                <span className="truncate text-xs text-fg-secondary">{expense.notes}</span>
+              {expense.vendor || expense.notes ? (
+                <span className="truncate text-xs text-fg-secondary">
+                  {[expense.vendor?.name, expense.notes].filter(Boolean).join(" · ")}
+                </span>
               ) : null}
             </span>
             <span className="shrink-0 text-sm font-semibold tabular-nums lg:hidden">

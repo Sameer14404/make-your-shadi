@@ -50,6 +50,7 @@ describe("AppShell", () => {
       "/tasks",
       "/guests",
       "/expenses",
+      "/vendors",
       "/guests",
       "/photos",
       "/settings/wedding",

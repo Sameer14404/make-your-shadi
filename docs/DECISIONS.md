@@ -395,6 +395,20 @@ Step 3 pre-fills the title as "Groom ❤️ Bride" (e.g. "Akshay ❤️ Princi")
 - **Added by** shows "Former member" when that member has left the wedding.
 - **Dashboard:** the "Total expenses" card shows the real total once the wedding has an expense; vendors and upcoming payments stay samples until 8b.
 
+## Recorded before step 8b (vendors and discovery), agreed with the user
+
+### 40. Vendors and vendor discovery: settled gaps
+
+- **Google Places API (New)** powers discovery, called only from our server with `GOOGLE_PLACES_API_KEY` (the user is setting up the key and billing account; Google's monthly free usage covers a wedding app's searches). The browser never calls Google.
+- **Discovery only:** no booking, no payments, no "Book now". Results scroll and load more as you reach the end (Google's `nextPageToken`, up to 60 results a search).
+- **Location:** never the browser's location. Searches default to the wedding's place (`location`, using its coordinates when known as a 30 km bias, else its address as text). "Change" lets a member type another city or area (`near`, not stored). A wedding with neither gets 400 asking for a place.
+- **Search API:** `GET /api/vendor-discovery/search?category=&query=&near=&pageToken=` (`latitude`/`longitude` from API_DESIGN §65 are not taken from the client). Each result adds `phone`, `website`, `mapsUrl` and `inMyVendors`, plus `nextPageToken`. Results aren't stored (Google's terms); only a vendor's place id is kept once added.
+- **Limits:** 100 searches per wedding per hour and 20 per member per minute (429 beyond), so one wedding can't use up the shared Google allowance. Google failures are 503 `EXTERNAL_SERVICE_ERROR` "Vendor discovery is temporarily unavailable." (API_DESIGN §103).
+- **Adding a result:** `POST /api/vendors/from-place` takes `googlePlaceId` and `category`, plus the member's own optional fields (contact person, email, agreed cost, events, notes) and edits to name, phone, address and website. The server fetches the place from Google first, so an unknown id is refused, and fills any field the member left out. One place per wedding (409 `VENDOR_ALREADY_ADDED`, including archived ones).
+- **Categories:** PRD 9.16's 14 (`PHOTOGRAPHER` … `TRANSPORT`, `OTHER`). Discovery offers the ones a search makes sense for.
+- **Vendors:** archived, never deleted (DATABASE_DESIGN §54); archived vendors are listed with `includeArchived=true` and can be restored with `PATCH { archived: false }`. Events must be current events of the wedding. Agreed cost is optional integer paise and never a payment.
+- **Expenses → vendor:** expenses now accept `vendorId` (an active vendor of the same wedding); an unchanged link to a vendor archived since is kept. Each vendor shows "spent so far", the sum of its linked expenses.
+
 ## Open gaps (to resolve in the step named)
 
 | Gap                                                                                                                                                           | Step |

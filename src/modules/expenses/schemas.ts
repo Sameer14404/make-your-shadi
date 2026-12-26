@@ -54,6 +54,7 @@ export const EXPENSE_PAGE_MAX = 100;
 export const TITLE_REQUIRED = "Please enter what it was for.";
 export const AMOUNT_REQUIRED = "Enter an amount greater than ₹0.";
 export const EVENT_NOT_AVAILABLE = "Choose one of this wedding's events";
+export const VENDOR_NOT_AVAILABLE = "Choose one of this wedding's current vendors";
 
 const title = z
   .string({ error: TITLE_REQUIRED })
@@ -79,6 +80,7 @@ export const createExpenseSchema = z.strictObject({
   expenseDate: dateOnly,
   category,
   eventId: objectIdSchema.nullable().optional(),
+  vendorId: objectIdSchema.nullable().optional(),
   notes: notes.optional(),
 });
 export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
@@ -93,6 +95,7 @@ export const updateExpenseSchema = z
     expenseDate: dateOnly.optional(),
     category: category.optional(),
     eventId: objectIdSchema.nullable().optional(),
+    vendorId: objectIdSchema.nullable().optional(),
     /** Empty string clears. */
     notes: notes.optional(),
   })
@@ -109,6 +112,7 @@ const filterShape = {
   category: category.optional(),
   /** An event id, or "none" for expenses not tied to an event. */
   eventId: z.union([objectIdSchema, z.literal("none")]).optional(),
+  vendorId: objectIdSchema.optional(),
   from: dateOnly.optional(),
   to: dateOnly.optional(),
   search: z.string().trim().max(EXPENSE_SEARCH_MAX).optional(),
@@ -131,6 +135,7 @@ export const expenseSummaryQuerySchema = z
 export type ExpenseSummaryQuery = z.output<typeof expenseSummaryQuerySchema>;
 
 export type ExpenseEventOption = { id: string; name: string; startsAt: string };
+export type ExpenseVendorOption = { id: string; name: string };
 
 /** An expense as the team sees it. */
 export type ExpenseView = {
@@ -141,6 +146,7 @@ export type ExpenseView = {
   expenseDate: string;
   category: ExpenseCategory;
   event: { id: string; name: string } | null;
+  vendor: { id: string; name: string } | null;
   notes: string | null;
   /** Who added it; null when they've since left the wedding. */
   addedBy: { membershipId: string; name: string } | null;

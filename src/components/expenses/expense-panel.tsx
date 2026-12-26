@@ -21,6 +21,7 @@ import {
   TITLE_REQUIRED,
   type ExpenseCategory,
   type ExpenseEventOption,
+  type ExpenseVendorOption,
   type ExpenseView,
 } from "@/modules/expenses/schemas";
 
@@ -43,6 +44,7 @@ type Values = {
   expenseDate: string;
   category: "" | ExpenseCategory;
   eventId: string;
+  vendorId: string;
   notes: string;
 };
 type Field = keyof Values;
@@ -56,9 +58,18 @@ const valuesOf = (expense: ExpenseView | undefined, today: string): Values =>
         expenseDate: expense.expenseDate,
         category: expense.category,
         eventId: expense.event?.id ?? "",
+        vendorId: expense.vendor?.id ?? "",
         notes: expense.notes ?? "",
       }
-    : { title: "", amount: "", expenseDate: today, category: "", eventId: "", notes: "" };
+    : {
+        title: "",
+        amount: "",
+        expenseDate: today,
+        category: "",
+        eventId: "",
+        vendorId: "",
+        notes: "",
+      };
 
 function validate(values: Values): Errors {
   const errors: Errors = {};
@@ -76,6 +87,7 @@ const FIELD_OF: Record<string, Field> = {
   expenseDate: "expenseDate",
   category: "category",
   eventId: "eventId",
+  vendorId: "vendorId",
   notes: "notes",
 };
 
@@ -86,6 +98,7 @@ const FIELD_OF: Record<string, Field> = {
 export function ExpensePanel({
   expense,
   events,
+  vendors,
   timeZone,
   today,
   onClose,
@@ -94,6 +107,7 @@ export function ExpensePanel({
 }: {
   expense?: ExpenseView;
   events: ExpenseEventOption[];
+  vendors: ExpenseVendorOption[];
   timeZone: string;
   today: string;
   onClose: () => void;
@@ -119,6 +133,14 @@ export function ExpensePanel({
   const archivedLink =
     linked && !events.some((e) => e.id === linked.id) && values.eventId === linked.id
       ? linked
+      : null;
+
+  const linkedVendor = expense?.vendor ?? null;
+  const archivedVendor =
+    linkedVendor &&
+    !vendors.some((v) => v.id === linkedVendor.id) &&
+    values.vendorId === linkedVendor.id
+      ? linkedVendor
       : null;
 
   useEffect(() => {
@@ -150,11 +172,17 @@ export function ExpensePanel({
       expenseDate: values.expenseDate,
       category: values.category as ExpenseCategory,
       eventId: values.eventId || null,
+      vendorId: values.vendorId || null,
       notes: values.notes.trim(),
     };
     if (!expense) {
-      const { notes, eventId, ...rest } = full;
-      return { ...rest, ...(eventId ? { eventId } : {}), ...(notes ? { notes } : {}) };
+      const { notes, eventId, vendorId, ...rest } = full;
+      return {
+        ...rest,
+        ...(eventId ? { eventId } : {}),
+        ...(vendorId ? { vendorId } : {}),
+        ...(notes ? { notes } : {}),
+      };
     }
     // Only what changed, with the version the form loaded.
     const changed: Record<string, unknown> = { version: expense.version };
@@ -163,6 +191,7 @@ export function ExpensePanel({
     if (full.expenseDate !== initial.expenseDate) changed.expenseDate = full.expenseDate;
     if (full.category !== initial.category) changed.category = full.category;
     if (values.eventId !== initial.eventId) changed.eventId = full.eventId;
+    if (values.vendorId !== initial.vendorId) changed.vendorId = full.vendorId;
     if (full.notes !== initial.notes.trim()) changed.notes = full.notes;
     return changed;
   }
@@ -423,6 +452,24 @@ export function ExpensePanel({
                 {events.map((event) => (
                   <option key={event.id} value={event.id}>
                     {`${event.name} · ${eventDay(event.startsAt)}`}
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                label="Vendor (optional)"
+                value={values.vendorId}
+                onChange={(value) => set("vendorId", value)}
+                error={errors.vendorId}
+                note={archivedVendor ? "This vendor was archived." : undefined}
+              >
+                <option value="">No vendor</option>
+                {archivedVendor ? (
+                  <option value={archivedVendor.id}>{`${archivedVendor.name} (archived)`}</option>
+                ) : null}
+                {vendors.map((vendor) => (
+                  <option key={vendor.id} value={vendor.id}>
+                    {vendor.name}
                   </option>
                 ))}
               </Select>

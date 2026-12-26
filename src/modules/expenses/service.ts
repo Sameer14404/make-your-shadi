@@ -9,6 +9,11 @@ import {
   listWeddingEvents,
 } from "@/modules/events/repository";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
+import {
+  findWeddingVendor,
+  findWeddingVendorsByIds,
+  listWeddingVendors,
+} from "@/modules/vendors/repository";
 import { NO_WEDDING_MESSAGE, getCurrentWedding } from "@/modules/weddings/service";
 import { AppError } from "@/server/http/app-error";
 import { pagePagination, type PagePagination } from "@/server/http/responses";
@@ -26,6 +31,8 @@ import {
 } from "./repository";
 import {
   EVENT_NOT_AVAILABLE,
+  VENDOR_NOT_AVAILABLE,
+  type ExpenseVendorOption,
   EXPENSE_PAGE_DEFAULT,
   type CreateExpenseData,
   type ExpenseEventOption,
@@ -63,10 +70,15 @@ async function viewsOf(weddingId: Types.ObjectId, expenses: ExpenseDocument[]) {
   const eventIds = [
     ...new Set(expenses.flatMap((e) => (e.eventId ? [e.eventId.toString()] : []))),
   ].map((id) => new Types.ObjectId(id));
-  const [events, members] = await Promise.all([
+  const vendorIds = [
+    ...new Set(expenses.flatMap((e) => (e.vendorId ? [e.vendorId.toString()] : []))),
+  ].map((id) => new Types.ObjectId(id));
+  const [events, members, vendors] = await Promise.all([
     findWeddingEventsByIds(weddingId, eventIds),
     listMembersWithUsers(weddingId),
+    findWeddingVendorsByIds(weddingId, vendorIds),
   ]);
+  const vendorNames = new Map(vendors.map((v) => [v._id.toString(), v.name]));
   const eventNames = new Map(events.map((e) => [e._id.toString(), e.name]));
   const memberNames = new Map(
     members.filter((m) => m.user).map((m) => [m._id.toString(), m.user!.name]),
@@ -84,6 +96,13 @@ async function viewsOf(weddingId: Types.ObjectId, expenses: ExpenseDocument[]) {
       category: expense.category,
       event:
         eventId && eventNames.has(eventId) ? { id: eventId, name: eventNames.get(eventId)! } : null,
+      vendor:
+        expense.vendorId && vendorNames.has(expense.vendorId.toString())
+          ? {
+              id: expense.vendorId.toString(),
+              name: vendorNames.get(expense.vendorId.toString())!,
+            }
+          : null,
       notes: expense.notes ?? null,
       addedBy: addedByName ? { membershipId: addedById, name: addedByName } : null,
       createdAt: expense.createdAt.toISOString(),
@@ -101,6 +120,7 @@ function filterOf(query: ExpenseSummaryQuery): ExpenseFilter {
         : query.eventId === "none"
           ? null
           : new Types.ObjectId(query.eventId),
+    vendorId: query.vendorId ? new Types.ObjectId(query.vendorId) : undefined,
     from: query.from,
     to: query.to,
     search: query.search || undefined,
@@ -170,6 +190,12 @@ async function checkEvent(weddingId: Types.ObjectId, eventId: string) {
   if (!event || event.archivedAt) throw invalid("eventId", EVENT_NOT_AVAILABLE);
 }
 
+/** A new or changed vendor link must be a current vendor of the wedding (DECISIONS #40). */
+async function checkVendor(weddingId: Types.ObjectId, vendorId: string) {
+  const vendor = await findWeddingVendor(new Types.ObjectId(vendorId), weddingId);
+  if (!vendor || vendor.archivedAt) throw invalid("vendorId", VENDOR_NOT_AVAILABLE);
+}
+
 /** POST /api/expenses (API_DESIGN §54). The creator comes from the membership. */
 export async function createExpense(
   user: PublicUser,
@@ -177,6 +203,7 @@ export async function createExpense(
 ): Promise<ExpenseView> {
   const { weddingId, membershipId } = await scopeOf(user);
   if (input.eventId) await checkEvent(weddingId, input.eventId);
+  if (input.vendorId) await checkVendor(weddingId, input.vendorId);
   const created = await insertExpense({
     weddingId,
     title: input.title,
@@ -185,6 +212,7 @@ export async function createExpense(
     expenseDate: input.expenseDate,
     category: input.category,
     ...(input.eventId ? { eventId: new Types.ObjectId(input.eventId) } : {}),
+    ...(input.vendorId ? { vendorId: new Types.ObjectId(input.vendorId) } : {}),
     ...(input.notes ? { notes: input.notes } : {}),
     createdByMembershipId: membershipId,
   });
@@ -231,6 +259,14 @@ export async function updateExpense(
     }
   }
 
+  if (input.vendorId !== undefined) {
+    if (input.vendorId === null) unset.push("vendorId");
+    else if (input.vendorId !== current.vendorId?.toString()) {
+      await checkVendor(weddingId, input.vendorId);
+      set.vendorId = new Types.ObjectId(input.vendorId);
+    }
+  }
+
   const updated = await updateExpenseIfUnchanged(expenseId, weddingId, current.__v, set, unset);
   if (!updated) {
     // Deleted or saved by someone else between our read and write.
@@ -251,15 +287,18 @@ export async function getExpenseBoard(user: PublicUser): Promise<{
   list: { data: ExpenseView[]; total: number };
   summary: ExpenseSummary;
   events: ExpenseEventOption[];
+  vendors: ExpenseVendorOption[];
 }> {
   const { weddingId } = await scopeOf(user);
-  const [expenses, total, summary, events] = await Promise.all([
+  const [expenses, total, summary, events, vendors] = await Promise.all([
     listWeddingExpenses(weddingId, {}, { skip: 0, limit: EXPENSE_PAGE_DEFAULT }),
     countWeddingExpenses(weddingId, {}),
     summaryFor(weddingId),
     listWeddingEvents(weddingId),
+    listWeddingVendors(weddingId, {}, { skip: 0, limit: 500 }),
   ]);
   return {
+    vendors: vendors.map((v) => ({ id: v._id.toString(), name: v.name })),
     list: { data: await viewsOf(weddingId, expenses), total },
     summary,
     events: events.map((event) => ({

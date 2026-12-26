@@ -6,10 +6,10 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Current state
 
-- **Last completed step:** 8a, expense tracker (2026-12-26)
-- **Next step:** 2b forgot and reset password (Resend is set up), then 8b vendors and vendor discovery
+- **Last completed step:** 8b, vendors and vendor discovery (2026-12-26)
+- **Next step:** 2b forgot and reset password (Resend is set up), then 9 wedding website and livestream
 - **Branch:** work happens on `dev`, pushed to `origin`. `main` holds only the first commit so far.
-- **Checks:** lint, typecheck, 622 tests and the production build all pass.
+- **Checks:** lint, typecheck, 642 tests and the production build all pass.
 
 ## How we work
 
@@ -28,25 +28,25 @@ The design docs in this folder (`PRD.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.m
 
 ## Roadmap
 
-| #   | Step                                                            | Status                                   |
-| --- | --------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Scaffold                                                        | ✅ Done (2026-12-24)                     |
-| 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25)                     |
-| 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25)                     |
-| 2b  | Forgot and reset password (Resend email)                        | Not started (Resend ready)               |
-| 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25)                     |
-| 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25)                     |
-| 3c  | Wedding dashboard (from a Stitch design)                        | ✅ Done (2026-12-26)                     |
-| 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)                     |
-| 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)                     |
-| 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)                     |
-| 5b  | Tasks (from a Stitch design)                                    | ✅ Done (2026-12-26)                     |
-| 6   | Guests, public invitation and RSVP, WhatsApp share              | ✅ Done (2026-12-26)                     |
-| 7   | Email jobs: single and bulk invitations, reminders, cron worker | ✅ Done (2026-12-26)                     |
-| 8   | Expenses, vendors and vendor discovery                          | 8a expenses done; 8b vendors not started |
-| 9   | Wedding website, livestream and cover images                    | Not started                              |
-| 10  | Gallery, guest uploads and QR code                              | ✅ Done (2026-12-26)                     |
-| 11  | Production readiness                                            | Not started                              |
+| #   | Step                                                            | Status                     |
+| --- | --------------------------------------------------------------- | -------------------------- |
+| 1   | Scaffold                                                        | ✅ Done (2026-12-24)       |
+| 1a  | Landing page at `/` (from the Stitch design)                    | ✅ Done (2026-12-25)       |
+| 2a  | Accounts: signup, login, logout, me, sessions, rate limits      | ✅ Done (2026-12-25)       |
+| 2b  | Forgot and reset password (Resend email)                        | Not started (Resend ready) |
+| 3a  | Onboarding: wedding creation                                    | ✅ Done (2026-12-25)       |
+| 3b  | Wedding details: edit names, date, city, title and note         | ✅ Done (2026-12-25)       |
+| 3c  | Wedding dashboard (from a Stitch design)                        | ✅ Done (2026-12-26)       |
+| 4a  | Wedding members: list, invite, accept, revoke, remove           | ✅ Done (2026-12-25)       |
+| 4b  | Wedding members: change role, last-Admin rule                   | ✅ Done (2026-12-25)       |
+| 5a  | Events (from a Stitch design)                                   | ✅ Done (2026-12-26)       |
+| 5b  | Tasks (from a Stitch design)                                    | ✅ Done (2026-12-26)       |
+| 6   | Guests, public invitation and RSVP, WhatsApp share              | ✅ Done (2026-12-26)       |
+| 7   | Email jobs: single and bulk invitations, reminders, cron worker | ✅ Done (2026-12-26)       |
+| 8   | Expenses, vendors and vendor discovery                          | Done                       |
+| 9   | Wedding website, livestream and cover images                    | Not started                |
+| 10  | Gallery, guest uploads and QR code                              | ✅ Done (2026-12-26)       |
+| 11  | Production readiness                                            | Not started                |
 
 ## Step 1: Scaffold (done)
 
@@ -154,6 +154,15 @@ Verified:
 - 332 tests pass, including: partial updates, slug unchanged, clearing title and note, location replaced whole, past dates rejected only when the date changes, the same field messages as onboarding, client-supplied weddingId/slug/gallery/time zone rejected, a MANAGER can edit, each user changes only their own wedding, 404 without a wedding or after deletion, 401 and CSRF.
 - Checked in Chrome against Atlas: edit and save (city stored, slug unchanged), past-date error, discard dialog (nothing saved), desktop at 1440 and mobile. Fixed during testing: on phones the "saved" banner appeared off-screen above the form; it now scrolls into view.
 
+## Step 8b: Vendors and vendor discovery (done)
+
+Built from the Stitch "Vendors — …" screens (`docs/design/vendors/`), following DECISIONS #40.
+
+- **API:** `GET/POST /api/vendors`, `POST /api/vendors/from-place`, `GET/PATCH/DELETE /api/vendors/:id` (delete archives), `GET /api/vendor-discovery/search`. Expenses accept `vendorId`.
+- **Google Places (New)** adapter in `src/server/places`, server-side only, key in a header. Searches near the wedding's place (or a typed city), load more on scroll, rate-limited per member and per wedding.
+- **Page:** My vendors (totals, search, category filter, cards with call/email/website, agreed and spent, archive and restore) and Discover nearby (category chips, text search, change location, results with rating, distance, Google Maps link and "Add to my vendors", "Powered by Google"). Add/edit drawer, also pre-filled from a Google result. The expense form gets a vendor picker.
+- **Setup needed:** `GOOGLE_PLACES_API_KEY` (Places API (New) enabled) in `.env.local` and on Vercel. Without it, discovery shows "Vendor search isn't available right now".
+
 ## Step 8a: Expense tracker (done)
 
 Built from the Stitch "Expenses — …" screens (`docs/design/expenses/`), following DECISIONS #39.
@@ -255,7 +264,8 @@ Verified:
 | 2026-12-26 | `5873a4d` | Step 3c: wedding dashboard (sample data clearly labelled) and app navigation, checked against Atlas.              |
 | 2026-12-26 | (step 5a) | Step 5a: wedding events from the Stitch design, reviewed (two fixes), tested and checked in Chrome against Atlas. |
 | 2026-12-26 | `f42ee96` | Step 7: email invitations and reminders from the Stitch design, tested and sent for real to Resend's test inbox.  |
-| 2026-12-26 | (step 8a) | Step 8a: expense tracker from the Stitch design, with the docs' 13 categories, tested and checked in Chrome.      |
+| 2026-12-26 | `3b34876` | Step 8a: expense tracker from the Stitch design, with the docs' 13 categories, tested and checked in Chrome.      |
+| 2026-12-26 | (step 8b) | Step 8b: vendors and Google Places discovery from the Stitch design, tested; real Google search awaits the key.   |
 
 ## Open questions
 

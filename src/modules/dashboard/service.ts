@@ -7,6 +7,7 @@ import type { EventDocument } from "@/modules/events/model";
 import { peopleInvitedPerEvent, rsvpCounts } from "@/modules/guests/repository";
 import { listWeddingEvents } from "@/modules/events/repository";
 import { summaryFor } from "@/modules/expenses/service";
+import { vendorTotals } from "@/modules/vendors/repository";
 import { listMembersWithUsers } from "@/modules/memberships/repository";
 import type { TaskDocument } from "@/modules/tasks/model";
 import { listWeddingTasks } from "@/modules/tasks/repository";
@@ -37,14 +38,16 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
 
   const today = todayInTimeZone(wedding.timeZone, now);
   const weddingId = new Types.ObjectId(wedding._id);
-  const [allMembers, events, tasks, guests, invitedPerEvent, expenses] = await Promise.all([
-    listMembersWithUsers(weddingId),
-    listWeddingEvents(weddingId),
-    listWeddingTasks(weddingId),
-    rsvpCounts(weddingId),
-    peopleInvitedPerEvent(weddingId),
-    summaryFor(weddingId),
-  ]);
+  const [allMembers, events, tasks, guests, invitedPerEvent, expenses, vendorCount] =
+    await Promise.all([
+      listMembersWithUsers(weddingId),
+      listWeddingEvents(weddingId),
+      listWeddingTasks(weddingId),
+      rsvpCounts(weddingId),
+      peopleInvitedPerEvent(weddingId),
+      summaryFor(weddingId),
+      vendorTotals(weddingId),
+    ]);
   // Real expense totals once there's at least one (DECISIONS #39).
   const realExpenses = expenses.count > 0;
   // And for guests (DECISIONS #35).
@@ -107,6 +110,7 @@ export async function getDashboard(user: PublicUser, now = new Date()): Promise<
         ? expenses.totalExpensePaise
         : sample.summary.totalExpensePaise,
       expenseEntries: realExpenses ? expenses.count : sample.summary.expenseEntries,
+      vendors: realExpenses ? vendorCount.count : sample.summary.vendors,
       rsvps: realGuests
         ? {
             pending: guests.pending,
